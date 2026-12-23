@@ -477,12 +477,18 @@ class App {
   }
 
   // A chest drops onto the battlefield and bursts open when tapped.
+  // Hides bumpers, crates and orbs for a close look; returns the way back.
+  clearStage() {
+    const clutter = this.battle ? [...this.battle.props.items, ...this.battle.orbs].map((o) => o.group) : [];
+    clutter.forEach((g) => { g.visible = false; });
+    return () => clutter.forEach((g) => { g.visible = true; });
+  }
+
   openChest(coins, done) {
     const chest = new Chest(this.scene);
     this.chest = chest;
     // The stage is cleared for the treasure.
-    const clutter = this.battle ? [...this.battle.props.items, ...this.battle.orbs].map((o) => o.group) : [];
-    clutter.forEach((g) => { g.visible = false; });
+    const restore = this.clearStage();
     const z = 0.6;
     chest.position.set(0, 6, z);
     // Behind the chest and to the side, so nothing hides the treasure.
@@ -509,7 +515,7 @@ class App {
       for (let i = 0; i < 60; i++) this.vfx.add.emit({ x: rand(-0.5, 0.5), y: 1, z: z + rand(-0.3, 0.3), vx: rand(-2.5, 2.5), vy: rand(3, 9), vz: rand(-2, 2), life: rand(0.9, 1.8), s0: rand(0.14, 0.34), s1: 0.02, color: 0xffd45a, boost: 2.6, gravity: 8, drag: 1, delay: rand(0, 0.5), shape: i % 2 ? 1 : 0 });
       return coins;
     }, () => {
-      clutter.forEach((g) => { g.visible = true; });
+      restore();
       chest.dispose();
       this.chest = null;
       this.focus(null);
@@ -565,13 +571,25 @@ class App {
     this.mode = 'story';
     const temp = [];
     const cast = { ...existing };
+    // Boss scenes are staged: the fox steps aside so that both can be seen.
+    const bossScene = /_(in|out)$/.test(key);
+    const home = this.hero.position.clone();
+    const rival = bossScene ? Object.values(existing)[0]?.pos || v3(0, 0, -2.6) : null;
+    if (rival) this.hero.setPosition(rival.x - 1.6, rival.z + 3.2);
+    const restore = rival ? this.clearStage() : null;
+    // Portrait screens separate two characters by depth: a higher, wider shot
+    // puts the rival above and the fox below, leaning towards whoever speaks.
+    const stageShot = (toFox) => {
+      const f = this.hero.position, k = toFox ? 0.62 : 0.42;
+      return { p: v3(rival.x + (f.x - rival.x) * k, 0, rival.z + (f.z - rival.z) * k), h: 1.55, size: 2.7, pitch: 0.52 };
+    };
     const actor = (who) => {
       if (who === 'fox') return this.hero;
       if (!cast[who]) {
         const a = who === 'zarya' ? new Echo(this.scene, this.vfx) : new Creature(this.scene, this.vfx, who, 0);
         const h = this.hero.position;
-        if (who === 'owl') a.pos.set(h.x + 2.25, 0, h.z - 0.3);
-        else if (who === 'zarya') a.pos.set(h.x - 0.4, 0, h.z - 2.6);
+        if (who === 'owl') a.pos.set(h.x + (rival ? 2.7 : 2.25), 0, h.z - (rival ? 1.5 : 0.3));
+        else if (who === 'zarya') a.pos.set(rival ? rival.x + 0.9 : h.x - 0.4, 0, rival ? rival.z + 0.9 : h.z - 2.6);
         else a.pos.set(0, 0, -2.6);
         a.spawnT = 0;
         cast[who] = a;
@@ -596,13 +614,13 @@ class App {
         a.setState('talk');
         a.face.mood = mood;
         a.talking = talking;
-        this.speaker = this.twoShot(a.position, 1.45, 1.7, partner);
+        this.speaker = rival ? stageShot(true) : this.twoShot(a.position, 1.45, 1.7, partner);
         partner = null;
       } else {
         this.hero.face.mood = 'idle';
         a.face.mood = mood;
         if (a.twin) a.twin.talking = talking; else a.talking = talking;
-        this.speaker = this.twoShot(a.pos, a.top * 0.55, a.top, this.hero.root.visible ? this.hero.position : null);
+        this.speaker = rival ? stageShot(false) : this.twoShot(a.pos, a.top * 0.55, a.top, this.hero.root.visible ? this.hero.position : null);
         partner = a.pos;
       }
     }, () => {
@@ -619,6 +637,7 @@ class App {
       this.hero.setState('idle');
       this.hero.talking = false;
       this.mode = previous;
+      if (rival) { this.hero.setPosition(home.x, home.z); restore(); }
       done();
     });
   }
@@ -927,7 +946,7 @@ class App {
         pos.set(Math.sin(this.time * 0.18) * 2.2, target.y + d * Math.sin(0.55), target.z + d * Math.cos(0.55));
       }
     } else if (this.mode === 'story' && this.speaker) {
-      closeUp(this.speaker.p, this.speaker.h - this.speaker.size * 0.35, this.speaker.size, 0.3);
+      closeUp(this.speaker.p, this.speaker.h - this.speaker.size * 0.35, this.speaker.size, this.speaker.pitch ?? 0.3);
     } else if (this.mode === 'menu' || (this.mode === 'story' && !this.speaker) || this.mode === 'boot') {
       const sway = Math.sin(this.time * 0.25) * 0.35;
       closeUp(this.hero.position, this.preview ? -0.55 : 1.05, this.preview ? 2.15 : 2.35, 0.27);
