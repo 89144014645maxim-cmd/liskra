@@ -131,8 +131,8 @@ export const longScreens = {
             return;
           }
           if (all && canLight(id)) step();
-          else setTimeout(() => { if (node.isConnected) this.sky(at); }, all ? 250 : 420);
-        }, hue, all ? 0.16 : 0.42);
+          else setTimeout(() => { if (node.isConnected) this.sky(at); }, all ? 250 : 130);
+        }, hue, all ? 0.16 : 0.28);
       };
       step();
     };

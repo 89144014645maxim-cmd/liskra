@@ -72,10 +72,10 @@ export function softCone({ r0, r1, color, rim, points, wrinkle = 0.06 }) {
 
 const BUILD = {
   santa(g) {
-    // Small and pushed back: seen from above in battle it must not hide the face.
-    g.position.set(0.02, 0.4, -0.1);
-    g.rotation.set(-0.42, 0, -0.16);
-    g.scale.setScalar(0.78);
+    // Small and perched high: worn from the front, clear of the face from above.
+    g.position.set(0.02, 0.47, 0);
+    g.rotation.set(-0.3, 0, -0.14);
+    g.scale.setScalar(0.8);
     const rest = [[0, 0, 0], [0.01, 0.2, -0.01], [0.13, 0.36, -0.04], [0.32, 0.33, -0.04], [0.43, 0.14, -0.02]];
     const cap = softCone({ r0: 0.245, r1: 0.04, color: 0xc0061e, rim: 0x98101c, points: rest });
     g.add(cap.mesh);
