@@ -113,7 +113,7 @@ export const economyScreens = {
     }).join('');
     const node = el(`<div class="screen shade">
       <div class="topbar"><button class="btn ghost square" data-a="back" aria-label="${t('back')}">${icon('back')}</button><h3 class="wrap">${t(ev.winter ? 'evWinter' : 'evWeek')}</h3>${this.coinsPill()}</div>
-      <div class="panel path event${ev.winter ? ' winter' : ''}" style="margin:auto">
+      <div class="panel path evpanel${ev.winter ? ' winter' : ''}" style="margin:auto">
         <div class="garland">${Array.from({ length: 9 }, (_, i) => `<s style="--c:${['#ff3b5c', '#ffd23a', '#3fd8ff', '#7dff8a', '#c88cff'][i % 5]};animation-delay:${i * 0.17}s"></s>`).join('')}</div>
         <div class="meter"><i style="width:${next ? Math.min(100, (ev.points / next[0]) * 100) : 100}%"></i><b>${icon('burst')}${next ? `${ev.points} / ${next[0]}` : ev.points}</b></div>
         <p class="muted">${t('evHint')} ${fill('evLeft', ev.daysLeft)}</p>
