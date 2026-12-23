@@ -983,8 +983,12 @@ export class Battle {
     this.coins += coins;
     this.app.ui.hideEnemy(e);
     if (e.def.boss) {
-      // Cinematic boss defeat: slow motion, chain of blasts, then release.
+      // Cinematic boss defeat: the camera dives in, slow motion, a chain of blasts, release.
       this.app.slowmo(0.3, 1.6);
+      this.app.focus(v3(e.pos.x, 1, e.pos.z), 0.55);
+      const dive = this.app.focusPoint;
+      this.after(1.6, () => { if (this.app.focusPoint === dive) this.app.focus(null); });
+      this.after(0.8, () => { this.app.ui.waveBanner(t('bossDown'), ''); this.fireworks(3); });
       for (let i = 0; i < 6; i++) this.after(i * 0.12, () => {
         const at = v3(e.pos.x + rand(-1, 1), rand(0.4, 2.4), e.pos.z + rand(-1, 1));
         this.vfx.burst(at, pick([ELEMENTS.light, ELEMENTS.fire, ELEMENTS.gloom]), rand(0.8, 1.5), 0.5);
