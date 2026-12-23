@@ -8,6 +8,7 @@ import { icon } from './icons.js';
 import { scenery } from './scenery.js';
 import { LEVELS, BOSS_OF } from '../game/data.js';
 import { PAGES, TEASERS } from '../game/journal.js';
+import { goalOf } from '../game/arenas.js';
 import {
   pageCount, pageOpen, BEASTS, beastNext, beastReady, beastsReady, claimBeast, STAR_TIERS, islandStars, claimStarChest,
 } from '../game/meta.js';
@@ -57,7 +58,7 @@ export const journalScreens = {
         const id = c * 5 + s, locked = id > save.unlocked, got = save.stars[id] || 0;
         const inside = s === 4 ? `<img src="${boss}" alt="" class="${open ? '' : 'dark'}">` : locked ? icon('lock') : String(s + 1);
         return `<button class="node${s === 4 ? ' boss' : ''}${locked ? ' locked' : ''}${id === save.unlocked && !got ? ' current' : ''}" style="left:${SPOT[s][0]}%;top:${SPOT[s][1]}px" data-id="${id}" ${locked ? 'disabled' : ''}>
-          ${id === save.unlocked && !got ? `<img class="here" src="${face}" alt="">` : ''}<i class="disp">${inside}</i>
+          ${id === save.unlocked && !got ? `<img class="here" src="${face}" alt="">` : ''}<i class="disp">${inside}</i>${open && goalOf(id) ? `<u class="task-${goalOf(id)}" aria-label="${t(goalOf(id) === 'rescue' ? 'goalRescue' : 'goalChief')}"></u>` : ''}
           <span>${[1, 2, 3].map((k) => icon('star', k <= got ? 'on' : '')).join('')}</span></button>`;
       }).join('');
       const claimed = save.starChest[c] || 0;
