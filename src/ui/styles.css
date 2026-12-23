@@ -184,6 +184,13 @@ h1,h2,h3,.disp{font-family:Unbounded,Rubik,system-ui,sans-serif;font-weight:900;
 .hud .enemy.boss{width:180px;margin-left:-90px}
 .hud .enemy.boss .bar{height:13px}
 .hud .enemy.boss b.name{font-size:13px;text-shadow:0 2px 3px #000}
+.hud .enemy .bar s{position:absolute;top:0;bottom:0;text-decoration:none;animation:bite .34s ease-in-out infinite alternate}
+.hud .enemy.aimed .bar{box-shadow:0 0 0 2px #fff,0 0 10px rgba(255,255,255,.7)}
+.hud .enemy.doomed .bar{box-shadow:0 0 0 2px #ffe14a,0 0 14px #ffb020}
+.hud .enemy.doomed .cd{background:#ffc020;font-size:0;animation:pulse .5s infinite}
+.hud .enemy.doomed .cd::after{content:'✕';font-size:15px;color:#3a1400}
+.hud .enemy.doomed .cd .ic{display:none}
+@keyframes bite{from{background:#fff}to{background:#ffd42a}}
 .cd{min-width:21px;height:21px;border-radius:11px;background:#2a1760;box-shadow:0 0 0 2px #fff;font-size:12px;display:flex;align-items:center;justify-content:center}
 .cd.ice{background:#1f8fe0}
 .cd .ic{width:15px;height:15px}

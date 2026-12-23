@@ -404,7 +404,8 @@ export class UI {
       let n = this.enemyEls.get(e);
       if (!n) {
         const boss = e.def.boss;
-        n = el(`<div class="enemy${boss ? ' boss' : ''}">${boss ? `<b class="name">${t('n_' + e.type)}</b>` : ''}<span class="cd"></span><div class="bar"><em></em><i></i></div></div>`);
+        n = el(`<div class="enemy${boss ? ' boss' : ''}">${boss ? `<b class="name">${t('n_' + e.type)}</b>` : ''}<span class="cd"></span><div class="bar"><em></em><i></i><s></s></div></div>`);
+        n._bite = n.querySelector('s');
         n._cd = n.querySelector('.cd');
         n._hp = n.querySelector('i');
         n._lag = n.querySelector('em');
@@ -417,6 +418,16 @@ export class UI {
       n.style.transform = `translate(${x}px, ${Math.max(y - 34, e.def.boss ? 96 : 60)}px)`;
       const k = Math.max(0, e.hp / e.maxHp);
       if (n._k !== k) { n._k = k; n._hp.style.transform = n._lag.style.transform = `scaleX(${k})`; }
+      // The slice of health the aimed shot would take; a full bite means it goes down.
+      const bite = Math.min(k, (b.aimHits?.get(e) || 0) * 0.92 / e.maxHp);
+      const mark = `${bite.toFixed(3)}/${k.toFixed(3)}`;
+      if (n._m !== mark) {
+        n._m = mark;
+        n._bite.style.left = `${(k - bite) * 100}%`;
+        n._bite.style.width = `${bite * 100}%`;
+        n.classList.toggle('aimed', bite > 0);
+        n.classList.toggle('doomed', bite > 0 && bite >= k - 0.001);
+      }
       const cd = e.frozen > 0 ? 'ice' : e.asleep ? 'z' : e.under ? '⛏' : e.def.memory ? '♥' : e.def.rebuild ? `☃${e.turnsLeft}` : e.def.drummer && b.enemies.some((o) => o !== e && !o.dead) ? '♪' : e.cd;
       if (n._c !== cd) { n._c = cd; if (cd === 'ice') n._cd.innerHTML = icon('ice'); else n._cd.textContent = cd; n._cd.classList.toggle('ice', cd === 'ice'); n._cd.classList.toggle('soon', cd !== '♪' && e.cd <= 1 && e.frozen <= 0 && !e.def.memory && !e.asleep && !e.under); }
     }

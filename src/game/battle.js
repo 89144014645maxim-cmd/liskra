@@ -405,7 +405,21 @@ export class Battle {
     this.preview(dx / len, dz / len, power);
   }
 
+  // Damage of one ram, without luck: the same rules as strike().
+  strikePower(e, combo, dz) {
+    if (e.bubble || (e.def.guard && dz < -0.35 && e.frozen <= 0)) return 0;
+    let dmg = this.power * (1 + Math.min(combo, 14) * 0.12 * (1 + this.stats.combo));
+    if (!combo) dmg *= 1 + this.wallCharge * 0.25;
+    if (e.asleep && e.frozen <= 0) dmg *= 3;
+    if (e.phased) dmg *= 0.4;
+    if (e.def.armor && e.frozen <= 0) dmg *= e.def.armor;
+    if (e.hidden) dmg *= 0.15;
+    if (e.def.boss) dmg *= 1 + this.stats.boss;
+    return dmg;
+  }
+
   cancelAim() {
+    this.aimHits = null;
     this.dots.visible = false;
     this.hero.pull = 0;
     if (this.canAim()) this.hero.setState('idle');
@@ -416,6 +430,9 @@ export class Battle {
     let x = this.hero.position.x, z = this.hero.position.z, vx = dx * speed, vz = dz * speed;
     const r = this.radius, path = [];
     let bounces = 0, travelled = 0, target = null;
+    // What this shot would do, so the health bars can show it before the finger lets go.
+    const hits = new Map(), lastHit = new Map();
+    let combo = 0;
     for (let i = 0; i < 200 && bounces < 3 && travelled < 17; i++) {
       const h = 1 / 120;
       x += vx * h; z += vz * h; travelled += Math.hypot(vx, vz) * h;
@@ -427,6 +444,12 @@ export class Battle {
         if (d < min) {
           target = target || e;
           const nx = ex / d, nz = ez / d, dot = vx * nx + vz * nz;
+          if (i * h - (lastHit.get(e) ?? -1) > 0.22) {
+            lastHit.set(e, i * h);
+            const hit = this.strikePower(e, combo, -nz);
+            if (hit) combo++;
+            hits.set(e, (hits.get(e) || 0) + hit);
+          }
           if (dot < 0) { vx -= 2 * dot * nx; vz -= 2 * dot * nz; bounces++; }
           x = e.pos.x + nx * min; z = e.pos.z + nz * min;
         }
@@ -442,12 +465,13 @@ export class Battle {
       }
       path.push([x, z, travelled]);
     }
+    this.aimHits = power > 0.15 ? hits : null;
     if (target && power > 0.3) {
       target.face?.react('surprised', 0.3);
       if (this.threatened !== target) {
         this.threatened = target;
         target.sq.kick(-2.5);
-        if (Math.random() < 0.3) this.chatter(target, 'say_scare');
+        if (hits.size === 1 && Math.random() < 0.3) this.chatter(target, 'say_scare');   // a bubble must not cover a second health bar
       }
     }
     const o = this._dummy || (this._dummy = new THREE.Object3D());
@@ -468,6 +492,7 @@ export class Battle {
   }
 
   launch(dx, dz, power) {
+    this.aimHits = null;
     this.pricked = new Set();
     if (!this.canAim()) return;
     this.dots.visible = false;

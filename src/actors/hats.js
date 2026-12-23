@@ -72,8 +72,10 @@ export function softCone({ r0, r1, color, rim, points, wrinkle = 0.06 }) {
 
 const BUILD = {
   santa(g) {
-    g.position.set(0.01, 0.39, 0.01);
-    g.rotation.z = -0.1;
+    // Small and pushed back: seen from above in battle it must not hide the face.
+    g.position.set(0.02, 0.4, -0.1);
+    g.rotation.set(-0.42, 0, -0.16);
+    g.scale.setScalar(0.78);
     const rest = [[0, 0, 0], [0.01, 0.2, -0.01], [0.13, 0.36, -0.04], [0.32, 0.33, -0.04], [0.43, 0.14, -0.02]];
     const cap = softCone({ r0: 0.245, r1: 0.04, color: 0xc0061e, rim: 0x98101c, points: rest });
     g.add(cap.mesh);
