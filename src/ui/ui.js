@@ -428,6 +428,7 @@ export class UI {
         n.classList.toggle('aimed', bite > 0);
         n.classList.toggle('doomed', bite > 0 && bite >= k - 0.001);
       }
+      if (e.chief && !n._chief) { n._chief = true; n.classList.add('chief'); }
       const cd = e.frozen > 0 ? 'ice' : e.asleep ? 'z' : e.under ? '⛏' : e.def.memory ? '♥' : e.def.rebuild ? `☃${e.turnsLeft}` : e.def.drummer && b.enemies.some((o) => o !== e && !o.dead) ? '♪' : e.cd;
       if (n._c !== cd) { n._c = cd; if (cd === 'ice') n._cd.innerHTML = icon('ice'); else n._cd.textContent = cd; n._cd.classList.toggle('ice', cd === 'ice'); n._cd.classList.toggle('soon', cd !== '♪' && e.cd <= 1 && e.frozen <= 0 && !e.def.memory && !e.asleep && !e.under); }
     }
@@ -446,6 +447,10 @@ export class UI {
     const part = `${Math.min(b.wave + 1, b.waveCount)}/${b.waveCount}`;
     const label = b.titan ? t('turnsLeft').replace('{x}', b.turnsLeft) : b.endless ? `${t('wave')} ${b.wave + 1}` : b.road ? `${t('stage')} ${b.road.n} · ${part}` : `${t('wave')} ${part}`;
     if (wave.textContent !== label) wave.textContent = label;
+    const task = b.goal === 'rescue' ? `${t('chipRescue')} <b>${3 - b.cagesLeft}/3</b>` : b.goal === 'chief' && b.wave === b.waveCount - 1 ? t('chipChief') : '';
+    let chip = this.hud.querySelector('.task');
+    if (!chip && task) { chip = el('<div class="pill task"></div>'); this.hud.appendChild(chip); }
+    if (chip && chip._t !== task) { chip._t = task; chip.innerHTML = task; chip.hidden = !task; }
     this.hud.querySelector('.run').textContent = b.coins;
     const row = this.hud.querySelector('.perkrow');
     if (row.childElementCount !== b.perks.length) {

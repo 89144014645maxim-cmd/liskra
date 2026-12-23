@@ -25,6 +25,19 @@ const LAYOUT = [
 const CRATE_LOOK = [[0xc8683c, 0x8ad04a], [0xe0405a, 0xffffff], [0x9a6232, 0xffc040], [0xd8a830, 0xc48cff], [0x2a9a8a, 0xff6a8a]];
 
 const MAKE = {
+  // Fireflies locked up: three shots' worth of rams and the cage falls apart.
+  cage(g) {
+    const gold = std(0xffc24a, { metalness: 0.75, roughness: 0.3, emissive: 0x4a2a00 });
+    add(g, new THREE.CylinderGeometry(0.5, 0.56, 0.14, 24), std(0x5a3a78, { roughness: 0.6 }), 0, 0.07, 0);
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; add(g, new THREE.CylinderGeometry(0.032, 0.032, 0.86, 6), gold, Math.cos(a) * 0.44, 0.56, Math.sin(a) * 0.44); }
+    add(g, new THREE.TorusGeometry(0.45, 0.055, 8, 32).rotateX(Math.PI / 2), gold, 0, 0.99, 0);
+    add(g, new THREE.SphereGeometry(0.45, 9, 6, 0, TAU, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffc24a, metalness: 0.75, roughness: 0.3, wireframe: true }), 0, 0.99, 0).scale.y = 0.65;
+    add(g, new THREE.TorusGeometry(0.11, 0.035, 8, 20), gold, 0, 1.36, 0);
+    const flies = [0, 1, 2].map(() => add(g, new THREE.SphereGeometry(0.085, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff27a).multiplyScalar(2.6) }), 0, 0.55, 0));
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffe070, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false }));
+    halo.position.y = 0.55; halo.scale.setScalar(1.5); g.add(halo);
+    return { radius: 0.52, solid: true, heavy: true, life: 3, struck: -1, flies };
+  },
   // Part of the level itself: a boulder, or a broken column among the ruins.
   rock(g, biome, radius) {
     if (biome === 3) { // a broken marble column among the ruins
@@ -206,6 +219,7 @@ export class Props {
   hit(p, hero) {
     const at = v3(p.x, 0.6, p.z), V = this.vfx, app = this.b.app;
     p.cool = 0.25;
+    if (p.type === 'cage') { p.cool = 0.06; this.strikeCage(p); return true; }
     if (p.heavy) {
       p.cool = 0.06;
       p.sq.kick(-1.2);
@@ -274,8 +288,29 @@ export class Props {
     return false;
   }
 
+  strikeCage(p) {
+    // One crack per shot, however often the fox rattles it.
+    if (p.struck === this.b.turns || !this.items.includes(p)) return;
+    p.struck = this.b.turns;
+    const at = v3(p.x, 0.8, p.z), V = this.vfx, app = this.b.app;
+    p.sq.x = 0.7; p.sq.v = 3;
+    V.sparks(at, 0xffd45a, 18, 7);
+    app.shake(0.25); buzz(18);
+    sfx.wall(8);
+    if (--p.life > 0) { app.ui.floatText(at, t('cageHit').replace('{n}', p.life), '#ffd45a', 1.1); return; }
+    this.remove(p);
+    sfx.crate(); sfx.reaction();
+    V.debris(at, 18, 1.1, 0xffc24a);
+    V.pillar(v3(p.x, 0, p.z), ELEMENTS.light, 0.8, 7, 1, 0.6);
+    V.confetti(at, 24, 0.9);
+    app.wave(at, 0.8); app.punch(1);
+    this.b.freed(at);
+  }
+
   // Area effects set off every breakable thing in range.
   blast(center, radius) {
+    this.items.filter((p) => p.type === 'cage' && Math.hypot(p.x - center.x, p.z - center.z) < radius + p.radius)
+      .forEach((p) => this.b.after(0.12, () => this.strikeCage(p)));
     [...this.items]
       .filter((p) => !p.solid && (!p.zone || p.type === 'beetle') && Math.hypot(p.x - center.x, p.z - center.z) < radius + p.radius)
       .forEach((p, i) => this.b.after(0.1 + i * 0.08, () => this.items.includes(p) && this.hit(p, this.b.hero)));
@@ -309,6 +344,7 @@ export class Props {
       const s = clamp(p.sq.update(dt), 0.45, 1.6);
       const k = Math.max(0.01, backOut(p.born));
       p.group.scale.set(k / Math.sqrt(s), k * s, k / Math.sqrt(s));
+      if (p.type === 'cage') p.flies.forEach((f, i) => { const a = t0 * (2.2 + i * 0.7) + i * 2.1; f.position.set(Math.cos(a) * 0.24, 0.55 + Math.sin(t0 * 3 + i * 2) * 0.22, Math.sin(a) * 0.24); });
       if (p.type === 'beetle') {
         p.x = clamp(Math.sin(t0 * 0.9) * 2.8 + Math.sin(t0 * 2.3) * 0.5, -3.4, 3.4);
         p.z = Math.cos(t0 * 0.63) * 2.6 - 1;

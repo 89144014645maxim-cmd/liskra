@@ -20,7 +20,7 @@ import { SHAPE, starTexture } from '../gfx/textures.js';
 import { BOUNDS } from '../world/world.js';
 import { ENEMY, LEVELS, stageScale, endlessWave, rollPerks } from './data.js';
 import { Props } from './props.js';
-import { ARENAS } from './arenas.js';
+import { ARENAS, goalOf, CAGE_SPOTS } from './arenas.js';
 import { Spirit } from '../actors/spirits.js';
 import { flames } from '../gfx/flame.js';
 import { track, hasTail, SPIRITS } from './meta.js';
@@ -104,6 +104,8 @@ export class Battle {
     if (!this.endless && !this.titan) {
       const level = this.road ? (this.road.n * 7) % ARENAS.length : chapter * 5 + this.stage;
       for (const [x, z, radius] of ARENAS[level]) this.props.create('rock', radius, [x, z]);
+      this.goal = this.road ? null : goalOf(level);
+      if (this.goal === 'rescue') CAGE_SPOTS.forEach((spot) => this.props.create('cage', undefined, spot));
       if (level === 1 && !save.seen.rock) this.after(1.6, () => { save.seen.rock = 1; persist(); this.app.ui.toast(t('tutRock')); });
     }
     const id = save.spirit;
@@ -151,11 +153,16 @@ export class Battle {
     const boss = types.some((k) => ENEMY[k].boss);
     setMusicTheme(islandTheme(this.chapter), boss);
     if (boss) { sfx.bossIntro(); speak('a_boss', { delay: 0.7 }); }
-    this.app.ui.waveBanner(boss ? t('boss') : `${t('wave')} ${this.wave + 1}${this.waves ? ` / ${this.waves.length}` : ''}`, boss ? t('n_' + types.find((k) => ENEMY[k].boss)) : '');
+    // The level's task is announced when it first matters.
+    const hunt = this.goal === 'chief' && this.wave === this.waves.length - 1;
+    if (this.goal === 'rescue' && !this.wave) this.app.ui.waveBanner(t('goalRescue'), t('goalRescueSub'));
+    else if (hunt) this.app.ui.waveBanner(t('goalChief'), t('goalChiefSub'));
+    else this.app.ui.waveBanner(boss ? t('boss') : `${t('wave')} ${this.wave + 1}${this.waves ? ` / ${this.waves.length}` : ''}`, boss ? t('n_' + types.find((k) => ENEMY[k].boss)) : '');
     this.shielded = this.has('shield');
     this.startEvent(this.pickEvent(boss, level));
     types.forEach((type, i) => this.after(0.15 + i * 0.14, () => this.spawn(type)));
     this.after(0.3 + types.length * 0.14 + (boss ? 1.1 : 0.5), () => {
+      if (hunt) this.crown();
       const go = () => { this.spawnOrbs(); this.startTurn(); };
       const bossActor = boss && this.alive().find((e) => e.def.boss);
       if (bossActor) this.app.bossIntro(this, bossActor, go);
@@ -381,8 +388,64 @@ export class Battle {
     this.orbs.splice(this.orbs.indexOf(o), 1);
   }
 
+  // The strongest creature of the last wave leads the others.
+  crown() {
+    const pool = this.alive().filter((e) => !e.def.boss && !e.def.bomb && !e.def.thief && !e.def.memory && !e.def.rebuild && !e.def.split && !e.def.burrow);
+    const e = pool.sort((a, b) => b.maxHp - a.maxHp)[0] || this.alive()[0];
+    if (!e) return;
+    e.chief = true;
+    e.maxHp = e.hp = Math.round(e.maxHp * 1.8);
+    if (!e.elite) e.makeElite();
+    const at = v3(e.pos.x, 0.1, e.pos.z);
+    this.vfx.pillar(at, ELEMENTS.light, 0.8, 7, 1.2, 0.4);
+    this.vfx.ring(at, ELEMENTS.light, 2.4, 0.6);
+  }
+
+  get cagesLeft() { return this.props.items.filter((p) => p.type === 'cage').length; }
+
+  freed(at) {
+    this.app.ui.floatText(at, t('freed'), '#fff27a', 1.4);
+    this.quest('props');
+    this.addUlt(12);
+    for (let i = 0; i < 8; i++) this.after(i * 0.06, () => this.shots.push({
+      from: at.clone().add(v3(rand(-0.6, 0.6), rand(0, 0.9), rand(-0.6, 0.6))), to: this.hero.position, lift: 1.6, element: 'light', shape: SHAPE.glow, t: 0, p: v3(),
+      done: () => { const h = this.hero.position; this.vfx.glints(v3(h.x, 0.9, h.z), 0xfff27a, 3, 0.3); sfx.mote(); },
+    }));
+    if (!this.cagesLeft) this.goalDone = true;
+  }
+
+  // The task is done: whoever is left runs away.
+  winByGoal() {
+    if (this.state === 'over') return;
+    const rest = this.alive();
+    rest.forEach((e, i) => {
+      e.dead = true;
+      this.app.ui.hideEnemy(e);
+      if (!i) this.app.ui.floatText(v3(e.pos.x, e.top, e.pos.z), t('flee'), '#c8e8ff', 1.2);
+      this.after(0.1 + i * 0.12, () => e.die(() => {
+        const at = v3(e.pos.x, 0.6, e.pos.z);
+        this.vfx.dust(at, 14, 0xfff2d8, 1.2);
+        sfx.pop();
+        this.after(0.1, () => { this.enemies.splice(this.enemies.indexOf(e), 1); e.dispose(); });
+      }));
+    });
+    this.projectiles.length = 0;
+    this.wave = this.waveCount;
+    this.victory();
+  }
+
+  // Cages still shut after the last wave: more guards arrive.
+  reinforce() {
+    this.wave--;
+    this.setState('intro');
+    this.app.ui.waveBanner(t('reinforce'), '');
+    [].concat(this.waves[0]).slice(0, 2).forEach((type, i) => this.after(0.2 + i * 0.15, () => this.spawn(type)));
+    this.after(1.2, () => this.startTurn());
+  }
+
   startTurn() {
     if (this.state === 'over') return;
+    if (this.goalDone) return this.winByGoal();
     if (!this.alive().length) return this.waveCleared();
     if (this.titan && this.turns >= TITAN_TURNS) return this.titanEnd();
     this.setState('aim');
@@ -474,7 +537,7 @@ export class Battle {
           const nx = ex / d, nz = ez / d, dot = vx * nx + vz * nz;
           if (dot < 0) {
             vx -= 2 * dot * nx; vz -= 2 * dot * nz; bounces++;
-            if (p.heavy && i * h - touched > 0.1) { stones++; touched = i * h; }
+            if (p.type === 'rock' && i * h - touched > 0.1) { stones++; touched = i * h; }
           }
           x = p.x + nx * min; z = p.z + nz * min;
         }
@@ -591,7 +654,7 @@ export class Battle {
         if (!this.props.hit(q, h)) continue;
         const nx = ex / d, nz = ez / d, dot = v.x * nx + v.z * nz;
         // Mushrooms throw the fox back faster than it came.
-        if (dot < 0) { v.x -= 2 * dot * nx; v.z -= 2 * dot * nz; v.multiplyScalar(speed < 12 ? (q.heavy ? 1.18 : 1.3) : 1.05); if (q.heavy) this.ricochet(q); }
+        if (dot < 0) { v.x -= 2 * dot * nx; v.z -= 2 * dot * nz; v.multiplyScalar(speed < 12 ? (q.heavy ? 1.18 : 1.3) : 1.05); if (q.type === 'rock') this.ricochet(q); }
         p.x = q.x + nx * min; p.z = q.z + nz * min;
         h.bounce(1);
       }
@@ -970,6 +1033,7 @@ export class Battle {
   kill(e) {
     e.dead = true;
     e.hp = 0;
+    if (e.chief) { this.goalDone = true; this.app.ui.floatText(v3(e.pos.x, e.top, e.pos.z), t('chiefDown'), '#ffe14a', 1.5); }
     countBeast(e.type);
     gainXp(e.def.boss ? 25 : 2);
     this.addUlt(10);
@@ -1807,6 +1871,8 @@ export class Battle {
     if (this.stats.regen && this.hp > 0) this.heal(Math.round(this.maxHp * this.stats.regen));
     if (this.endless) { gainXp(12); eventAdd(3); save.dust += 3; persist(); }
     if (this.titan) return this.titanEnd();
+    if (this.goalDone) return this.winByGoal();
+    if (this.goal === 'rescue' && this.cagesLeft && this.wave >= this.waves.length) return this.reinforce();
     if (this.waves && this.wave >= this.waves.length) return this.victory();
     this.setState('perk');
     this.app.platform.gameplay(false);
@@ -1921,7 +1987,8 @@ export class Battle {
     else if (this.state === 'resolve') {
       const busy = this.enemies.some((e) => e.dead || e.skate) || this.shots.length;
       if (this.stateT > 0.55 && !busy && (!this.timers.length || this.stateT > 4)) {
-        if (!this.alive().length) this.waveCleared();
+        if (this.goalDone) this.winByGoal();
+        else if (!this.alive().length) this.waveCleared();
         else if (!this.spiritDone && this.spirit) {
           this.spiritDone = true;
           this.stateT = this.spiritTurn() ? 0 : this.stateT;

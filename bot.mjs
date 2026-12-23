@@ -36,7 +36,10 @@ for (const id of ids) {
           if (list.length) {
             const orb = Math.random() < 0.3 && b.orbs[0];
             const e = list[Math.floor(Math.random() * list.length)];
-            const tx = orb ? orb.group.position.x : e.pos.x, tz = orb ? orb.group.position.z : e.pos.z;
+            const cage = Math.random() < 0.5 && b.props.items.find((p) => p.type === 'cage');
+            const chief = Math.random() < 0.5 && list.find((c) => c.chief);
+            const to = orb ? orb.group.position : cage ? cage : chief ? chief.pos : e.pos;
+            const tx = to.x, tz = to.z;
             const a = Math.atan2(tz - h.z, tx - h.x) + (Math.random() - 0.5) * 2 * noise;
             b.launch(Math.cos(a), Math.sin(a), 0.85 + Math.random() * 0.15);
             turns++;

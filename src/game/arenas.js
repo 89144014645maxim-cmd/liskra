@@ -1,6 +1,11 @@
 // What stands on the field of each level: [x, z, radius]. The arena is 8.2 wide and 12.2
 // deep, the fox starts at z 4.2 and a boss stands at z -3.2. The first level is left empty;
 // later ones ask for bank shots, lanes and gates.
+// Besides beating everyone, two levels of every island have a task of their own: break the
+// cages the fireflies are locked in, or catch the leader so the rest run off.
+export const goalOf = (level) => ({ 2: 'rescue', 3: 'chief' })[level % 5] || null;
+export const CAGE_SPOTS = [[-2.7, -3.3], [0, -4.6], [2.7, -3.3]];
+
 export const ARENAS = [
   // Grove: one boulder, then a gate.
   [],
