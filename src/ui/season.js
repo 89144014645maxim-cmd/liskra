@@ -96,7 +96,7 @@ export const seasonScreens = {
     const platform = this.app.platform;
     const product = platform.product(PASS_ID);
     // Portals without a shop show only the free line.
-    const paid = info.premium || !!product || platform.name === 'demo';
+    const paid = info.premium || !!product;
     const cell = (tier, prize, taken, open, locked) => `<span class="cell${taken ? ' done' : ''}${open && !taken && !locked ? ' ready' : ''}${locked ? ' locked' : ''}"><u>${chips(prize)}</u>${taken ? '<em>✓</em>' : locked ? `<em>${icon('lock')}</em>` : ''}</span>`;
     const rows = Array.from({ length: TIERS }, (_, k) => {
       const n = k + 1, open = n <= info.tier;
@@ -111,7 +111,7 @@ export const seasonScreens = {
         <div class="heads"><i></i><span>${t('lineFree')}</span>${paid ? `<span class="pass">${t('linePass')}</span>` : ''}</div>
         <div class="scroll">${rows}</div>
         ${seasonReady() ? `<button class="btn gold big pulse" data-a="claim">${t('claimAll')}</button>` : ''}
-        ${paid && !info.premium ? `<button class="btn pink" data-a="pass" ${product ? '' : 'disabled'}>${icon('gift')}${t('passBuy')}${product ? ` · ${product.price}` : ''}</button>` : ''}
+        ${paid && !info.premium ? `<button class="btn pink" data-a="pass">${icon('gift')}${t('passBuy')} · ${product.price}</button>` : ''}
         ${!info.boost && !max ? this.adRow('boost', `+${BOOST} ${icon('star')}`) : ''}
       </div></div>`);
     this.show(node);

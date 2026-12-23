@@ -872,7 +872,12 @@ class App {
     addEventListener('contextmenu', (e) => e.preventDefault());
     const unlock = () => unlockAudio();
     addEventListener('pointerdown', unlock, { capture: true });
-    addEventListener('keydown', (e) => { if (e.key === 'Escape') this.pause(); });
+    addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      // The same key closes the pause it opened.
+      if (this.paused) this.ui.screen?.querySelector('[data-a="back"]')?.click();
+      else this.pause();
+    });
   }
 
   // Was the companion tapped? Then it gets the attention.

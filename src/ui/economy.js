@@ -55,12 +55,12 @@ export const economyScreens = {
     event();
     const inEvent = eventTrack().reduce((a, [, p]) => a + (p.whiskers || 0), 0);
     const earn = [['bolt', '#ff6a3a', 'wsBoss', '+1'], ['paw', '#8a6aff', 'wsLearn', '+1'], ['gift', '#e0307c', 'wsDaily', '+1'], ['star', '#f0a020', 'wsRank', '+1'], ['burst', '#2aa87a', 'wsEvent', `+${inEvent}`]];
-    // The plain web build has no store, so there the packs are only a preview.
+    // Without a store there is nothing to sell: players never see dead buy buttons.
     const packs = PACKS.map(([id, n]) => {
       const p = platform.product(id);
-      if (!p && platform.name !== 'demo') return '';
+      if (!p) return '';
       return `<div class="item"><i style="--c:#d8408a">${icon('whisker')}</i><div><b>${t(`pack_${id}`)}</b><small>${t('wsName')} +${n}</small></div>
-        <button class="btn gold" data-buy="${id}" ${p ? '' : 'disabled'}>${p ? p.price : t('wsStore')}</button></div>`;
+        <button class="btn gold" data-buy="${id}">${p.price}</button></div>`;
     }).join('');
     const offer = platform.offer();
     const node = el(`<div class="screen shade">
