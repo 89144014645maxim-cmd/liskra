@@ -30,6 +30,9 @@ export const platform = {
     const ysdk = await window.YaGames.init();
     this._ysdk = ysdk;
     this.name = 'yandex';
+    // On a slow network the game may already be running: the portal still has to hear it.
+    if (this._loaded) ysdk.features?.LoadingAPI?.ready();
+    if (this._playing) ysdk.features?.GameplayAPI?.start();
     // The portal asks for a halt around its own ads, purchase windows and tab switches.
     ysdk.on?.('game_api_pause', () => this.onAdStart());
     ysdk.on?.('game_api_resume', () => this.onAdEnd());
@@ -57,6 +60,7 @@ export const platform = {
   },
 
   ready() {
+    this._loaded = true;
     this._ysdk?.features?.LoadingAPI?.ready();
     if (this.name === 'crazy') window.CrazyGames.SDK.game.loadingStop?.();
   },

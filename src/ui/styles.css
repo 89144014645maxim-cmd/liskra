@@ -324,6 +324,12 @@ h1,h2,h3,.disp{font-family:Unbounded,Rubik,system-ui,sans-serif;font-weight:900;
 @media (orientation:landscape) and (max-height:520px){
   .logo{margin-top:2vh}.logo h1{font-size:44px}.menu{gap:8px;padding-bottom:8px}.btn.big{min-height:52px;font-size:20px}
   .side .btn{width:46px;height:46px}
+  /* A phone turned sideways: smaller panels, gifts in a row, labels off the field. */
+  .screen.shade{overflow-y:auto;touch-action:pan-y}
+  .panel{zoom:.68;max-height:none}
+  .cards{flex-direction:row;width:min(96vw,760px);align-items:stretch}
+  .cards .card{flex:1;flex-direction:column;text-align:center;gap:6px;padding:10px 8px}
+  body .hud .task{left:14px;top:calc(var(--sat) + 58px);transform:none}
 }
 
 @keyframes fade{from{opacity:0}to{opacity:1}}
