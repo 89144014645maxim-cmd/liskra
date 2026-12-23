@@ -3,7 +3,7 @@ const D = {
   ru: {
     title: 'ЛИСКРА', subtitle: 'Хранитель Света', play: 'ИГРАТЬ', cont: 'ПРОДОЛЖИТЬ', tapStart: 'Коснись, чтобы разжечь искру',
     map: 'Карта островов', shop: 'Мастерская', skins: 'Наряды', upgrades: 'Силы', endless: 'Бездна', daily: 'Дар дня',
-    back: 'Назад', settings: 'Настройки', sound: 'Звуки', music: 'Музыка', vibro: 'Вибрация', lang: 'Язык', quality: 'Графика',
+    back: 'Назад', settings: 'Настройки', sound: 'Звуки', music: 'Музыка', voice: 'Озвучка', vibro: 'Вибрация', lang: 'Язык', quality: 'Графика',
     qAuto: 'Авто', qHigh: 'Высокая', qLow: 'Лёгкая', resume: 'Играть дальше', quit: 'Выйти на карту', restart: 'Заново', pause: 'Пауза',
     wave: 'Волна', boss: 'БОСС', level: 'Уровень', combo: 'КОМБО', turn: 'Твой ход', enemyTurn: 'Ход мрака',
     drag: 'Проведи пальцем туда, куда лететь!', tutReact: 'Ударь другой стихией по отмеченному врагу — будет взрыв!',
@@ -50,7 +50,7 @@ const D = {
   en: {
     title: 'LISKRA', subtitle: 'Keeper of Light', play: 'PLAY', cont: 'CONTINUE', tapStart: 'Tap to light the spark',
     map: 'Island map', shop: 'Workshop', skins: 'Outfits', upgrades: 'Powers', endless: 'The Abyss', daily: 'Daily gift',
-    back: 'Back', settings: 'Settings', sound: 'Sounds', music: 'Music', vibro: 'Vibration', lang: 'Language', quality: 'Graphics',
+    back: 'Back', settings: 'Settings', sound: 'Sounds', music: 'Music', voice: 'Voices', vibro: 'Vibration', lang: 'Language', quality: 'Graphics',
     qAuto: 'Auto', qHigh: 'High', qLow: 'Light', resume: 'Resume', quit: 'Back to map', restart: 'Restart', pause: 'Paused',
     wave: 'Wave', boss: 'BOSS', level: 'Level', combo: 'COMBO', turn: 'Your turn', enemyTurn: 'Gloom turn',
     drag: 'Swipe where you want to fly!', tutReact: 'Hit a marked foe with another element — it explodes!',

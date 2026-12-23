@@ -5,7 +5,7 @@ const fresh = () => ({
   up: { power: 0, hp: 0, ult: 0, luck: 0 },
   skins: ['spark'], skin: 'spark',
   seen: {}, daily: { last: '', streak: 0 },
-  sound: true, music: true, vibro: true, quality: 'auto', lang: '',
+  sound: true, music: true, voice: true, vibro: true, quality: 'auto', lang: '',
   noAds: false,
   home: 0, spirits: {}, spirit: '', reveals: [], chest: 0, tailsSeen: [0], bestiary: {}, beastClaim: {}, starChest: {}, journalSeen: 0, hats: [], hat: '',
   quests: { day: '', list: [], bonus: false },

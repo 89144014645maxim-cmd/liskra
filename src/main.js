@@ -14,6 +14,7 @@ import { Echo } from './actors/echo.js';
 import { holidaySeason } from './actors/hats.js';
 import { STORY } from './game/story.js';
 import { unlockAudio, setMuted, setMusicTheme, islandTheme, sfx, buzz, HOME_THEME } from './core/audio.js';
+import { speak } from './core/voice.js';
 import { PostFX } from './gfx/post.js';
 import { VFX, ELEMENTS } from './gfx/vfx.js';
 import { World, BOUNDS } from './world/world.js';
@@ -310,7 +311,7 @@ class App {
   introduce(type) {
     if (!this.battle) return;
     this.ui.enemyCard(type, this.creaturePortrait(type));
-    sfx.voice('hoo', 0.4);
+    if (!speak(`meet_${type}`, { delay: 0.3 })) sfx.voice('hoo', 0.4);
   }
 
   menuScene() {
@@ -486,6 +487,7 @@ class App {
     this.focus(v3(0, 0.9, z + 0.3), 0.66);
     chest.onLand = () => {
       sfx.chest();
+      speak('a_chest', { delay: 0.9 });
       this.shake(0.5);
       this.vfx.dust(v3(0, 0.2, z), 26, 0xfff0d8, 1.8);
       this.vfx.ring(v3(0, 0, z), ELEMENTS.light, 3.4, 0.6);
@@ -760,14 +762,21 @@ class App {
   // ---- tutorial -------------------------------------------------------------------
   tutorial(b) {
     this.ui.clearHint();
-    if (!save.seen.drag) return this.ui.hint(t('drag'), true);
-    if (!save.seen.react && b.alive().some((e) => e.status && e.status !== this.hero.element)) return this.ui.hint(t('tutReact'));
-    if (!save.seen.orb && b.turns >= 1 && b.orbs.length) return this.ui.hint(t('tutOrb'));
+    if (!save.seen.drag) { this.teach('drag'); return this.ui.hint(t('drag'), true); }
+    if (!save.seen.react && b.alive().some((e) => e.status && e.status !== this.hero.element)) { this.teach('tutReact'); return this.ui.hint(t('tutReact')); }
+    if (!save.seen.orb && b.turns >= 1 && b.orbs.length) { this.teach('tutOrb'); return this.ui.hint(t('tutOrb')); }
     if (!save.seen.count && b.turns >= 2) {
       save.seen.count = 1;
       persist();
+      this.teach('tutCount');
       this.ui.hint(t('tutCount'));
     }
+  }
+
+  // Fonya reads a hint aloud once; the written one may come back on later turns.
+  teach(key) {
+    this.taught ??= new Set();
+    if (!this.taught.has(key) && speak(`hint_${key}`, { delay: 0.3 })) this.taught.add(key);
   }
 
   tutorialDone(key) {

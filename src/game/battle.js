@@ -13,6 +13,7 @@ import { meetBeast, countBeast, gainXp, rankHp } from './meta.js';
 import { Echo } from '../actors/echo.js';
 import { t } from '../core/i18n.js';
 import { sfx, buzz, setMusicTheme, islandTheme } from '../core/audio.js';
+import { speak, sayOne } from '../core/voice.js';
 import { Creature } from '../actors/enemies.js';
 import { ELEMENTS, Trail } from '../gfx/vfx.js';
 import { SHAPE, starTexture } from '../gfx/textures.js';
@@ -141,6 +142,7 @@ export class Battle {
     if (!this.endless && this.wave === 1 && level >= 2 && !types.some((k) => ENEMY[k].boss) && (level === 2 || Math.random() < 0.25)) types.push('magpie');
     const boss = types.some((k) => ENEMY[k].boss);
     setMusicTheme(islandTheme(this.chapter), boss);
+    if (boss) { sfx.bossIntro(); speak('a_boss', { delay: 0.7 }); }
     this.app.ui.waveBanner(boss ? t('boss') : `${t('wave')} ${this.wave + 1}${this.waves ? ` / ${this.waves.length}` : ''}`, boss ? t('n_' + types.find((k) => ENEMY[k].boss)) : '');
     this.shielded = this.has('shield');
     this.startEvent(this.pickEvent(boss, level));
@@ -173,6 +175,7 @@ export class Battle {
     if (!id) return;
     this.after(1.2, () => {
       this.app.ui.reaction(t(`ev_${id}`), EVENTS[id]);
+      speak(`a_ev_${id}`, { delay: 0.2 });
       sfx.reveal();
       const p = this.hero.position;
       this.vfx.ring(p, ELEMENTS.light, id === 'giant' ? 4 : 2.6, 0.6);
@@ -483,6 +486,7 @@ export class Battle {
         if (this.state !== 'fly' || this.dashed) return;
         this.app.slowmo(0.16, 1.7);
         this.app.ui.hint(t('tutDash'));
+        speak('hint_tutDash');
       });
     }
     this.trailHit = new Set();
@@ -490,7 +494,8 @@ export class Battle {
     this.hero.setState('fly');
     this.trail.clear();
     this.trail.ribbon.setColors(ELEMENTS[this.hero.element]);
-    sfx.launch(power);
+    const shout = power > 0.55 && Math.random() < 0.4 && sayOne('fox_launch', 4, { level: 'bark' });
+    sfx.launch(power, !!shout);
     buzz(25);
     const p = this.hero.position;
     this.vfx.dust(p, 14, 0xfff2d8, 1.3);
@@ -667,7 +672,7 @@ export class Battle {
     this.hero.bounce(1);
     this.vfx.impact(at, el);
     this.vfx.flash(at, ELEMENTS.light, 1.6);
-    sfx.hit(Math.min(12, this.combo));
+    sfx.hit(Math.min(12, this.combo), e.pos.x);
     sfx[el]();
     this.app.hitstop(this.combo > 6 ? 0.075 : 0.045);
     this.app.shake(0.24 + Math.min(this.combo, 10) * 0.02);
@@ -719,7 +724,11 @@ export class Battle {
   // A speech bubble over a creature (or the fox).
   chatter(who, key) {
     const hero = who === this.hero;
-    this.app.ui.say(() => (hero ? v3(who.position.x, 2, who.position.z) : v3(who.pos.x, who.top + 0.3, who.pos.z)), pick(t(key)));
+    const list = t(key), i = Math.floor(Math.random() * list.length);
+    if (!this.app.ui.say(() => (hero ? v3(who.position.x, 2, who.position.z) : v3(who.pos.x, who.top + 0.3, who.pos.z)), list[i])) return;
+    // Who is speaking decides the voice: the fox, a big grumbler or a squeaky little one.
+    const kind = hero ? 'fox' : key === 'say_yum' ? 'imp' : key === 'say_woke' || key === 'say_morning' || who.def.boss || who.radius > 0.6 ? 'brute' : 'imp';
+    speak(`${key}_${kind}_${i}`, { level: 'bark', pan: hero ? 0 : who.pos.x / 5 });
   }
 
   chain(from, count, dmg, element) {
@@ -820,7 +829,8 @@ export class Battle {
     this.app.aberrate(1.4);
     this.app.wave(center, 1.3);
     this.app.punch(1);
-    sfx.reaction();
+    sfx.reaction(kind);
+    speak(`a_r_${kind}`);
     buzz([30, 40, 50]);
     this.addUlt(8);
     const hitAll = (list, dmg, fx) => list.forEach((e, i) => this.after(0.05 + i * 0.05, () => {
@@ -1218,10 +1228,11 @@ export class Battle {
       this.app.shake(0.4);
       this.app.hitstop(0.05);
       sfx.boing();
-      sfx.hit(Math.min(12, this.combo));
+      sfx.hit(Math.min(12, this.combo), e.pos.x);
       this.damage(o, this.power * 1.2, {});
       if (e.skated.size === 2) {
         this.app.ui.floatText(v3(e.pos.x, 2, e.pos.z), t('strikeAll'), '#ffe14a', 1.8);
+        speak('a_strike');
         this.fireworks(2);
         this.addUlt(12);
       }
@@ -1547,6 +1558,7 @@ export class Battle {
     this.miniTrails[0].clear();
     this.miniTrails[0].ribbon.setColors(ELEMENTS.light);
     this.app.ui.floatText(v3(0, 2.4, 2), t('zarya'), '#fff0b0', 1.6);
+    speak('a_zarya', { level: 'talk' });
     sfx.voice('wheee', 0.7);
     sfx.reveal();
   }
@@ -1642,7 +1654,7 @@ export class Battle {
     this.app.aberrate(1);
     this.app.flash(0xff1040, 0.22);
     this.app.hitstop(0.08);
-    sfx.hurt();
+    sfx.hurt(!!(Math.random() < 0.5 && sayOne('fox_hurt', 3, { level: 'bark' })));
     buzz(60);
     if (this.hp <= 0) this.defeat();
   }
@@ -1677,6 +1689,7 @@ export class Battle {
     this.app.focus(v3(p.x, 1.2, p.z), 0.55);
     this.app.slowmo(0.55, 1.1);
     sfx.ult();
+    speak('a_ult', { delay: 0.15 });
     buzz([20, 60, 20, 60, 80]);
     V.pillar(p, ELEMENTS.light, 1.4, 10, 1.6, 0.6);
     V.ring(p, ELEMENTS.light, 3.5, 1);
@@ -1753,6 +1766,8 @@ export class Battle {
     this.app.slowmo(0.6, 0.6);
     this.after(0.4, () => {
       sfx.win();
+      speak('a_victory', { delay: 0.3 });
+      this.after(1.8, () => sayOne('fox_win', 2));
       const p = v3(this.hero.position.x, 0.5, this.hero.position.z);
       for (let i = 0; i < 4; i++) this.after(i * 0.35, () => {
         this.vfx.confetti(v3(rand(-3, 3), 0.5, rand(-3, 3)), 40, 1.2);
@@ -1793,6 +1808,8 @@ export class Battle {
     this.app.slowmo(0.35, 1);
     this.projectiles.length = 0;
     sfx.lose();
+    speak('a_defeat', { delay: 0.4 });
+    this.after(2.2, () => sayOne('fox_lose', 1));
     this.after(0.9, () => this.app.onDefeat(this));
   }
 

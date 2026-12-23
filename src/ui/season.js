@@ -1,5 +1,6 @@
 // The giant of the week and the season trail.
 import { t } from '../core/i18n.js';
+import { speak } from '../core/voice.js';
 import { save } from '../core/save.js';
 import { sfx } from '../core/audio.js';
 import { icon } from './icons.js';
@@ -84,6 +85,7 @@ export const seasonScreens = {
       ${titanReady() ? `<button class="btn gold big pulse" data-a="claim">${t('claim')}</button>` : ''}
       <button class="btn${titanReady() ? ' ghost' : ' big'}" data-a="ok">${t('next')}</button></div></div>`);
     this.show(node);
+    if (down) speak('a_titanWin', { delay: 0.4 });
     this.on(node, '[data-a="ok"]', () => this.app.openTitan());
     this.on(node, '[data-a="claim"]', () => { const got = titanClaimAll(); if (got) this.haul(got, () => this.app.openTitan()); });
   },

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { t, getLang, setLang } from '../core/i18n.js';
 import { save, persist } from '../core/save.js';
 import { sfx, applyVolumes } from '../core/audio.js';
+import { speak, stopVoice, preload } from '../core/voice.js';
 import { icon } from './icons.js';
 import { LEVELS, PERKS, UPGRADES, UPGRADE_MAX, upgradeCost, DAILY } from '../game/data.js';
 import { SKINS } from '../actors/hero.js';
@@ -292,7 +293,7 @@ export class UI {
     const q = { auto: 'qAuto', high: 'qHigh', low: 'qLow' };
     const node = el(`<div class="screen shade"><div class="panel" style="max-height:none">
       <div class="ribbon disp">${inBattle ? t('pause') : t('settings')}</div>
-      ${['sound', 'music', 'vibro'].map((k) => `<div class="set"><span>${t(k)}</span><button class="btn ${save[k] ? '' : 'ghost'}" data-t="${k}">${onOff(save[k])}</button></div>`).join('')}
+      ${(getLang() === 'ru' ? ['sound', 'music', 'voice', 'vibro'] : ['sound', 'music', 'vibro']).map((k) => `<div class="set"><span>${t(k)}</span><button class="btn ${save[k] ? '' : 'ghost'}" data-t="${k}">${onOff(save[k])}</button></div>`).join('')}
       <div class="set"><span>${t('quality')}</span><button class="btn blue" data-a="quality">${t(q[save.quality])}</button></div>
       ${inBattle ? '' : `<div class="set"><span>${t('lang')}</span><button class="btn blue" data-a="lang">${getLang() === 'ru' ? 'Русский' : 'English'}</button></div>`}
       ${inBattle ? `<button class="btn big" data-a="back">${t('resume')}</button><button class="btn ghost" data-a="quit">${t('quit')}</button>` : `<button class="btn" data-a="back">${t('back')}</button>`}
@@ -450,10 +451,11 @@ export class UI {
   // Speech bubbles stay with whoever is talking; one at a time keeps them readable.
   say(follow, text) {
     const now = performance.now();
-    if (now - (this.saidAt || 0) < 1100 || this.floaters.length > 40) return;
+    if (now - (this.saidAt || 0) < 1100 || this.floaters.length > 40) return false;
     this.saidAt = now;
     this.addFloater(text, 'say', follow(), '#3a2456', 1.7);
     Object.assign(this.floaters[this.floaters.length - 1], { follow, dx: 0 });
+    return true;
   }
 
   eventBadge(id) {
@@ -492,7 +494,9 @@ export class UI {
   }
   praise(combo) {
     const words = getLang() === 'ru' ? ['ВОТ ЭТО ДА!', 'СУПЕР!', 'ОГОНЬ!', 'НЕВЕРОЯТНО!'] : ['WOW!', 'SUPER!', 'ON FIRE!', 'UNREAL!'];
-    this.once(`<div class="praise disp stroke">${pick(words)} ×${combo}</div>`, 1150);
+    const word = Math.floor(Math.random() * words.length);
+    speak(`a_praise_${word}`);
+    this.once(`<div class="praise disp stroke">${words[word]} ×${combo}</div>`, 1150);
   }
   // Manga-style slash across the screen with the hero's face.
   cutin(portrait, text, color) {
@@ -574,6 +578,7 @@ export class UI {
       <div class="row2">${anyLight() ? `<button class="btn blue" data-a="power">${icon('dust')}${t('canLight')}</button>` : ''}
       <button class="btn ghost" data-a="map">${road ? t('toRoad') : t('toMap')}</button></div></div></div>`);
     this.show(node);
+    if (rankInfo().rank > rankInfo(before).rank) setTimeout(() => node.isConnected && speak('a_rankUp'), 1600);
     node.querySelectorAll('.stars .on').forEach((s, i) => {
       s.style.animationDelay = `${0.35 + i * 0.35}s`;
       setTimeout(() => sfx.star(i), 420 + i * 350);
@@ -636,11 +641,12 @@ export class UI {
   // ---- story dialog -------------------------------------------------------------------------
   dialog(key, onLine, done) {
     const lines = STORY[key];
+    preload(lines.map((_, k) => `${key}_${k}`));
     const node = el(`<div class="screen dialog"><button class="btn ghost skip" data-a="skip">${getLang() === 'ru' ? 'Пропустить' : 'Skip'}</button></div>`);
     this.show(node);
     let i = -1, typing = 0, full = '', shown = 0, bubble = null;
     const stop = () => { clearInterval(typing); typing = 0; };
-    const finish = () => { stop(); onLine(null); done(); };
+    const finish = () => { stop(); stopVoice(); onLine(null); done(); };
     const next = () => {
       if (typing) { stop(); bubble.querySelector('span').textContent = full; onLine(lines[i][0], lines[i][1], false); return; }
       i++;
@@ -653,12 +659,15 @@ export class UI {
       node.appendChild(bubble);
       onLine(who, mood, true);
       const pitch = { fox: 620, owl: 440, cap: 220, yeti: 160, drake: 300, gloom: 190, zarya: 500 }[who];
+      // With a recorded line the mouth moves and the letters run for as long as the voice does.
+      const line = i;
+      const sec = speak(`${key}_${line}`, { level: 'talk', onEnd: () => { if (line === i && !typing) onLine(who, mood, false); } });
       typing = setInterval(() => {
         shown += 1;
         bubble.querySelector('span').textContent = full.slice(0, shown);
-        if (shown % 3 === 0) sfx.talk(pitch);
-        if (shown >= full.length) { stop(); onLine(who, mood, false); }
-      }, 28);
+        if (!sec && shown % 3 === 0) sfx.talk(pitch);
+        if (shown >= full.length) { stop(); if (!sec) onLine(who, mood, false); }
+      }, sec ? Math.max(18, Math.min(75, (sec * 900) / full.length)) : 28);
     };
     node.addEventListener('click', next);
     this.on(node, '[data-a="skip"]', finish);

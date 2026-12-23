@@ -1,6 +1,6 @@
 // Bundles the game into one self-contained HTML per target platform.
 import { build } from 'esbuild';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from 'node:fs';
 
 const fonts = [];
 const RANGES = {
@@ -31,9 +31,11 @@ for (const [name, sdk] of Object.entries(targets)) {
   const html = template.replace('LISKRA_METRICA = 0', `LISKRA_METRICA = ${metrica}`).replace('<!--SDK-->', () => sdk).replace('/*CSS*/', () => css).replace('/*JS*/', () => js);
   mkdirSync(`dist/${name}`, { recursive: true });
   writeFileSync(`dist/${name}/index.html`, html);
+  if (existsSync('voice')) cpSync('voice', `dist/${name}/voice`, { recursive: true });
   console.log(name, (html.length / 1024).toFixed(0) + ' KB');
 }
 
 // The website (docs/, served by GitHub Pages) plays the same web build.
 mkdirSync('docs/play', { recursive: true });
 writeFileSync('docs/play/index.html', readFileSync('dist/web/index.html'));
+if (existsSync('voice')) cpSync('voice', 'docs/play/voice', { recursive: true });

@@ -1,6 +1,7 @@
 // The island map, the Lantern's diary (memories and creatures), and the small cards that
 // keep the player curious: what was just remembered, who just appeared, what comes next.
 import { t, getLang } from '../core/i18n.js';
+import { speak, stopVoice } from '../core/voice.js';
 import { save } from '../core/save.js';
 import { sfx } from '../core/audio.js';
 import { icon } from './icons.js';
@@ -148,15 +149,16 @@ export const journalScreens = {
     const out = node.querySelector('p'), button = node.querySelector('[data-a="ok"]');
     button.classList.add('wait');
     let shown = 0;
+    const sec = speak(`page_${i}`, { level: 'talk', delay: 0.5 });
     const type = setInterval(() => {
       shown += 1;
       out.textContent = p.text.slice(0, shown);
-      if (shown % 4 === 0) sfx.talk(480);
+      if (!sec && shown % 4 === 0) sfx.talk(480);
       if (shown >= p.text.length || !node.isConnected) { clearInterval(type); button.classList.remove('wait'); }
-    }, 30);
+    }, sec ? Math.max(20, Math.min(70, (sec * 900) / p.text.length)) : 30);
     // A tap on the page shows the rest at once.
     node.addEventListener('click', () => { shown = p.text.length - 1; });
-    this.on(node, '[data-a="ok"]', () => { clearInterval(type); done(); });
+    this.on(node, '[data-a="ok"]', () => { clearInterval(type); stopVoice(); done(); });
   },
 
   // A newcomer introduces itself without stopping the fight.

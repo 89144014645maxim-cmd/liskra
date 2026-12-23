@@ -1,0 +1,1310 @@
+[
+ {
+  "id": "intro_0",
+  "who": "owl",
+  "mood": "sad",
+  "text": "Проснись, искорка… Великий Фонарь разбит. Мир выцветает."
+ },
+ {
+  "id": "intro_1",
+  "who": "fox",
+  "mood": "surprised",
+  "text": "Ой! А ты кто? И почему у меня горит хвост?!"
+ },
+ {
+  "id": "intro_2",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Я Фоня, смотритель. А ты — последняя искра Фонаря. Самая… пушистая."
+ },
+ {
+  "id": "intro_3",
+  "who": "fox",
+  "mood": "determined",
+  "text": "Значит, соберём осколки! Покажи пальцем куда — и я полечу!"
+ },
+ {
+  "id": "cap_in_0",
+  "who": "cap",
+  "mood": "angry",
+  "text": "Кто топчет мою грибницу?! В темноте так хорошо растётся!"
+ },
+ {
+  "id": "cap_in_1",
+  "who": "fox",
+  "mood": "smug",
+  "text": "Извини, шляпа. Мне нужен твой кусочек света."
+ },
+ {
+  "id": "cap_out_0",
+  "who": "cap",
+  "mood": "dizzy",
+  "text": "Ох… а при свете у меня, оказывается, красивые крапинки."
+ },
+ {
+  "id": "cap_out_1",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Первый осколок! Но впереди холод. Там кто-то очень ворчит."
+ },
+ {
+  "id": "yeti_in_0",
+  "who": "yeti",
+  "mood": "angry",
+  "text": "Опять гости! Опять шум! Я тут тысячу лет сплю!"
+ },
+ {
+  "id": "yeti_in_1",
+  "who": "fox",
+  "mood": "happy",
+  "text": "Тогда самое время для зарядки, дедушка!"
+ },
+ {
+  "id": "yeti_out_0",
+  "who": "yeti",
+  "mood": "sad",
+  "text": "Я ворчал, потому что замёрз… Посиди со мной, тёплая."
+ },
+ {
+  "id": "yeti_out_1",
+  "who": "fox",
+  "mood": "happy",
+  "text": "Обязательно. Но сначала — вернём всем солнце."
+ },
+ {
+  "id": "drake_in_0",
+  "who": "drake",
+  "mood": "smug",
+  "text": "Мой свет! Моя коллекция! Мои блестяшки!"
+ },
+ {
+  "id": "drake_in_1",
+  "who": "owl",
+  "mood": "surprised",
+  "text": "Осторожно, Лискра: дракончик маленький только по характеру."
+ },
+ {
+  "id": "drake_out_0",
+  "who": "drake",
+  "mood": "sad",
+  "text": "Без Фонаря мне было темно и страшно. Я копил свет про запас."
+ },
+ {
+  "id": "drake_out_1",
+  "who": "fox",
+  "mood": "determined",
+  "text": "Кто разбил Фонарь?"
+ },
+ {
+  "id": "drake_out_2",
+  "who": "drake",
+  "mood": "sad",
+  "text": "Мгла. Она в цитадели над грозой. И она… плакала."
+ },
+ {
+  "id": "gloom_in_0",
+  "who": "gloom",
+  "mood": "angry",
+  "text": "Свет светил всем, кроме меня. Я всегда оставалась за спиной."
+ },
+ {
+  "id": "gloom_in_1",
+  "who": "fox",
+  "mood": "surprised",
+  "text": "Ты… тень Фонаря?"
+ },
+ {
+  "id": "gloom_in_2",
+  "who": "gloom",
+  "mood": "sad",
+  "text": "Уходи. Или угасни вместе со всеми."
+ },
+ {
+  "id": "gloom_in_3",
+  "who": "fox",
+  "mood": "determined",
+  "text": "Ни за что. Я не уйду без тебя."
+ },
+ {
+  "id": "s2_0",
+  "who": "fox",
+  "mood": "happy",
+  "text": "Фоня, а кто такая Заря? Грибы про неё поют."
+ },
+ {
+  "id": "s2_1",
+  "who": "owl",
+  "mood": "surprised",
+  "text": "Заря?.. Старая песенка. Не слушай грибы, они болтуны."
+ },
+ {
+  "id": "s2_2",
+  "who": "fox",
+  "mood": "smug",
+  "text": "У тебя перья дыбом, Фоня."
+ },
+ {
+  "id": "s2_3",
+  "who": "owl",
+  "mood": "sad",
+  "text": "Это… от ветра."
+ },
+ {
+  "id": "s7_0",
+  "who": "fox",
+  "mood": "surprised",
+  "text": "На ленточке написано «Заре». Это та самая?"
+ },
+ {
+  "id": "s7_1",
+  "who": "owl",
+  "mood": "sad",
+  "text": "Она была до тебя. Хранила Фонарь. Очень хорошо хранила."
+ },
+ {
+  "id": "s7_2",
+  "who": "fox",
+  "mood": "determined",
+  "text": "«Была»? Где она теперь?"
+ },
+ {
+  "id": "s7_3",
+  "who": "owl",
+  "mood": "sad",
+  "text": "…Береги лапы. Тут скользко."
+ },
+ {
+  "id": "s10_0",
+  "who": "zarya",
+  "mood": "happy",
+  "text": "Вот ты где. Как же ты выросла, искорка."
+ },
+ {
+  "id": "s10_1",
+  "who": "fox",
+  "mood": "surprised",
+  "text": "Кто ты? Почему от твоего голоса так тепло?"
+ },
+ {
+  "id": "s10_2",
+  "who": "zarya",
+  "mood": "sad",
+  "text": "Я только эхо. Меня хватит ненадолго. Позови, когда станет трудно, — я пробегу рядом."
+ },
+ {
+  "id": "s10_3",
+  "who": "fox",
+  "mood": "sad",
+  "text": "Подожди! …Исчезла."
+ },
+ {
+  "id": "s10_4",
+  "who": "owl",
+  "mood": "sad",
+  "text": "Теперь твой Дух Лиса — это она. А я… мне надо подумать."
+ },
+ {
+  "id": "s13_0",
+  "who": "fox",
+  "mood": "determined",
+  "text": "Фоня. Это твоё перо в петле от заслонки?"
+ },
+ {
+  "id": "s13_1",
+  "who": "owl",
+  "mood": "sad",
+  "text": "Моё."
+ },
+ {
+  "id": "s13_2",
+  "who": "fox",
+  "mood": "surprised",
+  "text": "Ты закрыл Фонарь?!"
+ },
+ {
+  "id": "s13_3",
+  "who": "owl",
+  "mood": "sad",
+  "text": "Дойдём до цитадели. Там я расскажу всё. Она должна это слышать тоже."
+ },
+ {
+  "id": "s15_0",
+  "who": "owl",
+  "mood": "sad",
+  "text": "Островитяне боялись тени. Я закрыл заднее стекло — на одну ночь."
+ },
+ {
+  "id": "s15_1",
+  "who": "owl",
+  "mood": "sad",
+  "text": "Заря разбила Фонарь, чтобы впустить подругу. И сгорела. Всё из-за меня."
+ },
+ {
+  "id": "s15_2",
+  "who": "fox",
+  "mood": "angry",
+  "text": "И ты молчал! Я звала тебя другом!"
+ },
+ {
+  "id": "s15_3",
+  "who": "fox",
+  "mood": "sad",
+  "text": "…Пойдёшь со мной. Извиняться будешь ей в лицо."
+ },
+ {
+  "id": "gloom_out_0",
+  "who": "gloom",
+  "mood": "surprised",
+  "text": "Почему ты меня не гасишь?.."
+ },
+ {
+  "id": "gloom_out_1",
+  "who": "fox",
+  "mood": "happy",
+  "text": "Потому что без тени свет плоский и скучный. Оставайся. Будешь нашей прохладой."
+ },
+ {
+  "id": "gloom_out_2",
+  "who": "owl",
+  "mood": "sad",
+  "text": "Прости меня. Я испугался темноты и сделал её ещё темнее."
+ },
+ {
+  "id": "gloom_out_3",
+  "who": "gloom",
+  "mood": "sad",
+  "text": "Я сто ночей грела искру и думала: если она меня тоже прогонит — значит, так и надо."
+ },
+ {
+  "id": "gloom_out_4",
+  "who": "zarya",
+  "mood": "happy",
+  "text": "Не прогнала. Моя девочка."
+ },
+ {
+  "id": "gloom_out_5",
+  "who": "fox",
+  "mood": "sad",
+  "text": "Мама?.. Останься. Пожалуйста."
+ },
+ {
+  "id": "gloom_out_6",
+  "who": "zarya",
+  "mood": "sad",
+  "text": "Фонарю не хватает одного огонька. Моего. Я буду светить на тебя каждое утро."
+ },
+ {
+  "id": "gloom_out_7",
+  "who": "fox",
+  "mood": "determined",
+  "text": "Тогда я буду выбегать тебе навстречу. Каждое."
+ },
+ {
+  "id": "gloom_out_8",
+  "who": "owl",
+  "mood": "surprised",
+  "text": "Постойте… там, за морем. Кто зажёг второй огонь?!"
+ },
+ {
+  "id": "s20_0",
+  "who": "fox",
+  "mood": "surprised",
+  "text": "Фоня, тот огонёк горит… точь-в-точь как мамин."
+ },
+ {
+  "id": "s20_1",
+  "who": "owl",
+  "mood": "sad",
+  "text": "Совы не плавают. Совы страдают над водой."
+ },
+ {
+  "id": "s20_2",
+  "who": "gloom",
+  "mood": "happy",
+  "text": "Забирайтесь на спину. Тени не тонут."
+ },
+ {
+  "id": "s20_3",
+  "who": "fox",
+  "mood": "determined",
+  "text": "Плывём! Кто бы там ни был — я хочу это увидеть."
+ },
+ {
+  "id": "s22_0",
+  "who": "fox",
+  "mood": "sad",
+  "text": "Фоня… какой у мамы был голос?"
+ },
+ {
+  "id": "s22_1",
+  "who": "owl",
+  "mood": "surprised",
+  "text": "Ты же сама говорила: тёплый."
+ },
+ {
+  "id": "s22_2",
+  "who": "fox",
+  "mood": "sad",
+  "text": "Тёплый… как… Я не помню. Вчера помнила!"
+ },
+ {
+  "id": "s22_3",
+  "who": "owl",
+  "mood": "sad",
+  "text": "Эти банки на берегу… Кто-то собирает воспоминания."
+ },
+ {
+  "id": "s22_4",
+  "who": "fox",
+  "mood": "angry",
+  "text": "Пусть вернёт! Это всё, что у меня от неё осталось."
+ },
+ {
+  "id": "nib_in_0",
+  "who": "nib",
+  "mood": "surprised",
+  "text": "Гости?.. Нет-нет. Гости уходят. А банки остаются."
+ },
+ {
+  "id": "nib_in_1",
+  "who": "fox",
+  "mood": "angry",
+  "text": "Ты украл мамин голос!"
+ },
+ {
+  "id": "nib_in_2",
+  "who": "nib",
+  "mood": "sad",
+  "text": "Я не крал. Я берёг. Он был самый тёплый… Меня никто так не звал."
+ },
+ {
+  "id": "nib_in_3",
+  "who": "fox",
+  "mood": "determined",
+  "text": "Отдай. Или я разобью все банки до одной."
+ },
+ {
+  "id": "nib_in_4",
+  "who": "nib",
+  "mood": "angry",
+  "text": "Тогда забудь и это!"
+ },
+ {
+  "id": "nib_out_0",
+  "who": "nib",
+  "mood": "sad",
+  "text": "Забирай последнюю. Всё равно никто не вспомнит, что я был."
+ },
+ {
+  "id": "nib_out_1",
+  "who": "zarya",
+  "mood": "happy",
+  "text": "«Искорка моя. Не бойся темноты: в ней тебя тоже любят»."
+ },
+ {
+  "id": "nib_out_2",
+  "who": "fox",
+  "mood": "sad",
+  "text": "…Вот какой он был. Мамин голос."
+ },
+ {
+  "id": "nib_out_3",
+  "who": "owl",
+  "mood": "sad",
+  "text": "Постой… а этот плакса?"
+ },
+ {
+  "id": "nib_out_4",
+  "who": "fox",
+  "mood": "determined",
+  "text": "Как тебя зовут?"
+ },
+ {
+  "id": "nib_out_5",
+  "who": "nib",
+  "mood": "sad",
+  "text": "Никак. Меня ни разу не называли."
+ },
+ {
+  "id": "nib_out_6",
+  "who": "fox",
+  "mood": "happy",
+  "text": "Тогда ты — Тишка. Я запомню. Пошли домой."
+ },
+ {
+  "id": "nib_out_7",
+  "who": "nib",
+  "mood": "surprised",
+  "text": "Домой… это туда, где меня будут помнить?"
+ },
+ {
+  "id": "nib_out_8",
+  "who": "gloom",
+  "mood": "happy",
+  "text": "Двигайся к огню, малыш. У нас всем хватает."
+ },
+ {
+  "id": "page_0",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Фоня говорит: искры рождаются из света. Но почему ты проснулась под старым дубом одна, свернувшись так, будто тебя кто-то укрыл?"
+ },
+ {
+  "id": "page_1",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "У разбитого Фонаря остались отпечатки лап. Лисьих. Они старше тебя."
+ },
+ {
+  "id": "page_2",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Грибной народ напевает песенку про Зарю, что светит во все стороны сразу. Ты знаешь мотив. Откуда?"
+ },
+ {
+  "id": "page_3",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Стекло Фонаря исцарапано изнутри. Кто-то очень хотел, чтобы его услышали."
+ },
+ {
+  "id": "page_4",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Царь Мухомор признался: в ночь, когда всё погасло, он слышал два голоса. Один звал. Другой повторял: «Прости»."
+ },
+ {
+  "id": "page_5",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Дед Ворчун долго смотрел на тебя. «Рыжая. Грела мне лапы. Ты на неё похожа, малышка»."
+ },
+ {
+  "id": "page_6",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Подо льдом вмёрзшая ленточка. На ней вышито: «Заре — от лучшей подруги»."
+ },
+ {
+  "id": "page_7",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Фоня увидел ленточку, уронил очки и сказал, что пора идти. Совы не роняют очки просто так."
+ },
+ {
+  "id": "page_8",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Детский рисунок: лиса и её тень держатся за лапы. Над ними сова с большой заслонкой."
+ },
+ {
+  "id": "page_9",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "«Тень пугала островитян, — пробормотал во сне Ворчун. — Они попросили сову что-нибудь придумать»."
+ },
+ {
+  "id": "page_10",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Ты видела её: девять хвостов из света. Она сказала: «Ты выросла». Но вы не знакомы… правда?"
+ },
+ {
+  "id": "page_11",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Фонарь разбился за сто ночей до твоего рождения. Искры не рождаются так долго. Если только кто-то не берёг одну."
+ },
+ {
+  "id": "page_12",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Среди блестяшек лежит медная петля от заслонки. В ней застряло перо. Совиное."
+ },
+ {
+  "id": "page_13",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "«Закрыл заднее стекло. Только на одну ночь. Мгла не заметит». Следующие страницы пустые."
+ },
+ {
+  "id": "page_14",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "«Она билась в стекло всю ночь, — шепчет Уголь. — Не тень. Лиса. Она хотела впустить подругу обратно»."
+ },
+ {
+  "id": "page_15",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Фоня плачет: «Это я. Я закрыл заслонку. Заря разбила стекло, чтобы открыть, и сгорела дотла. Я боялся тебе сказать»."
+ },
+ {
+  "id": "page_16",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Одна искра не погасла. Мгла сто ночей грела её в темноте, где никто не видел. А потом положила под дуб."
+ },
+ {
+  "id": "page_17",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Тебя укрыла тень. Та самая, с которой ты идёшь сражаться."
+ },
+ {
+  "id": "page_18",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Заря — не легенда. Её свет — это ты. Она знала, что может не вернуться, и всё равно ударила в стекло."
+ },
+ {
+  "id": "page_19",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Фонарь горит и вперёд, и назад. Мгла больше не за спиной. Но за морем, там, где не было островов, зажёгся второй огонёк. Кто его зажёг?"
+ },
+ {
+  "id": "page_20",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Мгла несла вас через море всю ночь. На берегу на каждом столбике — банка с огоньком. Одна подписана: «Первый снег»."
+ },
+ {
+  "id": "page_21",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "«Смех мельника». «Как пахнет бабушкин пирог». Кто-то подписал их все, старательно, кривыми буквами."
+ },
+ {
+  "id": "page_22",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Ты зовёшь мамин голос, а там тихо. Фоня молча садится рядом и никуда не уходит."
+ },
+ {
+  "id": "page_23",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Ни на одной банке нет имени собирателя. Полка для его собственных воспоминаний пуста."
+ },
+ {
+  "id": "page_24",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Он берёг чужое тепло, потому что своего ему никто не оставил. Теперь у него есть имя. А у тебя — мамины слова: «в темноте тебя тоже любят»."
+ },
+ {
+  "id": "say_ouch_imp_0",
+  "who": "imp",
+  "mood": "play",
+  "text": "Ой!"
+ },
+ {
+  "id": "say_ouch_imp_1",
+  "who": "imp",
+  "mood": "play",
+  "text": "Не в нос!"
+ },
+ {
+  "id": "say_ouch_imp_2",
+  "who": "imp",
+  "mood": "play",
+  "text": "Щекотно!"
+ },
+ {
+  "id": "say_ouch_imp_3",
+  "who": "imp",
+  "mood": "play",
+  "text": "Мамочки!"
+ },
+ {
+  "id": "say_ouch_imp_4",
+  "who": "imp",
+  "mood": "play",
+  "text": "За что?!"
+ },
+ {
+  "id": "say_ouch_imp_5",
+  "who": "imp",
+  "mood": "play",
+  "text": "Мои ушки!"
+ },
+ {
+  "id": "say_ouch_brute_0",
+  "who": "brute",
+  "mood": "play",
+  "text": "Ой!"
+ },
+ {
+  "id": "say_ouch_brute_1",
+  "who": "brute",
+  "mood": "play",
+  "text": "Не в нос!"
+ },
+ {
+  "id": "say_ouch_brute_2",
+  "who": "brute",
+  "mood": "play",
+  "text": "Щекотно!"
+ },
+ {
+  "id": "say_ouch_brute_3",
+  "who": "brute",
+  "mood": "play",
+  "text": "Мамочки!"
+ },
+ {
+  "id": "say_ouch_brute_4",
+  "who": "brute",
+  "mood": "play",
+  "text": "За что?!"
+ },
+ {
+  "id": "say_ouch_brute_5",
+  "who": "brute",
+  "mood": "play",
+  "text": "Мои ушки!"
+ },
+ {
+  "id": "say_taunt_imp_0",
+  "who": "imp",
+  "mood": "play",
+  "text": "Не попадёшь!"
+ },
+ {
+  "id": "say_taunt_imp_1",
+  "who": "imp",
+  "mood": "play",
+  "text": "Бе-бе-бе!"
+ },
+ {
+  "id": "say_taunt_imp_2",
+  "who": "imp",
+  "mood": "play",
+  "text": "А ну, догони!"
+ },
+ {
+  "id": "say_taunt_imp_3",
+  "who": "imp",
+  "mood": "play",
+  "text": "Я спрятался."
+ },
+ {
+  "id": "say_taunt_imp_4",
+  "who": "imp",
+  "mood": "play",
+  "text": "Мимо будет!"
+ },
+ {
+  "id": "say_taunt_imp_5",
+  "who": "imp",
+  "mood": "play",
+  "text": "Хи-хи!"
+ },
+ {
+  "id": "say_taunt_brute_0",
+  "who": "brute",
+  "mood": "play",
+  "text": "Не попадёшь!"
+ },
+ {
+  "id": "say_taunt_brute_1",
+  "who": "brute",
+  "mood": "play",
+  "text": "Бе-бе-бе!"
+ },
+ {
+  "id": "say_taunt_brute_2",
+  "who": "brute",
+  "mood": "play",
+  "text": "А ну, догони!"
+ },
+ {
+  "id": "say_taunt_brute_3",
+  "who": "brute",
+  "mood": "play",
+  "text": "Я спрятался."
+ },
+ {
+  "id": "say_taunt_brute_4",
+  "who": "brute",
+  "mood": "play",
+  "text": "Мимо будет!"
+ },
+ {
+  "id": "say_taunt_brute_5",
+  "who": "brute",
+  "mood": "play",
+  "text": "Хи-хи!"
+ },
+ {
+  "id": "say_scare_imp_0",
+  "who": "imp",
+  "mood": "play",
+  "text": "Только не меня!"
+ },
+ {
+  "id": "say_scare_imp_1",
+  "who": "imp",
+  "mood": "play",
+  "text": "Ой-ой!"
+ },
+ {
+  "id": "say_scare_imp_2",
+  "who": "imp",
+  "mood": "play",
+  "text": "Я тут ни при чём!"
+ },
+ {
+  "id": "say_scare_imp_3",
+  "who": "imp",
+  "mood": "play",
+  "text": "Вон того бей!"
+ },
+ {
+  "id": "say_scare_imp_4",
+  "who": "imp",
+  "mood": "play",
+  "text": "Мама…"
+ },
+ {
+  "id": "say_scare_brute_0",
+  "who": "brute",
+  "mood": "play",
+  "text": "Только не меня!"
+ },
+ {
+  "id": "say_scare_brute_1",
+  "who": "brute",
+  "mood": "play",
+  "text": "Ой-ой!"
+ },
+ {
+  "id": "say_scare_brute_2",
+  "who": "brute",
+  "mood": "play",
+  "text": "Я тут ни при чём!"
+ },
+ {
+  "id": "say_scare_brute_3",
+  "who": "brute",
+  "mood": "play",
+  "text": "Вон того бей!"
+ },
+ {
+  "id": "say_scare_brute_4",
+  "who": "brute",
+  "mood": "play",
+  "text": "Мама…"
+ },
+ {
+  "id": "say_woke_brute_0",
+  "who": "brute",
+  "mood": "play",
+  "text": "Кто шумит?!"
+ },
+ {
+  "id": "say_woke_brute_1",
+  "who": "brute",
+  "mood": "play",
+  "text": "Мне снился сыр!"
+ },
+ {
+  "id": "say_woke_brute_2",
+  "who": "brute",
+  "mood": "play",
+  "text": "Ещё пять минуточек!"
+ },
+ {
+  "id": "say_morning_brute_0",
+  "who": "brute",
+  "mood": "play",
+  "text": "Уже утро?.."
+ },
+ {
+  "id": "say_morning_brute_1",
+  "who": "brute",
+  "mood": "play",
+  "text": "А где мой чай?"
+ },
+ {
+  "id": "say_yum_imp_0",
+  "who": "imp",
+  "mood": "play",
+  "text": "Ква! Вкусно!"
+ },
+ {
+  "id": "say_yum_imp_1",
+  "who": "imp",
+  "mood": "play",
+  "text": "А ещё есть?"
+ },
+ {
+  "id": "say_yum_imp_2",
+  "who": "imp",
+  "mood": "play",
+  "text": "Моё!"
+ },
+ {
+  "id": "say_yay_fox_0",
+  "who": "fox",
+  "mood": "happy",
+  "text": "Йи-ха!"
+ },
+ {
+  "id": "say_yay_fox_1",
+  "who": "fox",
+  "mood": "happy",
+  "text": "Я комета!"
+ },
+ {
+  "id": "say_yay_fox_2",
+  "who": "fox",
+  "mood": "happy",
+  "text": "Видали?!"
+ },
+ {
+  "id": "say_yay_fox_3",
+  "who": "fox",
+  "mood": "happy",
+  "text": "Ещё хочу!"
+ },
+ {
+  "id": "say_oops_fox_0",
+  "who": "fox",
+  "mood": "play",
+  "text": "Упс…"
+ },
+ {
+  "id": "say_oops_fox_1",
+  "who": "fox",
+  "mood": "play",
+  "text": "Это разминка!"
+ },
+ {
+  "id": "say_oops_fox_2",
+  "who": "fox",
+  "mood": "play",
+  "text": "Я так и хотела."
+ },
+ {
+  "id": "say_oops_fox_3",
+  "who": "fox",
+  "mood": "play",
+  "text": "Ветер помешал!"
+ },
+ {
+  "id": "say_forgot_fox_0",
+  "who": "fox",
+  "mood": "sad",
+  "text": "Что я хотела?.."
+ },
+ {
+  "id": "say_forgot_fox_1",
+  "who": "fox",
+  "mood": "sad",
+  "text": "Где моя смелость?"
+ },
+ {
+  "id": "say_forgot_fox_2",
+  "who": "fox",
+  "mood": "sad",
+  "text": "Ой… пусто…"
+ },
+ {
+  "id": "fox_launch_0",
+  "who": "fox",
+  "mood": "happy",
+  "text": "Поехали!"
+ },
+ {
+  "id": "fox_launch_1",
+  "who": "fox",
+  "mood": "happy",
+  "text": "Уи-и-и!"
+ },
+ {
+  "id": "fox_launch_2",
+  "who": "fox",
+  "mood": "happy",
+  "text": "Вперёд!"
+ },
+ {
+  "id": "fox_launch_3",
+  "who": "fox",
+  "mood": "happy",
+  "text": "Лечу-у!"
+ },
+ {
+  "id": "fox_hurt_0",
+  "who": "fox",
+  "mood": "surprised",
+  "text": "Ай!"
+ },
+ {
+  "id": "fox_hurt_1",
+  "who": "fox",
+  "mood": "surprised",
+  "text": "Ой-ой!"
+ },
+ {
+  "id": "fox_hurt_2",
+  "who": "fox",
+  "mood": "surprised",
+  "text": "Больно же!"
+ },
+ {
+  "id": "fox_win_0",
+  "who": "fox",
+  "mood": "happy",
+  "text": "Ура! Получилось!"
+ },
+ {
+  "id": "fox_win_1",
+  "who": "fox",
+  "mood": "happy",
+  "text": "Мы победили!"
+ },
+ {
+  "id": "fox_lose_0",
+  "who": "fox",
+  "mood": "sad",
+  "text": "Эх… ещё разочек."
+ },
+ {
+  "id": "a_r_steam",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "ПАРОВОЙ ВЗРЫВ"
+ },
+ {
+  "id": "a_r_plasma",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "ПЛАЗМА"
+ },
+ {
+  "id": "a_r_shatter",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "ЛЕДОЛОМ"
+ },
+ {
+  "id": "a_r_tornado",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "ОГНЕННЫЙ СМЕРЧ"
+ },
+ {
+  "id": "a_r_blizzard",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "БУРАН"
+ },
+ {
+  "id": "a_r_storm",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "ГРОЗА"
+ },
+ {
+  "id": "a_praise_0",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Вот это да!"
+ },
+ {
+  "id": "a_praise_1",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Супер!"
+ },
+ {
+  "id": "a_praise_2",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Огонь!"
+ },
+ {
+  "id": "a_praise_3",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Невероятно!"
+ },
+ {
+  "id": "a_ult",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Дух-лис!"
+ },
+ {
+  "id": "a_victory",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Победа!"
+ },
+ {
+  "id": "a_boss",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Внимание! Босс!"
+ },
+ {
+  "id": "a_strike",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Страйк!"
+ },
+ {
+  "id": "a_chest",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Сундук!"
+ },
+ {
+  "id": "a_rankUp",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Новый ранг!"
+ },
+ {
+  "id": "a_record",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Новый рекорд!"
+ },
+ {
+  "id": "a_titanWin",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Великан повержен!"
+ },
+ {
+  "id": "a_ev_starfall",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Звездопад"
+ },
+ {
+  "id": "a_ev_pinball",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Пинбол"
+ },
+ {
+  "id": "a_ev_goldrush",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Золотая лихорадка"
+ },
+ {
+  "id": "a_ev_giant",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "Лиса-великан"
+ },
+ {
+  "id": "a_defeat",
+  "who": "narrator",
+  "mood": "calm",
+  "text": "Искра угасает…"
+ },
+ {
+  "id": "a_zarya",
+  "who": "zarya",
+  "mood": "happy",
+  "text": "Я рядом, искорка!"
+ },
+ {
+  "id": "hint_drag",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Проведи пальцем туда, куда лететь!"
+ },
+ {
+  "id": "hint_tutReact",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Ударь другой стихией по отмеченному врагу — будет взрыв!"
+ },
+ {
+  "id": "hint_tutOrb",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Влети в сферу, чтобы сменить стихию"
+ },
+ {
+  "id": "hint_tutCount",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Цифра над врагом — через сколько ходов он ударит"
+ },
+ {
+  "id": "hint_tutDash",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Коснись поля в полёте — лиса метнётся туда!"
+ },
+ {
+  "id": "meet_wisp",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Тенёнок. Маленький и вредный. Подползает поближе."
+ },
+ {
+  "id": "meet_bat",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Мышарик. Плюётся тьмой издалека."
+ },
+ {
+  "id": "meet_shroom",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Грибуля. Крепкая шляпка, долгий замах."
+ },
+ {
+  "id": "meet_golem",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Камнепуз. Броня держит удар. Бей стихиями."
+ },
+ {
+  "id": "meet_slime",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Желейка. Лопается на двух малышей."
+ },
+ {
+  "id": "meet_ghost",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Стесняшка. Через ход прозрачный: реакции всё равно достают."
+ },
+ {
+  "id": "meet_puff",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Колючик. Взрывается и задевает соседей."
+ },
+ {
+  "id": "meet_guard",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Щитоносец. Спереди щит. Отскочи от стены и ударь сзади."
+ },
+ {
+  "id": "meet_moth",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Мотылёк-лекарь. Лечит друзей. Бей первым!"
+ },
+ {
+  "id": "meet_bomb",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Хлопушка. Считает до нуля. Успей раньше!"
+ },
+ {
+  "id": "meet_magpie",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Сорока-воровка. Скоро улетит. Каждый удар — монеты!"
+ },
+ {
+  "id": "meet_snowman",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Снеговичок. Голова убегает и лепит новое тело. Догони!"
+ },
+ {
+  "id": "meet_gift",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Кусачий подарок. Закрыт через ход. Бей, когда открыт!"
+ },
+ {
+  "id": "meet_jelly",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Фонарная медуза. Лопаясь, бьёт током соседей."
+ },
+ {
+  "id": "meet_penguin",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Пингвин-Кегля. Толкни — покатится и собьёт всех!"
+ },
+ {
+  "id": "meet_mole",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Крот-Копуша. Прячется под землю. Лови, пока наверху!"
+ },
+ {
+  "id": "meet_sleeper",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Соня. Спит: первый удар втрое сильнее. Потом злится!"
+ },
+ {
+  "id": "meet_frog",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Жаба-Обжора. Глотает шары. Победи — вернёт с добавкой!"
+ },
+ {
+  "id": "meet_snail",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Улитка-домосед. Прячется в домик. Домик пружинит — отскакивай!"
+ },
+ {
+  "id": "meet_cactus",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Кактусёнок. Колется! Огонь сжигает иголки."
+ },
+ {
+  "id": "meet_raccoon",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Енот-барабанщик. Торопит всех. Тарань его, чтобы сбить ритм!"
+ },
+ {
+  "id": "meet_hare",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Заяц-фокусник. Прячет друзей в пузыри. Излови фокусника!"
+ },
+ {
+  "id": "meet_cap",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Царь Мухомор. Зовёт тенят и плюётся ветром."
+ },
+ {
+  "id": "meet_yeti",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Дед Ворчун. Дышит морозом и очень ворчит."
+ },
+ {
+  "id": "meet_drake",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Дракончик Уголь. Бережёт свой клад огнём."
+ },
+ {
+  "id": "meet_gloom",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Мгла. Тень, что всегда оставалась за спиной."
+ },
+ {
+  "id": "meet_nib",
+  "who": "owl",
+  "mood": "happy",
+  "text": "Забудыш. Прячет твою ульту в банки. Разбей банку!"
+ }
+]
