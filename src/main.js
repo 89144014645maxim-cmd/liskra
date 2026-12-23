@@ -480,11 +480,15 @@ class App {
   openChest(coins, done) {
     const chest = new Chest(this.scene);
     this.chest = chest;
+    // The stage is cleared for the treasure.
+    const clutter = this.battle ? [...this.battle.props.items, ...this.battle.orbs].map((o) => o.group) : [];
+    clutter.forEach((g) => { g.visible = false; });
     const z = 0.6;
     chest.position.set(0, 6, z);
-    this.hero.setPosition(-1.5, z + 1.7);
+    // Behind the chest and to the side, so nothing hides the treasure.
+    this.hero.setPosition(-1.6, z - 1.2);
     this.hero.setState('victory');
-    this.focus(v3(0, 0.9, z + 0.3), 0.66);
+    this.focus(v3(0, 0.8, z), 0.72);
     chest.onLand = () => {
       sfx.chest();
       speak('a_chest', { delay: 0.9 });
@@ -505,6 +509,7 @@ class App {
       for (let i = 0; i < 60; i++) this.vfx.add.emit({ x: rand(-0.5, 0.5), y: 1, z: z + rand(-0.3, 0.3), vx: rand(-2.5, 2.5), vy: rand(3, 9), vz: rand(-2, 2), life: rand(0.9, 1.8), s0: rand(0.14, 0.34), s1: 0.02, color: 0xffd45a, boost: 2.6, gravity: 8, drag: 1, delay: rand(0, 0.5), shape: i % 2 ? 1 : 0 });
       return coins;
     }, () => {
+      clutter.forEach((g) => { g.visible = true; });
       chest.dispose();
       this.chest = null;
       this.focus(null);
@@ -759,7 +764,8 @@ class App {
         this.ui.wipe();
         this.menuScene();
         this.ui.sky(undefined, () => this.openMap());
-      });
+      },
+      () => { lose(); this.ui.wipe(); this.menuScene(); this.ui.shop('up'); });
   }
 
   pause() {

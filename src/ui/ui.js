@@ -644,14 +644,17 @@ export class UI {
     this.on(node, '[data-a="map"]', onMap);
   }
 
-  defeat(battle, coins, canRevive, onRevive, onRetry, onMap, onPower) {
+  defeat(battle, coins, canRevive, onRevive, onRetry, onMap, onPower, onShop) {
+    // A lost fight should end with something to do about it.
+    const upgrade = !battle.endless && UPGRADES.some((id) => save.up[id] < UPGRADE_MAX && save.coins >= upgradeCost(save.up[id]));
     const node = el(`<div class="screen shade"><div class="panel" style="max-height:none">
       <div class="ribbon disp">${t('defeat')}</div>
       ${battle.endless ? `<p class="disp">${t('reached')} ${battle.wave + 1}</p><p class="muted">${t('record')}: ${save.endlessBest}</p>` : ''}
       ${battle.road ? `<p class="muted">${t('roadEase')}</p>` : ''}
       ${canRevive ? this.adRow('revive', t('revive'), 'gold big pulse') : ''}
       ${save.streak > 1 && canRevive && !battle.endless ? `<p class="muted">${t('streakKeep').replace('{x}', save.streak)}</p>` : ''}
-      <div class="reward">${icon('coin')}<span>+${coins}</span></div>
+      ${coins ? `<div class="reward">${icon('coin')}<span>+${coins}</span></div>` : ''}
+      ${upgrade ? `<button class="btn blue" data-a="shop">${icon('coin')}${t('grow')}</button>` : ''}
       ${!battle.endless && anyLight() ? `<button class="btn blue" data-a="power">${icon('dust')}${t('canLight')}</button>` : ''}
       <button class="btn" data-a="retry">${t('restart')}</button>
       <button class="btn ghost" data-a="map">${t('giveUp')}</button></div></div>`);
@@ -660,6 +663,7 @@ export class UI {
     this.on(node, '[data-a="retry"]', onRetry);
     this.on(node, '[data-a="map"]', onMap);
     this.on(node, '[data-a="power"]', onPower);
+    this.on(node, '[data-a="shop"]', onShop);
   }
 
   // ---- story dialog -------------------------------------------------------------------------
