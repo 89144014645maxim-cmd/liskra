@@ -15,6 +15,7 @@ PAGES.forEach((p, i) => add(`page_${i}`, 'narrator', 'calm', p[1]));
 
 // Battle bubbles: small and big creatures, the frog, the dormouse and the fox herself.
 for (const key of ['say_ouch', 'say_taunt', 'say_scare']) for (const who of ['imp', 'brute']) t(key).forEach((s, i) => add(`${key}_${who}_${i}`, who, 'play', s));
+for (const who of ['imp', 'brute']) t('say_bye').forEach((s, i) => add(`say_bye_${who}_${i}`, who, 'play', s));
 for (const [key, who] of [['say_woke', 'brute'], ['say_morning', 'brute'], ['say_yum', 'imp'], ['say_yay', 'fox'], ['say_oops', 'fox'], ['say_forgot', 'fox']]) {
   t(key).forEach((s, i) => add(`${key}_${who}_${i}`, who, key === 'say_yay' ? 'happy' : key === 'say_forgot' ? 'sad' : 'play', s));
 }
@@ -28,6 +29,7 @@ for (const r of ['steam', 'plasma', 'shatter', 'tornado', 'blizzard', 'storm']) 
 ['Вот это да!', 'Супер!', 'Огонь!', 'Невероятно!'].forEach((s, i) => call(`praise_${i}`, s));
 call('ult', 'Дух-лис!'); call('victory', 'Победа!'); call('boss', 'Внимание! Босс!'); call('strike', 'Страйк!'); call('chest', 'Сундук!');
 call('rankUp', 'Новый ранг!'); call('record', 'Новый рекорд!'); call('titanWin', 'Великан повержен!');
+for (const k of ['goalRescue', 'goalChief', 'reinforce', 'rage', 'bossDown']) call(k, t(k));
 for (const e of ['starfall', 'pinball', 'goldrush', 'giant']) call(`ev_${e}`, t(`ev_${e}`));
 add('a_defeat', 'narrator', 'calm', 'Искра угасает…');
 add('a_zarya', 'zarya', 'happy', 'Я рядом, искорка!');

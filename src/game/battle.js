@@ -157,8 +157,8 @@ export class Battle {
     if (boss) { sfx.bossIntro(); speak('a_boss', { delay: 0.7 }); }
     // The level's task is announced when it first matters.
     const hunt = this.goal === 'chief' && this.wave === this.waves.length - 1;
-    if (this.goal === 'rescue' && !this.wave) this.app.ui.waveBanner(t('goalRescue'), t('goalRescueSub'));
-    else if (hunt) this.app.ui.waveBanner(t('goalChief'), t('goalChiefSub'));
+    if (this.goal === 'rescue' && !this.wave) { this.app.ui.waveBanner(t('goalRescue'), t('goalRescueSub')); speak('a_goalRescue', { delay: 0.3 }); }
+    else if (hunt) { this.app.ui.waveBanner(t('goalChief'), t('goalChiefSub')); speak('a_goalChief', { delay: 0.3 }); }
     else this.app.ui.waveBanner(boss ? t('boss') : `${t('wave')} ${this.wave + 1}${this.waves ? ` / ${this.waves.length}` : ''}`, boss ? t('n_' + types.find((k) => ENEMY[k].boss)) : '');
     this.shielded = this.has('shield');
     this.startEvent(this.pickEvent(boss, level));
@@ -465,6 +465,7 @@ export class Battle {
     this.wave--;
     this.setState('intro');
     this.app.ui.waveBanner(t('reinforce'), '');
+    speak('a_reinforce', { delay: 0.2 });
     [].concat(this.waves[0]).slice(0, 2).forEach((type, i) => this.after(0.2 + i * 0.15, () => this.spawn(type)));
     this.after(1.2, () => this.startTurn());
   }
@@ -889,10 +890,10 @@ export class Battle {
   }
 
   // A speech bubble over a creature (or the fox).
-  chatter(who, key) {
+  chatter(who, key, follow) {
     const hero = who === this.hero;
     const list = t(key), i = Math.floor(Math.random() * list.length);
-    if (!this.app.ui.say(() => (hero ? v3(who.position.x, 2, who.position.z) : v3(who.pos.x, who.top + 0.3, who.pos.z)), list[i])) return;
+    if (!this.app.ui.say(follow || (() => (hero ? v3(who.position.x, 2, who.position.z) : v3(who.pos.x, who.top + 0.3, who.pos.z))), list[i])) return;
     // Who is speaking decides the voice: the fox, a big grumbler or a squeaky little one.
     const kind = hero ? 'fox' : key === 'say_yum' ? 'imp' : key === 'say_woke' || key === 'say_morning' || who.def.boss || who.radius > 0.6 ? 'brute' : 'imp';
     speak(`${key}_${kind}_${i}`, { level: 'bark', pan: hero ? 0 : who.pos.x / 5 });
@@ -1132,7 +1133,7 @@ export class Battle {
       this.app.focus(v3(e.pos.x, 1, e.pos.z), 0.55);
       const dive = this.app.focusPoint;
       this.after(1.6, () => { if (this.app.focusPoint === dive) this.app.focus(null); });
-      this.after(0.8, () => { this.app.ui.waveBanner(t('bossDown'), ''); this.fireworks(3); });
+      this.after(0.8, () => { this.app.ui.waveBanner(t('bossDown'), ''); this.fireworks(3); speak('a_bossDown'); });
       for (let i = 0; i < 6; i++) this.after(i * 0.12, () => {
         const at = v3(e.pos.x + rand(-1, 1), rand(0.4, 2.4), e.pos.z + rand(-1, 1));
         this.vfx.burst(at, pick([ELEMENTS.light, ELEMENTS.fire, ELEMENTS.gloom]), rand(0.8, 1.5), 0.5);
@@ -1145,8 +1146,8 @@ export class Battle {
     const exit = !e.def.boss && !e.def.split && !e.def.volatile && !e.def.memory && Math.random() < 0.55 ? pick(['rocket', 'balloon']) : undefined;
     if (exit) {
       sfx.voice(exit === 'rocket' ? 'wheee' : 'squeak', 0.7);
-      const list = t('say_bye'), at = v3();
-      this.app.ui.say(() => (e.popAt ? at.copy(e.popAt).setY(e.popAt.y + 0.7) : v3(e.pos.x, e.top, e.pos.z)), pick(list));
+      const at = v3();
+      this.chatter(e, 'say_bye', () => (e.popAt ? at.copy(e.popAt).setY(e.popAt.y + 0.7) : v3(e.pos.x, e.top, e.pos.z)));
     }
     this.after(e.def.boss ? 0.7 : 0.02, () => e.die(() => {
       const at = exit && e.popAt ? e.popAt.clone() : v3(e.pos.x, 0.7, e.pos.z);
@@ -1365,6 +1366,7 @@ export class Battle {
     const look = app.focusPoint;
     this.after(1.7, () => { if (app.focusPoint === look) app.focus(null); });
     app.ui.waveBanner(t('rage'), t('rageSub'));
+    speak('a_rage', { delay: 0.3 });
     boss.face?.react('angry', 3);
     boss.sq.kick(7);
     sfx.voice('roar', 0.9);

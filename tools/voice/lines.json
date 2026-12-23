@@ -798,6 +798,78 @@
   "text": "Мама…"
  },
  {
+  "id": "say_bye_imp_0",
+  "who": "imp",
+  "mood": "play",
+  "text": "Я ещё вернусь!"
+ },
+ {
+  "id": "say_bye_imp_1",
+  "who": "imp",
+  "mood": "play",
+  "text": "Ааааа-а-а!"
+ },
+ {
+  "id": "say_bye_imp_2",
+  "who": "imp",
+  "mood": "play",
+  "text": "Маме привет!"
+ },
+ {
+  "id": "say_bye_imp_3",
+  "who": "imp",
+  "mood": "play",
+  "text": "Полетели-и-и!"
+ },
+ {
+  "id": "say_bye_imp_4",
+  "who": "imp",
+  "mood": "play",
+  "text": "Так нечестно!"
+ },
+ {
+  "id": "say_bye_imp_5",
+  "who": "imp",
+  "mood": "play",
+  "text": "Пуфф…"
+ },
+ {
+  "id": "say_bye_brute_0",
+  "who": "brute",
+  "mood": "play",
+  "text": "Я ещё вернусь!"
+ },
+ {
+  "id": "say_bye_brute_1",
+  "who": "brute",
+  "mood": "play",
+  "text": "Ааааа-а-а!"
+ },
+ {
+  "id": "say_bye_brute_2",
+  "who": "brute",
+  "mood": "play",
+  "text": "Маме привет!"
+ },
+ {
+  "id": "say_bye_brute_3",
+  "who": "brute",
+  "mood": "play",
+  "text": "Полетели-и-и!"
+ },
+ {
+  "id": "say_bye_brute_4",
+  "who": "brute",
+  "mood": "play",
+  "text": "Так нечестно!"
+ },
+ {
+  "id": "say_bye_brute_5",
+  "who": "brute",
+  "mood": "play",
+  "text": "Пуфф…"
+ },
+ {
   "id": "say_woke_brute_0",
   "who": "brute",
   "mood": "play",
@@ -1078,6 +1150,36 @@
   "who": "announcer",
   "mood": "hype",
   "text": "Великан повержен!"
+ },
+ {
+  "id": "a_goalRescue",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "СПАСИ СВЕТЛЯЧКОВ!"
+ },
+ {
+  "id": "a_goalChief",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "ПОЙМАЙ ВОЖАКА!"
+ },
+ {
+  "id": "a_reinforce",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "ПОДМОГА!"
+ },
+ {
+  "id": "a_rage",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "БОСС В ЯРОСТИ!"
+ },
+ {
+  "id": "a_bossDown",
+  "who": "announcer",
+  "mood": "hype",
+  "text": "БОСС ПОВЕРЖЕН!"
  },
  {
   "id": "a_ev_starfall",
