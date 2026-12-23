@@ -16,7 +16,9 @@ import { STORY } from './game/story.js';
 import { unlockAudio, setMuted, setMusicTheme, islandTheme, sfx, buzz, HOME_THEME } from './core/audio.js';
 import { speak } from './core/voice.js';
 import { PostFX } from './gfx/post.js';
-import { VFX, ELEMENTS } from './gfx/vfx.js';
+import { VFX, ELEMENTS, Trail } from './gfx/vfx.js';
+import { flames } from './gfx/flame.js';
+import { blobShadow } from './gfx/textures.js';
 import { World, BOUNDS } from './world/world.js';
 import { Hero } from './actors/hero.js';
 import { Creature } from './actors/enemies.js';
@@ -83,6 +85,7 @@ class App {
     this.last = performance.now();
     this.stop = 0;
     this.slow = { t: 0, k: 1 };
+    this.keptShaders = new Set();
     this.trauma = 0;
     this.fovKick = 0;
     this.camPos = v3(0, 20, 20);
@@ -1008,6 +1011,7 @@ class App {
     this.last = now;
     this.time += real;
     this.watchFps(real);
+    if ((this.frames = (this.frames || 0) + 1) % 30 === 0) this.keepShaders();
     if (!document.hidden) analytics.tick(real);
     let dt = this.paused || this.adRunning ? 0 : real;
     if (this.stop > 0) { this.stop -= real; dt *= 0.04; }
@@ -1053,6 +1057,46 @@ class App {
     if (!this.ui.screen?.classList.contains('covering')) this.post.render(this.scene, this.camera, dt);
   }
 
+  // Shaders built in the middle of play freeze a phone for a moment. The ones a
+  // first fight needs are built behind the menu, on a stage that is never drawn.
+  async warmUp() {
+    const stage = new THREE.Scene(), zero = v3(0, 0, 0);
+    const spare = new VFX(stage, this.camera);
+    // Its lamps would be counted on top of the real ones and give other shaders.
+    spare.lights.forEach(({ light }) => stage.remove(light));
+    for (const type of ['wisp', 'bat', 'shroom', 'slime', 'guard']) new Creature(stage, spare, type, 0);
+    // The elemental orbs, their fire, the fox's trail and the soft shadows.
+    stage.add(
+      new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 1), new THREE.MeshBasicMaterial()),
+      new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 6), new THREE.MeshPhysicalMaterial({ transparent: true, opacity: 0.45, clearcoat: 1, depthWrite: false })),
+      flames([{ x: 0, y: 0, z: 0, w: 0.7, h: 1 }]),
+      blobShadow(0.5),
+    );
+    new Trail(stage);
+    for (const element of ['fire', 'ice', 'wind', 'volt']) spare.impact(zero, element, true);
+    spare.pillar(zero, ELEMENTS.light);
+    // The game draws into the effects buffer, and shaders differ by where they draw.
+    this.renderer.setRenderTarget(this.post.main);
+    const ready = this.renderer.compileAsync(stage, this.camera, this.scene);
+    this.renderer.setRenderTarget(null);
+    await ready;
+    this.keepShaders(stage);
+    this.keepShaders();
+  }
+
+  // A shader is thrown away with its last material and built again at the next
+  // fight, so one material of every kind is never released.
+  keepShaders(root = this.scene) {
+    root.traverse((o) => {
+      const material = o.material;
+      if (!material || Array.isArray(material)) return;
+      const program = this.renderer.properties.get(material).currentProgram;
+      if (!program || this.keptShaders.has(program)) return;
+      this.keptShaders.add(program);
+      material.dispose = () => {};
+    });
+  }
+
   async start() {
     await Promise.race([platform.init(), new Promise((r) => setTimeout(r, 4000))]);
     const owed = backfill();
@@ -1068,6 +1112,7 @@ class App {
     if (owed) this.ui.whiskerToast(owed);
     document.getElementById('loading')?.remove();
     platform.ready();
+    this.warmUp().catch((e) => console.warn('warm up skipped', e));
     const loop = (now) => {
       requestAnimationFrame(loop);
       if (!this.manual) this.frame(now);
