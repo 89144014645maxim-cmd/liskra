@@ -87,7 +87,20 @@ export class UI {
   }
 
   // ---- title -----------------------------------------------------------------
+  // The very first visit: one button, straight into the story.
+  welcome() {
+    const node = el(`<div class="screen title welcome">
+      <div class="topbar"><span style="flex:1"></span><button class="btn ghost square" data-a="settings" aria-label="${t('settings')}">${icon('gear')}</button></div>
+      <div class="logo"><h1>${t('title')}</h1><p>${t('subtitle')}</p></div>
+      <div style="flex:1"></div>
+      <div class="menu"><button class="btn big pulse" data-a="play">${t('play')}</button></div></div>`);
+    this.show(node);
+    this.on(node, '[data-a="settings"]', () => this.settings(() => this.title()));
+    this.on(node, '[data-a="play"]', () => { analytics.step('play'); this.app.startBattle({ chapter: 0, stage: 0 }); });
+  }
+
   title() {
+    if (!save.unlocked && !Object.keys(save.stars).length) return this.welcome();
     const dailyReady = save.daily.last !== today();
     const ev = save.unlocked >= 2 ? event() : null;
     const lamp = lampRate() && lampStored() >= lampRate() ? lampStored() : 0;
@@ -572,10 +585,10 @@ export class UI {
       <p class="bonusline">${win.percent ? `<span>${icon('fire')}${t('streak')} ×${win.streak} · +${win.percent}%</span>` : ''}<span>${icon('burst')}+${win.lights}</span></p>
       ${this.xpHTML(before)}
       ${road ? '' : `<div class="meter"><i style="width:${((save.chest || CHEST_EVERY) / CHEST_EVERY) * 100}%"></i><b>${icon('gift')}${save.chest || CHEST_EVERY} / ${CHEST_EVERY}</b></div>`}
-      ${road || roadOpen() ? '' : this.goalHTML(nextGoal())}
-      ${this.adRow('double', t('double'))}
+      ${road || roadOpen() || win.first ? '' : this.goalHTML(nextGoal())}
+      ${win.first ? '' : this.adRow('double', t('double'))}
       ${onNext ? `<button class="btn big" data-a="next">${t('next')}</button>` : ''}
-      <div class="row2">${anyLight() ? `<button class="btn blue" data-a="power">${icon('dust')}${t('canLight')}</button>` : ''}
+      <div class="row2">${anyLight() && !win.first ? `<button class="btn blue" data-a="power">${icon('dust')}${t('canLight')}</button>` : ''}
       <button class="btn ghost" data-a="map">${road ? t('toRoad') : t('toMap')}</button></div></div></div>`);
     this.show(node);
     if (rankInfo().rank > rankInfo(before).rank) setTimeout(() => node.isConnected && speak('a_rankUp'), 1600);

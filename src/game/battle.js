@@ -305,7 +305,8 @@ export class Battle {
     if (d.sleeper) Object.assign(c, { asleep: true, naps: 3 });
     if (d.glutton) c.eaten = 0;
     if (d.thief) c.turnsLeft = d.thief;
-    if (meetBeast(type) && !d.boss) this.after(0.6, () => !c.dead && this.app.introduce(type));
+    // Nothing competes with the swipe hint in the very first fight.
+    if (meetBeast(type) && !d.boss && !(this.chapter === 0 && this.stage === 0 && !save.stars[0])) this.after(0.6, () => !c.dead && this.app.introduce(type));
     const at = v3(x, 0.4, z);
     this.vfx.pillar(at, d.boss ? ELEMENTS.gloom : ELEMENTS.light, c.radius * 0.9, d.boss ? 9 : 4, 0.7, 0.2);
     if (d.boss) {

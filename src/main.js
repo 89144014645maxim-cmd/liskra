@@ -406,7 +406,7 @@ class App {
       ...(skyOpen() && !save.seen.sky_open ? [{ note: 'sky' }] : []),
       ...(roadOpen() && !save.seen.road_open ? [{ note: 'road' }] : []),
       // A present for the winter holidays.
-      ...(holidaySeason() && save.unlocked > 0 && !save.hats.includes('santa') ? [{ hat: 'santa' }] : []),
+      ...(holidaySeason() && save.unlocked > 1 && !save.hats.includes('santa') ? [{ hat: 'santa' }] : []),
     ];
     if (!queue.length) return done();
     const back = this.mode === 'home' ? 'home' : 'menu';
@@ -576,6 +576,7 @@ class App {
       }
       return cast[who];
     };
+    let partner = null;
     this.ui.dialog(key, (who, mood, talking) => {
       for (const c of [this.hero, ...Object.values(cast)]) {
         c.talking = false;
@@ -590,12 +591,14 @@ class App {
         a.setState('talk');
         a.face.mood = mood;
         a.talking = talking;
-        this.speaker = { p: a.position, h: 1.45, size: 1.7 };
+        this.speaker = this.twoShot(a.position, 1.45, 1.7, partner);
+        partner = null;
       } else {
         this.hero.face.mood = 'idle';
         a.face.mood = mood;
         if (a.twin) a.twin.talking = talking; else a.talking = talking;
-        this.speaker = { p: a.pos, h: a.top * 0.55, size: a.top };
+        this.speaker = this.twoShot(a.pos, a.top * 0.55, a.top, this.hero.root.visible ? this.hero.position : null);
+        partner = a.pos;
       }
     }, () => {
       save.seen[key] = 1;
@@ -613,6 +616,15 @@ class App {
       this.mode = previous;
       done();
     });
+  }
+
+  // A dialogue shot that keeps the listener in the picture when they are close by.
+  twoShot(p, h, size, other) {
+    if (!other || Math.abs(other.z - p.z) > 2 || Math.abs(other.x - p.x) > 3.2) return { p, h, size };
+    const mid = v3(p.x + (other.x - p.x) * 0.45, p.y, p.z + (other.z - p.z) * 0.45);
+    const wide = Math.max(size, (Math.max(Math.abs(p.x - mid.x), Math.abs(other.x - mid.x)) + 0.85) / 0.86);
+    // closeUp aims a third of the size below h, so widening must not lower the view.
+    return { p: mid, h: h + (wide - size) * 0.35, size: wide };
   }
 
   bossIntro(battle, boss, done) {
@@ -643,46 +655,51 @@ class App {
     battle.coins = 0;
     if (battle.stage === 4) unlockSpirit(BOSS_SPIRIT[battle.chapter]);
     const bossGift = battle.stage === 4 ? grantOnce(`boss${battle.chapter}`, 1) : 0;
-    const introGift = grantOnce('intro', 2);
+    // The first win is for the stars alone; the whiskers are explained after the second.
+    const first = firstClear && id === 0;
+    const introGift = id > 0 ? grantOnce('intro', 2) : 0;
     const dust = gainDust((firstClear ? 30 + battle.chapter * 10 : 8 + battle.chapter * 2) * stats().dust);
     if (ending) grantOnce('ending', 3);
     const bonus = chestProgress(battle.chapter);
     if (bonus) save.coins += bonus;
     persist();
+    // Celebrate first; the diary page and presents wait until the player moves on.
+    const recall = (then) => {
+      if (!firstClear) return then();
+      this.mode = 'battle';
+      this.ui.clearHud();
+      this.ui.memory(id, then);
+    };
+    const gift = (then) => {
+      if (!introGift) return then();
+      this.mode = 'battle';
+      this.ui.clearHud();
+      this.ui.reveal(t('wsGift'), `${t('wsName')} +${introGift}`, t('wsIntro'), then);
+    };
+    const onward = (then) => () => recall(() => gift(then));
     const results = () => {
       if (ending && !save.endingSeen) {
         // The whole story is told: a feast on the home island, then back to the map.
         save.endingSeen = true;
         persist();
         analytics.step('ending');
-        this.menuScene();
-        this.festival(40);
-        return this.ui.ending(() => this.openMap());
+        return onward(() => {
+          this.menuScene();
+          this.festival(40);
+          this.ui.ending(() => this.openMap());
+        })();
       }
       this.mode = 'battle';
       if (bossGift) this.ui.whiskerToast(bossGift);
-      this.ui.victory(stars, coins, { ...win, ...loot, dust },
-        id < LAST_LEVEL ? () => { platform.interstitial(); this.showReveals(() => this.startBattle({ chapter: Math.floor((id + 1) / 5), stage: (id + 1) % 5 })); } : null,
-        () => this.openMap());
-    };
-    // The very first whiskers come with a word about what they are for.
-    const gift = () => {
-      if (!introGift) return results();
-      this.mode = 'battle';
-      this.ui.clearHud();
-      this.ui.reveal(t('wsGift'), `${t('wsName')} +${introGift}`, t('wsIntro'), results);
-    };
-    const recall = () => {
-      if (!firstClear) return gift();
-      this.mode = 'battle';
-      this.ui.clearHud();
-      this.ui.memory(id, gift);
+      this.ui.victory(stars, coins, { ...win, ...loot, dust, first },
+        id < LAST_LEVEL ? onward(() => { platform.interstitial(); this.showReveals(() => this.startBattle({ chapter: Math.floor((id + 1) / 5), stage: (id + 1) % 5 })); }) : null,
+        onward(() => this.openMap()));
     };
     const panel = () => {
-      if (!bonus) return recall();
+      if (!bonus) return results();
       this.mode = 'battle';
       this.ui.clearHud();
-      this.openChest(bonus, recall);
+      this.openChest(bonus, results);
     };
     if (battle.stage === 4 && !save.seen[`${BOSS_OF[battle.chapter]}_out`]) {
       this.ui.clearHud();
