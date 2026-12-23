@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { TAU, rand, clamp, pick, backOut, Spring } from '../core/math.js';
 import { ELEMENTS } from '../gfx/vfx.js';
 import { BOUNDS } from '../world/world.js';
+import { model, modelSize, PAINT } from '../world/models.js';
 import { SHAPE, blobShadow, glowTexture } from '../gfx/textures.js';
 import { sfx, buzz } from '../core/audio.js';
 import { save } from '../core/save.js';
@@ -24,6 +25,26 @@ const LAYOUT = [
 const CRATE_LOOK = [[0xc8683c, 0x8ad04a], [0xe0405a, 0xffffff], [0x9a6232, 0xffc040], [0xd8a830, 0xc48cff], [0x2a9a8a, 0xff6a8a]];
 
 const MAKE = {
+  // Part of the level itself: a boulder, or a broken column among the ruins.
+  rock(g, biome, radius) {
+    if (biome === 3) { // a broken marble column among the ruins
+      const marble = std(0xcfc6ee, { roughness: 0.3, metalness: 0.15 });
+      add(g, new THREE.CylinderGeometry(radius * 0.7, radius * 0.76, 1.05, 16), marble, 0, 0.62, 0).receiveShadow = true;
+      add(g, new THREE.CylinderGeometry(radius * 0.92, radius * 0.96, 0.2, 16), marble, 0, 0.1, 0);
+      add(g, new THREE.CylinderGeometry(radius * 0.86, radius * 0.7, 0.16, 16), marble, 0, 1.2, 0);
+      add(g, new THREE.TorusGeometry(radius * 0.74, 0.055, 8, 32).rotateX(Math.PI / 2), std(0xffc85a, { roughness: 0.25, metalness: 0.9, emissive: 0x3a2400 }), 0, 1.06, 0);
+    } else {
+      const [w] = modelSize('rock_single_C');
+      const m = add(g, model('rock_single_C', PAINT[biome], biome), std(0xffffff, { vertexColors: true, roughness: 0.75 }));
+      m.receiveShadow = true;
+      const across = (radius * 2.15) / w;
+      m.scale.set(across, across * 1.25, across);
+      m.rotation.y = radius * 37;
+    }
+    // A stone ring around the foot shows exactly where the fox will bounce.
+    add(g, new THREE.TorusGeometry(radius, 0.07, 8, 36).rotateX(Math.PI / 2), std([0xd8d0b0, 0xe8f6ff, 0xc89878, 0xb8a8e8, 0xc8e0f0][biome], { roughness: 0.8 }), 0, 0.05, 0);
+    return { radius, solid: true, heavy: true };
+  },
   bumper(g, biome) {
     const cap = [0xff4a6a, 0x4ac8ff, 0xffa030, 0xb070ff, 0x3ae0b0][biome];
     add(g, new THREE.CylinderGeometry(0.26, 0.34, 0.45, 20), std(0xfff0d8), 0, 0.22, 0);
@@ -118,10 +139,20 @@ export class Props {
     return best;
   }
 
-  create(type, color) {
+  // Moves a point out of the boulders, so nothing is placed where it cannot be reached.
+  clear(x, z, radius) {
+    for (const p of this.items) {
+      if (!p.heavy) continue;
+      const d = Math.hypot(x - p.x, z - p.z) || 0.001, min = p.radius + radius;
+      if (d < min) { x = p.x + ((x - p.x || 0.001) / d) * min; z = p.z + ((z - p.z) / d) * min; }
+    }
+    return [x, z];
+  }
+
+  create(type, color, spot) {
     const group = new THREE.Group();
     const info = MAKE[type](group, this.biome, color);
-    const [x, z] = this.freeSpot(info.radius);
+    const [x, z] = spot || this.freeSpot(info.radius);
     group.position.set(x, 0, z);
     if (!info.flat && type !== 'beetle') group.add(blobShadow(info.radius * 1.25));
     this.scene.add(group);
@@ -175,6 +206,15 @@ export class Props {
   hit(p, hero) {
     const at = v3(p.x, 0.6, p.z), V = this.vfx, app = this.b.app;
     p.cool = 0.25;
+    if (p.heavy) {
+      p.cool = 0.06;
+      p.sq.kick(-1.2);
+      sfx.wall(Math.min(8, this.b.combo));
+      V.sparks(at, 0xfff0c0, 10, 5);
+      V.dust(at, 6, 0xd8d0c0, 0.8);
+      app.shake(0.12); buzz(10);
+      return true;
+    }
     if (p.type === 'bumper') {
       p.sq.x = 0.55; p.sq.v = 4;
       sfx.boing(Math.min(8, this.b.combo));

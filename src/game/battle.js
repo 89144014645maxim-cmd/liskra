@@ -20,6 +20,7 @@ import { SHAPE, starTexture } from '../gfx/textures.js';
 import { BOUNDS } from '../world/world.js';
 import { ENEMY, LEVELS, stageScale, endlessWave, rollPerks } from './data.js';
 import { Props } from './props.js';
+import { ARENAS } from './arenas.js';
 import { Spirit } from '../actors/spirits.js';
 import { flames } from '../gfx/flame.js';
 import { track, hasTail, SPIRITS } from './meta.js';
@@ -78,6 +79,7 @@ export class Battle {
     this.revived = false;
     this.shielded = false;
     this.wallCharge = 0;
+    this.stoneCharge = 0;
     this.trail = new Trail(scene, 1.15, 0.5);
     this.miniTrails = [new Trail(scene, 0.4, 0.22), new Trail(scene, 0.4, 0.22)];
 
@@ -98,6 +100,12 @@ export class Battle {
     hero.setElement(['fire', 'ice', 'fire', 'bolt', 'ice'][chapter] || 'fire');
     hero.vel.set(0, 0, 0);
     this.props = new Props(this);
+    // The level's own stones are there before anyone arrives, so nobody spawns inside them.
+    if (!this.endless && !this.titan) {
+      const level = this.road ? (this.road.n * 7) % ARENAS.length : chapter * 5 + this.stage;
+      for (const [x, z, radius] of ARENAS[level]) this.props.create('rock', radius, [x, z]);
+      if (level === 1 && !save.seen.rock) this.after(1.6, () => { save.seen.rock = 1; persist(); this.app.ui.toast(t('tutRock')); });
+    }
     const id = save.spirit;
     if (id && save.spirits[id]) {
       this.spirit = new Spirit(scene, vfx, id);
@@ -190,7 +198,9 @@ export class Battle {
     sprite.scale.setScalar(0.9);
     sprite.renderOrder = 20;
     this.scene.add(sprite);
-    this.stars.push({ x, z, sprite, t: 0 });
+    // Never inside a boulder, where it could not be picked up.
+    const [sx, sz] = this.props.clear(x, z, 0.45);
+    this.stars.push({ x: sx, z: sz, sprite, t: 0 });
     this.vfx.pillar(v3(x, 0.3, z), ELEMENTS.light, 0.35, 5, 0.4, 0.2);
     sfx.mote();
   }
@@ -280,8 +290,10 @@ export class Battle {
     if (this.titan && d.boss) { c.baseScale *= 1.22; c.radius *= 1.18; c.top *= 1.2; }
     const [x, z] = where || (d.boss ? [0, -3.2] : this.freeSpot(c.radius));
     c.pos.set(x, 0, z);
+    // Boulders make shots harder to line up, so their levels get slightly softer creatures.
+    const rocky = this.props.items.some((p) => p.heavy) ? 0.9 : 1;
     // Boss health grows gently: their stats already rise from island to island.
-    const hpScale = d.boss && this.road ? scale.hp * 0.72 : d.boss && !this.endless ? 1.3 + this.chapter * 0.42 : scale.hp;
+    const hpScale = rocky * (d.boss && this.road ? scale.hp * 0.72 : d.boss && !this.endless ? 1.3 + this.chapter * 0.42 : scale.hp);
     const atkScale = d.boss && this.road ? scale.atk * 0.8 : d.boss && !this.endless ? 1 + this.chapter * 0.22 : scale.atk;
     Object.assign(c, { def: d, maxHp: Math.round(d.hp * hpScale), atk: Math.round(d.atk * atkScale), cd: d.cd + (Math.random() < 0.4 ? 1 : 0), burn: 0, hitCd: 0, bossTurns: 0 });
     // One creature of the elite's kind grows big, bright and tough.
@@ -406,10 +418,11 @@ export class Battle {
   }
 
   // Damage of one ram, without luck: the same rules as strike().
-  strikePower(e, combo, dz) {
+  strikePower(e, combo, dz, stones = this.stoneCharge) {
     if (e.bubble || (e.def.guard && dz < -0.35 && e.frozen <= 0)) return 0;
     let dmg = this.power * (1 + Math.min(combo, 14) * 0.12 * (1 + this.stats.combo));
     if (!combo) dmg *= 1 + this.wallCharge * 0.25;
+    dmg *= 1 + Math.min(stones, 3) * 0.35;
     if (e.asleep && e.frozen <= 0) dmg *= 3;
     if (e.phased) dmg *= 0.4;
     if (e.def.armor && e.frozen <= 0) dmg *= e.def.armor;
@@ -432,7 +445,7 @@ export class Battle {
     let bounces = 0, travelled = 0, target = null;
     // What this shot would do, so the health bars can show it before the finger lets go.
     const hits = new Map(), lastHit = new Map();
-    let combo = 0;
+    let combo = 0, stones = 0, touched = -1;
     for (let i = 0; i < 200 && bounces < 3 && travelled < 17; i++) {
       const h = 1 / 120;
       x += vx * h; z += vz * h; travelled += Math.hypot(vx, vz) * h;
@@ -446,7 +459,7 @@ export class Battle {
           const nx = ex / d, nz = ez / d, dot = vx * nx + vz * nz;
           if (i * h - (lastHit.get(e) ?? -1) > 0.22) {
             lastHit.set(e, i * h);
-            const hit = this.strikePower(e, combo, -nz);
+            const hit = this.strikePower(e, combo, -nz, stones);
             if (hit) combo++;
             hits.set(e, (hits.get(e) || 0) + hit);
           }
@@ -459,7 +472,10 @@ export class Battle {
         const ex = x - p.x, ez = z - p.z, d = Math.hypot(ex, ez), min = r + p.radius;
         if (d < min) {
           const nx = ex / d, nz = ez / d, dot = vx * nx + vz * nz;
-          if (dot < 0) { vx -= 2 * dot * nx; vz -= 2 * dot * nz; bounces++; }
+          if (dot < 0) {
+            vx -= 2 * dot * nx; vz -= 2 * dot * nz; bounces++;
+            if (p.heavy && i * h - touched > 0.1) { stones++; touched = i * h; }
+          }
           x = p.x + nx * min; z = p.z + nz * min;
         }
       }
@@ -505,6 +521,7 @@ export class Battle {
     this.setState('fly');
     this.turns++;
     this.combo = 0;
+    this.stoneCharge = 0;
     this.dashed = false;
     if (!save.seen.dash && this.turns >= 2 && this.dashHints < 2) {
       this.dashHints++;
@@ -574,7 +591,7 @@ export class Battle {
         if (!this.props.hit(q, h)) continue;
         const nx = ex / d, nz = ez / d, dot = v.x * nx + v.z * nz;
         // Mushrooms throw the fox back faster than it came.
-        if (dot < 0) { v.x -= 2 * dot * nx; v.z -= 2 * dot * nz; v.multiplyScalar(speed < 12 ? 1.3 : 1.05); }
+        if (dot < 0) { v.x -= 2 * dot * nx; v.z -= 2 * dot * nz; v.multiplyScalar(speed < 12 ? (q.heavy ? 1.18 : 1.3) : 1.05); if (q.heavy) this.ricochet(q); }
         p.x = q.x + nx * min; p.z = q.z + nz * min;
         h.bounce(1);
       }
@@ -614,6 +631,16 @@ export class Battle {
     }
     if ((speed < 1.6 && !this.minis.length) || this.stateT > (this.event === 'pinball' ? 8 : 6)) this.land();
     else if (speed < 1.6) { v.set(0, 0, 0); if (h.state === 'fly') h.setState('idle'); }
+  }
+
+  // A bank shot off a boulder: the fox comes away charged.
+  ricochet(stone) {
+    if (this.stoneCharge >= 3) return;
+    this.stoneCharge++;
+    const at = v3(stone.x, 0.6 + this.stoneCharge * 0.85, stone.z);
+    this.app.ui.floatText(at, `${t('ricochet')} +${this.stoneCharge * 35}%`, '#ffe14a', 1 + this.stoneCharge * 0.12);
+    this.vfx.ring(v3(stone.x, 0.1, stone.z), ELEMENTS.light, 1.6, 0.35);
+    this.trail.width = 1.15 + this.stoneCharge * 0.2;
   }
 
   wallBounce(at, speed) {
@@ -1242,6 +1269,16 @@ export class Battle {
       e.pos[axis] = Math.sign(e.pos[axis]) * max;
       v[axis] *= -1;
       this.vfx.sparks(v3(e.pos.x, 0.5, e.pos.z), 0xbfeaff, 14, 6);
+      sfx.wall(4);
+    }
+    // The penguin glances off the boulders too.
+    for (const p of this.props.items) {
+      if (!p.heavy) continue;
+      const nx = e.pos.x - p.x, nz = e.pos.z - p.z, d = Math.hypot(nx, nz) || 0.001, min = p.radius + e.radius;
+      const dot = (v.x * nx + v.z * nz) / d;
+      if (d >= min || dot >= 0) continue;
+      v.x -= (2 * dot * nx) / d; v.z -= (2 * dot * nz) / d;
+      e.pos.x = p.x + (nx / d) * min; e.pos.z = p.z + (nz / d) * min;
       sfx.wall(4);
     }
     for (const o of this.alive()) {
@@ -1952,6 +1989,7 @@ export class Battle {
           const dx = e.pos.x - o.pos.x, dz = e.pos.z - o.pos.z, d = Math.hypot(dx, dz), min = (e.radius + o.radius) * 0.95;
           if (d < min && d > 0.001) { const push = ((min - d) / d) * 0.5; e.pos.x += dx * push; e.pos.z += dz * push; }
         }
+        [e.pos.x, e.pos.z] = this.props.clear(e.pos.x, e.pos.z, e.radius * 0.9);
         e.pos.x = clamp(e.pos.x, -BOUNDS.x + e.radius, BOUNDS.x - e.radius);
         e.pos.z = clamp(e.pos.z, -BOUNDS.z + e.radius, BOUNDS.z - e.radius);
       }
