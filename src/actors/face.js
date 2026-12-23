@@ -98,7 +98,7 @@ export class Face {
       g.beginPath(); g.moveTo(x - rx * 0.85, y); g.quadraticCurveTo(x, y + ry * 0.55, x + rx * 0.85, y);
       this.stroke(17, ink); return;
     }
-    if (mood === 'happy') {                       // ^ ^
+    if (mood === 'happy' || mood === 'laugh' || (mood === 'tongue' && side > 0)) {   // ^ ^ (or a wink)
       g.beginPath(); g.moveTo(x - rx * 0.85, y + 16); g.quadraticCurveTo(x, y - ry * 0.85, x + rx * 0.85, y + 16);
       this.stroke(19, ink); return;
     }
@@ -241,6 +241,12 @@ export class Face {
     }
     if (talk > 0) return this.openMouth(36, 14 + talk * 38);
     switch (mood) {
+      case 'laugh': return this.openMouth(66, 86);
+      case 'tongue':                              // a long raspberry
+        g.beginPath(); g.moveTo(228, y - 2); g.bezierCurveTo(214, y + 104, 306, y + 104, 290, y - 2); g.closePath();
+        g.fillStyle = '#ff6f86'; g.fill(); this.stroke(8, '#b02a48');
+        g.beginPath(); g.moveTo(259, y + 6); g.lineTo(259, y + 56); this.stroke(6, '#d84a66');
+        g.beginPath(); g.moveTo(206, y - 14); g.quadraticCurveTo(256, y + 14, 310, y - 16); this.stroke(12, s.line); return;
       case 'happy': return this.openMouth(52, 52);
       case 'wheee': return this.openMouth(58, 68);
       case 'surprised':

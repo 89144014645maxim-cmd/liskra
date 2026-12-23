@@ -9,6 +9,7 @@ import { model, modelSize, PAINT } from '../world/models.js';
 import { SHAPE, blobShadow, glowTexture } from '../gfx/textures.js';
 import { sfx, buzz } from '../core/audio.js';
 import { save } from '../core/save.js';
+import { Face, facePatch } from '../actors/face.js';
 import { t } from '../core/i18n.js';
 
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -65,7 +66,13 @@ const MAKE = {
     top.scale.y = 0.72;
     for (let i = 0; i < 6; i++) add(g, new THREE.SphereGeometry(0.075, 10, 8), std(0xffffff, { emissive: 0x444444 }), Math.cos(i) * 0.33, 0.68 - (i % 2) * 0.07, Math.sin(i) * 0.33);
     add(g, new THREE.TorusGeometry(0.55, 0.05, 8, 32).rotateX(Math.PI / 2), std(0xffffff, { emissive: 0x555555 }), 0, 0.4, 0);
-    return { radius: 0.56, solid: true };
+    // Dozing until somebody bumps into it.
+    const face = new Face({ size: 256, eyeY: 226, eyeDx: 86, eyeRx: 46, eyeRy: 52, mouthY: 352, nose: null, brow: null, irisA: '#2a0a10', irisB: '#a0344a', lid: `#${cap.toString(16).padStart(6, '0')}`, line: '#3a0a14' });
+    face.mood = 'asleep';
+    const patch = facePatch(face, 0.575, (v) => { v.y *= 0.72; }, 1.7, 1.15, -0.42);
+    patch.position.y = 0.4;
+    g.add(patch);
+    return { radius: 0.56, solid: true, face };
   },
   crate(g, biome) {
     const [body, trim] = CRATE_LOOK[biome];
@@ -231,6 +238,7 @@ export class Props {
     }
     if (p.type === 'bumper') {
       p.sq.x = 0.55; p.sq.v = 4;
+      p.face.react('laugh', 1.2);
       sfx.boing(Math.min(8, this.b.combo));
       V.ring(at, ELEMENTS.light, 1.7, 0.4);
       for (let i = 0; i < 16; i++) V.add.emit({ x: p.x, y: 0.7, z: p.z, vx: rand(-3, 3), vy: rand(1, 4), vz: rand(-3, 3), life: rand(0.4, 0.9), s0: rand(0.12, 0.26), s1: 0.02, color: pick([0xff8ab0, 0xfff0a0, 0xa0f0ff]), boost: 2, gravity: 4, drag: 2, shape: pick([SHAPE.glint, SHAPE.heart, SHAPE.star]) });
@@ -344,6 +352,7 @@ export class Props {
       const s = clamp(p.sq.update(dt), 0.45, 1.6);
       const k = Math.max(0.01, backOut(p.born));
       p.group.scale.set(k / Math.sqrt(s), k * s, k / Math.sqrt(s));
+      p.face?.update(dt);
       if (p.type === 'cage') p.flies.forEach((f, i) => { const a = t0 * (2.2 + i * 0.7) + i * 2.1; f.position.set(Math.cos(a) * 0.24, 0.55 + Math.sin(t0 * 3 + i * 2) * 0.22, Math.sin(a) * 0.24); });
       if (p.type === 'beetle') {
         p.x = clamp(Math.sin(t0 * 0.9) * 2.8 + Math.sin(t0 * 2.3) * 0.5, -3.4, 3.4);

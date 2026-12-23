@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { flames } from '../gfx/flame.js';
 import { TAU, rand, clamp, lerp, damp, Spring, elasticOut, backOut, seeded } from '../core/math.js';
 import { Face, facePatch } from './face.js';
-import { paint, furMesh } from './fur.js';
+import { paint, furMesh, furQuality } from './fur.js';
 import { Hero } from './hero.js';
 import { buildDrake } from './drake.js';
 import { softCone } from './hats.js';
@@ -98,11 +98,26 @@ const PALETTE = {
   core: [0x7dffb4, 0x86e8ff, 0xff8424, 0xc484ff, 0x7affd8],
 };
 
+// Fur layers for creatures: fewer than the fox wears, there can be six of them at once.
+const shells = (n = 10) => Math.min(n, furQuality.layers);
+
+// Little feet turn a floating ball into somebody. Now and then one taps impatiently.
+function paws(e, color, spread, z) {
+  const mat = std(new THREE.Color(color).multiplyScalar(0.75), { roughness: 0.75 });
+  const geo = new THREE.SphereGeometry(0.15, 18, 14);
+  for (const s of [-1, 1]) {
+    const foot = mesh(geo, mat, s * spread, 0.09, z);
+    foot.scale.set(1, 0.62, 1.35);
+    e.body.add(foot);
+    e.anim.push((t) => { foot.position.y = 0.09 + (s > 0 && Math.sin(t * 0.8) > 0.55 ? Math.max(0, Math.sin(t * 11)) * 0.09 : 0); });
+  }
+}
+
 const BUILD = {
   wisp(e, biome) {
-    const mat = gel(PALETTE.wisp[biome], PALETTE.wispRim[biome], 0.028);
-    e.anim.push((t) => { mat.userData.uniforms.uTime.value = t; });
-    const geo = new THREE.SphereGeometry(0.52, 40, 30);
+    const base = new THREE.Color(PALETTE.wisp[biome]).lerp(new THREE.Color(PALETTE.wispRim[biome]), 0.22);
+    const light = new THREE.Color(PALETTE.wispRim[biome]).lerp(new THREE.Color(0xffffff), 0.35);
+    const geo = new THREE.SphereGeometry(0.52, 36, 28);
     const p = geo.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const y = p.getY(i);
@@ -110,21 +125,29 @@ const BUILD = {
       p.setXYZ(i, p.getX(i) * flare, (y < -0.3 ? -0.3 + (y + 0.3) * 0.35 : y) * 1.02, p.getZ(i) * flare);
     }
     geo.computeVertexNormals();
-    const body = mesh(geo, mat, 0, 0.42, 0);
+    paint(geo, (out, v) => out.copy(base).lerp(light, v.z > 0.2 && v.y < -0.08 ? 0.6 : Math.max(0, v.y - 0.28) * 0.9),
+      (v) => (v.z > 0.22 && v.y < 0.32 && v.y > -0.28 ? 0.1 : v.y > 0.4 ? 1.7 : 1));   // bald face, a shaggy tuft on top
+    const body = new THREE.Group();
+    body.position.y = 0.42;
+    body.add(furMesh(geo, { length: 0.11, density: 28, rim: PALETTE.wispRim[biome], rimPower: 0.9, layers: shells() }));
     e.face = enemyFace({ glow: '#ffe14a', line: '#ffd23a', teeth: true, lid: '#2a1050', brow: '#14062a' });
-    const patch = facePatch(e.face, 0.56, null, 2, 1.7);
-    body.add(patch);
-    const horn = new THREE.ConeGeometry(0.09, 0.34, 10).translate(0, 0.17, 0);
+    body.add(facePatch(e.face, 0.575, null, 2, 1.7));
+    const horn = new THREE.ConeGeometry(0.1, 0.38, 10).translate(0, 0.19, 0);
+    const handGeo = new THREE.SphereGeometry(0.13, 18, 14);
+    paint(handGeo, (out) => out.copy(base));
     for (const s of [-1, 1]) {
-      const h = mesh(horn, std(0x1c0b33, { roughness: 0.35 }), s * 0.27, 0.4, 0);
-      h.rotation.z = -s * 0.55;
+      const h = mesh(horn, std(0xffe9c0, { roughness: 0.5 }), s * 0.3, 0.42, 0);
+      h.rotation.z = -s * 0.6;
       body.add(h);
-      const arm = mesh(new THREE.SphereGeometry(0.13, 16, 12), mat, s * 0.62, -0.04, 0.12);
+      const arm = new THREE.Group();
+      arm.position.set(s * 0.66, -0.04, 0.12);
+      arm.add(furMesh(handGeo, { length: 0.06, rim: PALETTE.wispRim[biome], rimPower: 0.8, layers: 6 }));
       body.add(arm);
-      e.anim.push((t) => { arm.position.y = -0.04 + Math.sin(t * 4 + s) * 0.09; });
+      e.anim.push((t) => { arm.position.y = -0.04 + Math.sin(t * 4 + s) * 0.11; });
     }
     e.body.add(body);
     e.anim.push((t) => { body.position.y = 0.42 + Math.abs(Math.sin(t * 2.6)) * 0.1; });
+    paws(e, base, 0.27, 0.34);
     e.radius = 0.55; e.top = 1.25;
   },
 
@@ -134,17 +157,16 @@ const BUILD = {
     const stem = mesh(stemGeo, std(0xf6e6c8, { roughness: 0.7 }), 0, 0.42, 0);
     e.face = enemyFace({ irisA: '#1a0a04', irisB: '#7a3a14', lid: '#e8d3ac', brow: '#8a5a30', eyeY: 236, mouthY: 372 });
     stem.add(facePatch(e.face, 0.475, (v) => { v.y *= 1.02; v.z *= 0.95; }, 2, 1.7));
-    const tex = canvasTex(256, 256, (g) => {
-      g.fillStyle = `#${PALETTE.cap[biome].toString(16).padStart(6, '0')}`;
-      g.fillRect(0, 0, 256, 256);
-      const r = seeded(5 + biome);
-      g.fillStyle = 'rgba(255,250,235,0.95)';
-      for (let i = 0; i < 16; i++) { g.beginPath(); g.ellipse(r() * 256, 40 + r() * 190, 8 + r() * 14, 8 + r() * 12, 0, 0, TAU); g.fill(); }
-    });
     const cap = new THREE.Group();
     cap.position.y = 0.73;
-    const dome = mesh(new THREE.SphereGeometry(0.72, 40, 20, 0, TAU, 0, Math.PI * 0.52), std(0xffffff, { map: tex, roughness: 0.32 }));
-    dome.scale.y = 0.72;
+    const domeGeo = new THREE.SphereGeometry(0.72, 64, 36, 0, TAU, 0, Math.PI * 0.52);
+    domeGeo.scale(1, 0.72, 1);
+    domeGeo.computeVertexNormals();
+    const r = seeded(5 + biome), red = new THREE.Color(PALETTE.cap[biome]), white = new THREE.Color(0xfff6e4);
+    const spots = Array.from({ length: 13 }, (_, i) => { const a = i * 2.4 + r(), h = 0.12 + (i % 4) * 0.11 + r() * 0.06; return [Math.cos(a) * Math.sqrt(0.5 - h * h * 0.9), h, Math.sin(a) * Math.sqrt(0.5 - h * h * 0.9), 0.09 + r() * 0.06]; });
+    const spot = (v) => spots.some(([x, y, z, w]) => Math.hypot(v.x - x, v.y - y, v.z - z) < w);
+    paint(domeGeo, (out, v) => out.copy(spot(v) ? white : red), (v) => (spot(v) ? 1.8 : 1));
+    const dome = furMesh(domeGeo, { length: 0.035, density: 40, rim: 0xffe0d0, rimPower: 0.45, layers: shells(8) });
     const gills = mesh(new THREE.CircleGeometry(0.71, 40).rotateX(Math.PI / 2), std(0xf1d9b2, { side: THREE.DoubleSide }), 0, -0.03, 0);
     const lip = mesh(new THREE.TorusGeometry(0.7, 0.045, 10, 48).rotateX(Math.PI / 2), std(0xfff3dc));
     cap.add(dome, gills, lip);
@@ -210,6 +232,15 @@ const BUILD = {
       c.rotation.z = rz;
       body.add(c);
     });
+    const green = new THREE.Color([0x6cbf3a, 0xe8f6ff, 0xd88a2a, 0x8a6ad8, 0x3ac8a8][biome]);
+    const mossGeo = new THREE.SphereGeometry(0.66, 36, 16, 0, TAU, 0, Math.PI * 0.3);
+    paint(mossGeo, (out, v) => out.copy(green).offsetHSL(0, 0, (Math.sin(v.x * 17) * Math.cos(v.z * 13)) * 0.06));
+    const moss = furMesh(mossGeo, { length: 0.13, density: 26, rim: 0xfff0b0, rimPower: 0.4, layers: shells(8) });
+    body.add(moss);
+    const bloom = mesh(new THREE.SphereGeometry(0.07, 10, 8), std(0xff7ab8, { emissive: 0x501030 }), 0.3, 0.68, 0.18);
+    for (let i = 0; i < 5; i++) bloom.add(mesh(new THREE.SphereGeometry(0.055, 8, 6), std(0xfff6fa), Math.cos(i * 1.256) * 0.09, 0, Math.sin(i * 1.256) * 0.09));
+    body.add(bloom);
+    paws(e, new THREE.Color(PALETTE.stone[biome]), 0.34, 0.36);
     const fists = [-1, 1].map((s) => {
       const f = mesh(rock(0.27, 1, 20 + s + biome, 0.8), stone, s * 0.86, 0.46, 0.22);
       e.body.add(f);
@@ -1016,6 +1047,18 @@ const BUILD = {
     const shine = mesh(new THREE.SphereGeometry(0.07, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }), -0.22, 0.36, 0.34);
     shine.scale.set(1.3, 0.8, 0.6);
     body.add(core, shine);
+    const bubbleMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false });
+    const bubbles = [0, 1, 2, 3].map((i) => body.add(mesh(new THREE.SphereGeometry(0.035 + i * 0.012, 10, 8), bubbleMat)).children.at(-1));
+    const sprout = new THREE.Group();
+    sprout.position.y = 0.62;
+    const leaf = std(0x6ad83a, { emissive: 0x1a4a0a });
+    sprout.add(mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.18, 8), leaf, 0, 0.07, 0));
+    for (const s of [-1, 1]) { const l = mesh(new THREE.SphereGeometry(0.13, 14, 10), leaf, s * 0.11, 0.17, 0); l.scale.set(1.1, 0.28, 0.65); l.rotation.z = s * 0.45; sprout.add(l); }
+    body.add(sprout);
+    e.anim.push((t) => {
+      sprout.rotation.z = Math.sin(t * 5.2) * 0.28;
+      bubbles.forEach((b, i) => { const k = (t * 0.35 + i * 0.27) % 1; b.position.set(Math.sin(i * 2.4 + t) * 0.26, -0.18 + k * 0.55, -0.1 + Math.cos(i * 1.7) * 0.2); });
+    });
     e.body.add(body);
     e.anim.push((t) => {
       mat.userData.uniforms.uTime.value = t;
@@ -1217,8 +1260,13 @@ const BUILD = {
       p.setXYZ(i, x * k, y * 0.86, z * k);
     }
     geo.computeVertexNormals();
-    const mat = std(color, { roughness: 0.32, emissive: new THREE.Color(color).multiplyScalar(0.14) });
-    const body = mesh(geo, mat, 0, 0.5, 0);
+    paint(geo, (out, v) => out.setHex(color).lerp(new THREE.Color(0xffe9b0), v.z > 0.2 && v.y < -0.05 ? 0.55 : 0), (v) => (v.z > 0.24 ? 0.08 : 1));
+    const skin = furMesh(geo, { length: 0.055, density: 34, rim: 0xffe0b0, rimPower: 0.6, layers: shells(8) });
+    const mat = skin.material;
+    mat.emissive.setHex(color).multiplyScalar(0.14);
+    const body = new THREE.Group();
+    body.position.y = 0.5;
+    body.add(skin);
     e.face = enemyFace({ irisA: '#2a0800', irisB: '#ffb000', lid: `#${color.toString(16).padStart(6, '0')}`, brow: '#4a1800', cheek: null, teeth: true });
     body.add(facePatch(e.face, 0.57, (v) => { v.y *= 0.86; }, 1.8, 1.5));
     const stem = mesh(new THREE.CylinderGeometry(0.07, 0.11, 0.2, 10), std(0x3a7a3a), 0, 0.5, 0);
@@ -1577,6 +1625,45 @@ export class Creature {
     this.face?.react('happy', 0.9);
   }
 
+  // Something silly to do while waiting. Returns false if busy with something serious.
+  playGag(kind) {
+    if (this.gag || this.deathT >= 0 || this.attackT >= 0 || this.frozen > 0 || this.under || this.asleep || this.fall || this.spawnT < 0.8) return false;
+    const dur = { tongue: 1.3, laugh: 1.2, sneeze: 1.3, spin: 0.9, dance: 1.6, yawn: 1.5, flop: 1.7 }[kind];
+    this.gag = { kind, t: 0, dur };
+    this.face?.react({ tongue: 'tongue', laugh: 'laugh', sneeze: 'surprised', spin: 'wheee', dance: 'happy', yawn: 'sleepy', flop: 'dizzy' }[kind], dur);
+    return true;
+  }
+
+  // Where the gag puts the body this frame.
+  stepGag(dt) {
+    const out = { y: 0, x: 0, pitch: 0, yaw: 0, roll: 0, stretch: 1 };
+    this.tremble = Math.max(0, (this.tremble || 0) - dt);
+    if (this.tremble) out.x = Math.sin(this.spawnT * 70) * 0.05;
+    const g = this.gag;
+    if (!g) return out;
+    g.t += dt;
+    const k = Math.min(1, g.t / g.dur), env = Math.sin(k * Math.PI);
+    if (g.kind === 'tongue') { out.roll = Math.sin(g.t * 17) * 0.26 * env; out.y = env * 0.14; }
+    else if (g.kind === 'laugh') { out.y = Math.abs(Math.sin(g.t * 15)) * 0.24 * env; out.roll = Math.sin(g.t * 7.5) * 0.14 * env; out.pitch = -0.2 * env; }
+    else if (g.kind === 'spin') { out.yaw = k * k * (3 - 2 * k) * TAU * 2; out.y = env * 0.9; out.stretch = 1 + env * 0.18; }
+    else if (g.kind === 'dance') { out.roll = Math.sin(g.t * 11) * 0.34 * env; out.x += Math.sin(g.t * 5.5) * 0.24 * env; out.y = Math.abs(Math.sin(g.t * 11)) * 0.16 * env; }
+    else if (g.kind === 'yawn') { out.stretch = 1 + 0.28 * env; out.pitch = -0.22 * env; }
+    else if (g.kind === 'flop') { const f = clamp(Math.min(k / 0.2, (1 - k) / 0.22), 0, 1); out.pitch = -1.3 * f; out.y = Math.sin(Math.min(1, k / 0.2) * Math.PI) * 0.45; }
+    else if (g.kind === 'sneeze') {
+      const wind = Math.min(1, k / 0.62);
+      if (k < 0.62) { out.stretch = 1 + 0.36 * wind; out.pitch = -0.4 * wind; }
+      else if (!g.done) {
+        g.done = true;
+        this.sq.x = 0.5; this.sq.v = 5;
+        this.push.z.kick(-9);
+        this.face?.react('hurt', 0.6);
+        for (let i = 0; i < 14; i++) this.vfx.alpha.emit({ x: this.pos.x, y: this.top * 0.45, z: this.pos.z + this.radius * 0.8, vx: rand(-1.8, 1.8), vy: rand(-0.4, 1.2), vz: rand(1, 3.6), life: rand(0.35, 0.8), s0: 0.16, s1: 0.55, color: 0xe8fbff, alpha: 0.6, drag: 3, shape: SHAPE.smoke });
+      }
+    }
+    if (k >= 1) this.gag = null;
+    return out;
+  }
+
   die(onPop) {
     this.deathT = 0;
     this.popCb = onPop;
@@ -1628,10 +1715,12 @@ export class Creature {
       if (k >= 1 && this.popCb) { const cb = this.popCb; this.popCb = null; this.root.visible = false; this.twin?.setVisible(false); cb(); }
     }
 
-    this.recoil.position.set(this.push.x.update(dt) * 0.35, y, this.push.z.update(dt) * 0.35);
-    this.recoil.rotation.set(this.tilt.x.update(dt) * 0.35, 0, this.tilt.z.update(dt) * 0.35);
+    const gag = this.stepGag(dt);
+    this.recoil.position.set(this.push.x.update(dt) * 0.35 + gag.x, y + gag.y, this.push.z.update(dt) * 0.35);
+    this.recoil.rotation.set(this.tilt.x.update(dt) * 0.35 + gag.pitch, gag.yaw, this.tilt.z.update(dt) * 0.35 + gag.roll);
     sc *= this.baseScale;
-    this.squashNode.scale.set(sc / Math.sqrt(s), sc * s, sc / Math.sqrt(s));
+    const tall = s * gag.stretch;
+    this.squashNode.scale.set(sc / Math.sqrt(tall), sc * tall, sc / Math.sqrt(tall));
     if (this.deathT < 0) this.squashNode.rotation.y = damp(this.squashNode.rotation.y, lookAt && !frozen ? clamp(Math.atan2(lookAt.x - this.pos.x, Math.max(1.5, lookAt.z - this.pos.z)), -0.55, 0.55) : 0, 4, dt);
     if (this.twin) this.twin.root.scale.setScalar(2.5 * sc * (this.deathT >= 0 ? 1 : s ** 0.4));
 

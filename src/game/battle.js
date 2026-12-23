@@ -390,6 +390,30 @@ export class Battle {
     this.orbs.splice(this.orbs.indexOf(o), 1);
   }
 
+  // While the fox thinks, somebody is always up to something.
+  antics(dt) {
+    if ((this.anticT = (this.anticT ?? 1.2) - dt) > 0) return;
+    this.anticT = rand(0.9, 2);
+    const free = this.alive().filter((e) => !e.gag && !e.walk && !e.def.memory);
+    if (!free.length) return;
+    const e = pick(free);
+    const kinds = e.def.boss ? ['laugh', 'sneeze', 'yawn', 'tongue'] : e.flying ? ['tongue', 'laugh', 'sneeze', 'spin', 'dance'] : ['tongue', 'laugh', 'sneeze', 'spin', 'dance', 'yawn', 'flop'];
+    const kind = pick(kinds.filter((k) => k !== this.lastGag));
+    if (!e.playGag(kind)) return;
+    this.lastGag = kind;
+    if (kind === 'sneeze') this.after(0.8, () => { if (e.dead) return; sfx.voice('achoo', 0.6); this.app.ui.floatText(v3(e.pos.x, e.top, e.pos.z), t('achoo'), '#e8fbff', 1.2); });
+    else if (kind === 'tongue') { if (Math.random() < 0.6) this.chatter(e, 'say_taunt'); else sfx.voice('squeak', 0.5); }
+    else if (kind !== 'dance') sfx.voice(kind === 'yawn' ? 'yawn' : kind === 'laugh' ? 'hehe' : kind === 'spin' ? 'wheee' : 'squeak', 0.4);
+  }
+
+  mock() {
+    const all = this.alive().filter((e) => !e.def.memory);
+    all.forEach((e, i) => this.after(i * 0.09, () => !e.dead && e.playGag(i % 3 === 2 ? 'tongue' : 'laugh')));
+    if (!all.length) return;
+    sfx.voice('hehe', 0.7);
+    this.chatter(pick(all), 'say_taunt');
+  }
+
   // The strongest creature of the last wave leads the others.
   crown() {
     const pool = this.alive().filter((e) => !e.def.boss && !e.def.bomb && !e.def.thief && !e.def.memory && !e.def.rebuild && !e.def.split && !e.def.burrow);
@@ -572,6 +596,7 @@ export class Battle {
     this.aimHits = power > 0.15 ? hits : null;
     if (target && power > 0.3) {
       target.face?.react('surprised', 0.3);
+      target.tremble = 0.2;
       if (this.threatened !== target) {
         this.threatened = target;
         target.sq.kick(-2.5);
@@ -611,6 +636,7 @@ export class Battle {
     this.combo = 0;
     this.stoneCharge = 0;
     this.dashed = false;
+    this.mocked = false;
     if (!save.seen.dash && this.turns >= 2 && this.dashHints < 2) {
       this.dashHints++;
       this.after(0.16, () => {
@@ -1058,6 +1084,8 @@ export class Battle {
   kill(e) {
     e.dead = true;
     e.hp = 0;
+    // The friends jump out of their skins.
+    for (const o of this.alive()) { o.face?.react('surprised', 0.9); o.sq.kick(6); }
     if (e.chief) { this.goalDone = true; this.app.ui.floatText(v3(e.pos.x, e.top, e.pos.z), t('chiefDown'), '#ffe14a', 1.5); }
     countBeast(e.type);
     gainXp(e.def.boss ? 25 : 2);
@@ -2047,8 +2075,11 @@ export class Battle {
     }
 
     if (!save.seen.drag || this.ghost) this.guide();
+    if (this.state === 'aim' || this.state === 'enemy') this.antics(dt);
     if (this.state === 'fly') this.stepFlight(dt);
     else if (this.state === 'resolve') {
+      // A throw that touched nobody is very funny to everyone but the fox.
+      if (this.mocked === false) { this.mocked = true; if (!this.combo) this.mock(); }
       const busy = this.enemies.some((e) => e.dead || e.skate) || this.shots.length;
       if (this.stateT > 0.55 && !busy && (!this.timers.length || this.stateT > 4)) {
         if (this.goalDone) this.winByGoal();
