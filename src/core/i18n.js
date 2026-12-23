@@ -108,7 +108,7 @@ Object.assign(D.ru, {
   say_ouch: ['Ой!', 'Не в нос!', 'Щекотно!', 'Мамочки!', 'За что?!', 'Мои ушки!'],
   say_taunt: ['Не попадёшь!', 'Бе-бе-бе!', 'А ну, догони!', 'Я спрятался.', 'Мимо будет!', 'Хи-хи!'],
   say_scare: ['Только не меня!', 'Ой-ой!', 'Я тут ни при чём!', 'Вон того бей!', 'Мама…'],
-  say_yay: ['Йи-ха!', 'Я комета!', 'Видали?!', 'Ещё хочу!'], say_oops: ['Упс…', 'Это разминка!', 'Я так и хотела.', 'Ветер помешал!'],
+  say_yay: ['Йи-ха!', 'Я комета!', 'Видали?!', 'Ещё хочу!'], say_bye: ['Я ещё вернусь!', 'Ааааа-а-а!', 'Маме привет!', 'Полетели-и-и!', 'Так нечестно!', 'Пуфф…'], say_oops: ['Упс…', 'Это разминка!', 'Я так и хотела.', 'Ветер помешал!'],
   hats: 'Шапки', takeOff: 'Снять', hat_santa: 'Новогодний колпак', hat_flowers: 'Цветочный венок', hat_pot: 'Боевая кастрюля', hat_propeller: 'Шапка с пропеллером', hat_frog: 'Шапка-лягушка', hat_wizard: 'Шляпа волшебницы', hat_crown: 'Корона',
   gift_holiday: 'Новогодний подарок!', holidayText: 'Фоня связал колпак из остатков праздничного настроения. Носи!',
 });
@@ -123,7 +123,7 @@ Object.assign(D.en, {
   say_ouch: ['Ouch!', 'Not the nose!', 'That tickles!', 'Mommy!', 'Why me?!', 'My ears!'],
   say_taunt: ['You will miss!', 'Nyah nyah!', 'Catch me!', 'I am hiding.', 'Not even close!', 'Hee-hee!'],
   say_scare: ['Not me!', 'Uh-oh!', 'I did nothing!', 'Hit that one!', 'Mommy…'],
-  say_yay: ['Yee-haw!', 'I am a comet!', 'Did you see?!', 'Again!'], say_oops: ['Oops…', 'Just warming up!', 'Meant to do that.', 'The wind did it!'],
+  say_yay: ['Yee-haw!', 'I am a comet!', 'Did you see?!', 'Again!'], say_bye: ['I will be back!', 'Aaaaa-a-a!', 'Say hi to Mom!', 'Up I go-o-o!', 'No fair!', 'Pfff…'], say_oops: ['Oops…', 'Just warming up!', 'Meant to do that.', 'The wind did it!'],
   hats: 'Hats', takeOff: 'Take off', hat_santa: 'Holiday cap', hat_flowers: 'Flower crown', hat_pot: 'Battle pot', hat_propeller: 'Propeller cap', hat_frog: 'Frog hat', hat_wizard: 'Wizard hat', hat_crown: 'Crown',
   gift_holiday: 'A holiday present!', holidayText: 'Fonya knitted a cap out of leftover holiday spirit. Wear it!',
 });

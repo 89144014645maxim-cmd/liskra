@@ -1141,8 +1141,15 @@ export class Battle {
         sfx.crit();
       });
     }
+    // Now and then the loser leaves in style, with a few last words.
+    const exit = !e.def.boss && !e.def.split && !e.def.volatile && !e.def.memory && Math.random() < 0.55 ? pick(['rocket', 'balloon']) : undefined;
+    if (exit) {
+      sfx.voice(exit === 'rocket' ? 'wheee' : 'squeak', 0.7);
+      const list = t('say_bye'), at = v3();
+      this.app.ui.say(() => (e.popAt ? at.copy(e.popAt).setY(e.popAt.y + 0.7) : v3(e.pos.x, e.top, e.pos.z)), pick(list));
+    }
     this.after(e.def.boss ? 0.7 : 0.02, () => e.die(() => {
-      const at = v3(e.pos.x, 0.7, e.pos.z);
+      const at = exit && e.popAt ? e.popAt.clone() : v3(e.pos.x, 0.7, e.pos.z);
       this.vfx.release(at, e.def.boss ? 2.6 : 1);
       // The stolen light flies back into the fox's lantern.
       const motes = e.def.boss ? 9 : 2;
@@ -1160,7 +1167,7 @@ export class Battle {
         this.enemies.splice(this.enemies.indexOf(e), 1);
         e.dispose();
       });
-    }));
+    }, exit));
     if (this.has('vamp')) this.heal(6);
     if (e.def.boss) this.alive().forEach((m) => this.after(0.9, () => this.damage(m, 9999, {})));
   }

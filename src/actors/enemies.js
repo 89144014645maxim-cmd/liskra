@@ -1735,8 +1735,12 @@ export class Creature {
     return out;
   }
 
-  die(onPop) {
+  // style: nothing (a plain pop), 'rocket' (off into the distance) or 'balloon' (lets all the air out).
+  die(onPop, style) {
     this.deathT = 0;
+    this.flight = style;
+    this.gag = null;
+    this.away = this.push.x.v < 0 ? -1 : 1;
     this.popCb = onPop;
     this.face?.react('dizzy', 2);
     this.mark.visible = false;
@@ -1777,18 +1781,32 @@ export class Creature {
       if (k >= 1) { this.attackT = -1; this.body.position.set(0, 0, 0); }
     }
 
+    const fly = { x: 0, y: 0, z: 0, roll: 0 };
     if (this.deathT >= 0) {
       this.deathT += dt;
-      const k = this.deathT / 0.42;
-      sc *= 1 + Math.sin(clamp(k, 0, 1) * Math.PI * 0.5) * 0.45;
-      y += k * 0.7;
-      this.squashNode.rotation.y += dt * 22 * k;
+      const k = this.deathT / (this.flight ? 0.95 : 0.42);
+      const c = Math.min(1, k);
+      if (this.flight === 'rocket') {
+        fly.x = this.away * c * 2.6; fly.z = -c * c * 6.5; fly.y = Math.sin(c * 1.5) * 3.4; fly.roll = -this.away * c * 9;
+        sc *= 1 - c * 0.7;
+      } else if (this.flight === 'balloon') {
+        fly.x = Math.sin(c * 17) * 1.7 * c; fly.z = Math.sin(c * 11 + 1) * 1.4 * c; fly.y = c * 2.2; fly.roll = Math.sin(c * 23) * 1.3;
+        sc *= c < 0.2 ? 1 + c * 3 : Math.max(0.12, 1.6 - (c - 0.2) * 1.85);
+      } else {
+        sc *= 1 + Math.sin(c * Math.PI * 0.5) * 0.45;
+        y += k * 0.7;
+      }
+      this.squashNode.rotation.y += dt * (this.flight ? 24 : 22 * k);
+      if (this.flight && k < 1) {
+        this.popAt = (this.popAt || new THREE.Vector3()).set(this.pos.x + fly.x, 0.7 + fly.y, this.pos.z + fly.z);
+        this.vfx.add.emit({ x: this.popAt.x, y: this.popAt.y, z: this.popAt.z, vx: rand(-0.4, 0.4), vy: rand(-0.3, 0.3), life: 0.45, s0: rand(0.16, 0.34), s1: 0.02, color: this.flight === 'rocket' ? 0xffe14a : 0xbfffe0, boost: 2.2, shape: SHAPE.star, spin: rand(-5, 5) });
+      }
       if (k >= 1 && this.popCb) { const cb = this.popCb; this.popCb = null; this.root.visible = false; this.twin?.setVisible(false); cb(); }
     }
 
     const gag = this.stepGag(dt);
-    this.recoil.position.set(this.push.x.update(dt) * 0.35 + gag.x, y + gag.y, this.push.z.update(dt) * 0.35);
-    this.recoil.rotation.set(this.tilt.x.update(dt) * 0.35 + gag.pitch, gag.yaw, this.tilt.z.update(dt) * 0.35 + gag.roll);
+    this.recoil.position.set(this.push.x.update(dt) * 0.35 + gag.x + fly.x, y + gag.y + fly.y, this.push.z.update(dt) * 0.35 + fly.z);
+    this.recoil.rotation.set(this.tilt.x.update(dt) * 0.35 + gag.pitch, gag.yaw, this.tilt.z.update(dt) * 0.35 + gag.roll + fly.roll);
     sc *= this.baseScale;
     const tall = s * gag.stretch;
     this.squashNode.scale.set(sc / Math.sqrt(tall), sc * tall, sc / Math.sqrt(tall));
