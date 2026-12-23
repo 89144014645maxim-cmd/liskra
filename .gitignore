@@ -1,0 +1,5 @@
+node_modules/
+dist/
+release/
+/t[0-9]*.mjs
+marketing/sound-demo.wav

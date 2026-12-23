@@ -1,0 +1,109 @@
+export const ENEMY = {
+  wisp: { hp: 34, atk: 7, cd: 2, move: 1.1, coins: 3 },
+  bat: { hp: 24, atk: 5, cd: 2, move: 0.9, coins: 3, ranged: 'gloom' },
+  shroom: { hp: 62, atk: 10, cd: 3, move: 0.7, coins: 5 },
+  golem: { hp: 80, atk: 14, cd: 3, move: 0.45, coins: 7, armor: 0.55 },
+  slime: { hp: 44, atk: 8, cd: 2, move: 0.9, coins: 4, split: 'slimelet' },
+  slimelet: { hp: 14, atk: 3, cd: 2, move: 1.2, coins: 1 },
+  ghost: { hp: 46, atk: 9, cd: 2, move: 1.0, coins: 5, phase: true },
+  puff: { hp: 40, atk: 11, cd: 3, move: 0.8, coins: 5, volatile: true },
+  // Shield blocks rams from the front; bounce off a wall and hit from behind.
+  guard: { hp: 56, atk: 10, cd: 3, move: 0.45, coins: 7, guard: true },
+  // Never attacks, heals the most wounded friend: a priority target.
+  moth: { hp: 32, atk: 0, cd: 2, move: 0.6, coins: 6, healer: true },
+  // Counts down out loud, then blows up in the hero's face.
+  bomb: { hp: 56, atk: 22, cd: 1, move: 0, coins: 6, bomb: 3, volatile: true },
+  // Steals a moment of your time: catch it before it flies off with the loot.
+  magpie: { hp: 60, atk: 0, cd: 1, move: 1.8, coins: 40, thief: 3 },
+  // Falls apart into a head that tries to rebuild itself.
+  snowman: { hp: 58, atk: 9, cd: 3, move: 0.5, coins: 6, split: 'snowhead', splitN: 1 },
+  snowhead: { hp: 20, atk: 0, cd: 1, move: 0.9, coins: 2, rebuild: 'snowman' },
+  // Shut every other turn; open it pays generously.
+  gift: { hp: 54, atk: 12, cd: 2, move: 0.6, coins: 18, phase: true, shut: true },
+  jelly: { hp: 40, atk: 8, cd: 2, move: 0.9, coins: 5, ranged: 'bolt', zap: true },
+  // A stolen memory: harmless, and breaking it gives the fox her strength back.
+  jar: { hp: 26, atk: 0, cd: 9, move: 0, coins: 2, memory: true },
+  // Rammed, it slides off and bowls into everyone in its way.
+  penguin: { hp: 64, atk: 9, cd: 3, move: 0.6, coins: 8, bowl: true },
+  // Underground every other turn, then up somewhere new.
+  mole: { hp: 44, atk: 10, cd: 2, move: 0, coins: 7, burrow: true, ranged: 'wind' },
+  // Asleep: the first ram hits three times as hard, and then she is cross.
+  sleeper: { hp: 70, atk: 13, cd: 2, move: 0.8, coins: 9, sleeper: true },
+  // Eats your orbs and grows; beat it and it gives everything back.
+  frog: { hp: 74, atk: 8, cd: 3, move: 0.5, coins: 10, glutton: true },
+  // Pops into her shell after the first ram; the shell flings the fox back harder.
+  snail: { hp: 58, atk: 9, cd: 3, move: 0.35, coins: 8, shell: true },
+  // Stings whoever rams it until fire takes the needles.
+  cactus: { hp: 62, atk: 10, cd: 3, move: 0.3, coins: 8, prickly: true },
+  // Drums the others into attacking sooner; a ram knocks him off the beat.
+  raccoon: { hp: 48, atk: 7, cd: 2, move: 0.7, coins: 10, drummer: true },
+  // Bubbles her friends; beat her and every bubble bursts.
+  hare: { hp: 42, atk: 8, cd: 2, move: 0.9, coins: 10, conjurer: true },
+  cap: { hp: 430, atk: 15, cd: 2, move: 0.3, coins: 60, boss: true, ranged: 'wind', minion: 'wisp' },
+  yeti: { hp: 505, atk: 17, cd: 2, move: 0.3, coins: 80, boss: true, ranged: 'ice', minion: 'bat' },
+  drake: { hp: 540, atk: 16, cd: 2, move: 0.3, coins: 100, boss: true, ranged: 'fire', minion: 'wisp' },
+  gloom: { hp: 500, atk: 14, cd: 2, move: 0.3, coins: 150, boss: true, ranged: 'gloom', minion: 'bat' },
+  nib: { hp: 700, atk: 14, cd: 2, move: 0.3, coins: 200, boss: true, ranged: 'ice', minion: 'jar', forget: true },
+};
+
+const w = 'wisp', b = 'bat', s = 'shroom', g = 'golem', m = 'slime', h = 'ghost', p = 'puff', u = 'guard', o = 'moth', x = 'bomb', i = 'snowman', k = 'jelly', n = 'gift';
+const q = 'penguin', d = 'mole', z = 'sleeper', f = 'frog';
+const a = 'snail', c = 'cactus', r = 'raccoon', y = 'hare';
+
+// Five islands of five stages; the fifth is always the boss.
+export const LEVELS = [
+  [[[w, w], [w, w, w]], [[w, w, b], [m, w, z]], [[b, x, w], [q, w, w], [w, w, x, b]], [[s, w, w], [u, w, d], [s, u, b, w]], [[w, m, w], ['cap']]],
+  [[[w, h, q], [a, w, w, b]], [[s, r, b], [f, w, m]], [[w, x, h, w], [g, o, h], [u, x, b]], [[u, m, z], [h, q, y, w, x], [g, r]], [[s, o, h], ['yeti']]],
+  [[[p, w, d], [c, p, w, b, p]], [[u, y, x], [f, o, p, q]], [[p, x, w, o, b], [u, g], [m, g, p, x]], [[g, h, x, b], [u, o, s], [u, g, p, x]], [[u, o, p], ['drake']]],
+  [[[u, h, z, m], [o, p, d, x]], [[g, u, h], [x, p, o, b, h, p]], [[m, o, u], [g, u, h, x], [p, x, o, w, p, p]], [[u, m, h, o], [x, g, p], [u, g, h, p, x]], [[u, o], ['gloom']]],
+  [[[i, w], [i, k, w]], [[n, a, q], [k, c, i]], [[i, n, h], [k, o, f], [i, x, k, d]], [[n, g, o], [i, i, k, x], [u, n, k, p, h]], [[i, k, n], ['nib']]],
+];
+
+export const BOSS_OF = ['cap', 'yeti', 'drake', 'gloom', 'nib'];
+export const ISLANDS = LEVELS.length;
+export const LAST_LEVEL = ISLANDS * 5 - 1;
+
+// The last island meets a fully grown fox, so it takes an extra step up.
+export const stageScale = (chapter, stage) => ({ hp: 1.1 + chapter * 0.72 + stage * 0.13 + (chapter === 4 ? 0.9 : 0), atk: 1.1 + chapter * 0.42 + stage * 0.07 });
+
+export function endlessWave(n) {
+  if (n % 5 === 0) return BOSS_OF[(n / 5 - 1) % ISLANDS];
+  const pool = n < 3 ? [w, w, m] : n < 7 ? [w, b, s, m, h, x, u, i, q, z, a, c] : [w, b, s, g, m, h, p, u, o, x, i, k, 'gift', q, d, z, f, a, c, r, y];
+  const count = Math.min(6, 2 + Math.floor(n / 2));
+  return Array.from({ length: count }, () => pool[Math.floor(Math.random() * pool.length)]);
+}
+
+export const PERKS = [
+  { id: 'claws', rarity: 'rare', stack: true, icon: 'claw', color: '#ff6a3a' },
+  { id: 'coat', rarity: 'common', stack: true, icon: 'heart', color: '#ff5c8a' },
+  { id: 'bounce', rarity: 'rare', icon: 'bounce', color: '#3fd8ff' },
+  { id: 'minis', rarity: 'epic', icon: 'twins', color: '#ffc93a' },
+  { id: 'trail', rarity: 'epic', icon: 'flame', color: '#ff8a1f' },
+  { id: 'vamp', rarity: 'common', icon: 'drop', color: '#7dffb0' },
+  { id: 'alchemy', rarity: 'epic', icon: 'flask', color: '#c58cff' },
+  { id: 'chain', rarity: 'epic', icon: 'bolt', color: '#ffd426' },
+  { id: 'boom', rarity: 'rare', icon: 'burst', color: '#ff5a2a' },
+  { id: 'greed', rarity: 'common', icon: 'coin', color: '#ffd45a' },
+  { id: 'star', rarity: 'rare', icon: 'star', color: '#8ab6ff' },
+  { id: 'shield', rarity: 'common', icon: 'shield', color: '#6ff0ff' },
+  { id: 'walls', rarity: 'rare', icon: 'wall', color: '#a8ff5a' },
+  { id: 'giant', rarity: 'common', icon: 'paw', color: '#ffac6a' },
+];
+
+export function rollPerks(owned, n = 3) {
+  const weight = { common: 10, rare: 7, epic: 4 };
+  const pool = PERKS.filter((p) => p.stack || !owned.includes(p.id));
+  const out = [];
+  while (out.length < n && pool.length) {
+    let roll = Math.random() * pool.reduce((a, p) => a + weight[p.rarity], 0);
+    const i = pool.findIndex((p) => (roll -= weight[p.rarity]) <= 0);
+    out.push(...pool.splice(Math.max(0, i), 1));
+  }
+  return out;
+}
+
+export const UPGRADES = ['power', 'hp', 'ult', 'luck'];
+export { upgradePrice as upgradeCost, UPGRADE_LEVELS as UPGRADE_MAX } from './curves.js';
+export const DAILY = [100, 150, 200, 300, 400, 500, 900];
+// Whiskers that come on top of the coins, by day of the week.
+export const DAILY_WHISKERS = { 6: 1 };
