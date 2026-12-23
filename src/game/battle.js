@@ -144,6 +144,8 @@ export class Battle {
 
   startWave() {
     this.setState('intro');
+    // Stones a furious boss brought down crumble before the next wave.
+    for (const p of this.props.items.filter((q) => q.fallen)) { this.vfx.dust(v3(p.x, 0.3, p.z), 14, 0xd8c8b0, 1.2); this.props.remove(p); }
     analytics.wave(this.wave + 1);
     let types = this.waves ? this.waves[this.wave] : endlessWave(this.wave + 1);
     types = typeof types === 'string' ? [types] : [...types];
@@ -1343,7 +1345,7 @@ export class Battle {
     this.after(0.7, () => {
       for (let i = 0; i < 2; i++) {
         const [x, z] = this.freeSpot(0.6);
-        this.props.create('rock', 0.55, [x, z]);
+        this.props.create('rock', 0.55, [x, z]).fallen = true;
         const spot = v3(x, 0.2, z);
         V.debris(spot, 18, 1.2);
         V.dust(spot, 18, 0xd8c8b0, 1.6);
