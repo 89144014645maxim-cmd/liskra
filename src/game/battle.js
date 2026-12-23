@@ -1259,6 +1259,9 @@ export class Battle {
     this.setState('enemy');
     this.app.ui.turn(false);
     let delay = 0.1;
+    // Halfway down, a boss loses its temper before anyone else moves.
+    const boss = !this.titan && this.alive().find((e) => e.def.boss && !e.raged && e.hp <= e.maxHp / 2);
+    if (boss) { this.enrage(boss); delay += 2.2; }
     for (const e of this.alive()) if (e.def.phase) { e.setPhased(!e.phased); if (e.def.shut) sfx.tick(e.phased ? 1 : 2); }
     for (const e of this.alive()) if (e.hidden) e.setShell(false);
     // The drum goes first, so the beat shortens everyone's countdown this turn.
@@ -1313,6 +1316,41 @@ export class Battle {
       if (this.state !== 'enemy') return;
       this.spawnOrbs();
       this.startTurn();
+    });
+  }
+
+  enrage(boss) {
+    boss.raged = true;
+    this.addUlt(35);
+    boss.atk = Math.round(boss.atk * 1.08);
+    const at = v3(boss.pos.x, 0.1, boss.pos.z), app = this.app, V = this.vfx;
+    app.focus(v3(boss.pos.x, 1.3, boss.pos.z), 0.5);
+    const look = app.focusPoint;
+    this.after(1.7, () => { if (app.focusPoint === look) app.focus(null); });
+    app.ui.waveBanner(t('rage'), t('rageSub'));
+    boss.face?.react('angry', 3);
+    boss.sq.kick(7);
+    sfx.voice('roar', 0.9);
+    app.world.darken(0.7);
+    for (let i = 0; i < 3; i++) this.after(i * 0.22, () => {
+      V.ring(at, i === 1 ? ELEMENTS.fire : ELEMENTS.gloom, 3 + i * 1.8, 0.7);
+      app.shake(0.6); app.wave(at, 1.1); buzz(30);
+    });
+    V.pillar(at, ELEMENTS.fire, boss.radius * 1.1, 9, 1.6, 0.6);
+    V.decal(at, 'crack', 0xff7a50, 7, 4);
+    app.flash(0xff5030, 0.3);
+    // The roar brings two stones down: the field changes, and so do the bank shots.
+    this.after(0.7, () => {
+      for (let i = 0; i < 2; i++) {
+        const [x, z] = this.freeSpot(0.6);
+        this.props.create('rock', 0.55, [x, z]);
+        const spot = v3(x, 0.2, z);
+        V.debris(spot, 18, 1.2);
+        V.dust(spot, 18, 0xd8c8b0, 1.6);
+        V.pillar(spot, ELEMENTS.fire, 0.4, 8, 0.4, 0.2);
+      }
+      sfx.explode();
+      app.shake(0.8);
     });
   }
 
