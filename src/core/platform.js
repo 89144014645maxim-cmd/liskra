@@ -30,6 +30,9 @@ export const platform = {
     const ysdk = await window.YaGames.init();
     this._ysdk = ysdk;
     this.name = 'yandex';
+    // The portal asks for a halt around its own ads, purchase windows and tab switches.
+    ysdk.on?.('game_api_pause', () => this.onAdStart());
+    ysdk.on?.('game_api_resume', () => this.onAdEnd());
     const lang = ysdk.environment?.i18n?.lang;
     if (!save.lang && lang) setLang(['ru', 'be', 'kk', 'uk', 'uz'].includes(lang) ? 'ru' : 'en');
     try {
@@ -48,12 +51,14 @@ export const platform = {
   async _initCrazy() {
     await window.CrazyGames.SDK.init();
     this.name = 'crazy';
+    window.CrazyGames.SDK.game.loadingStart?.();
     const data = window.CrazyGames.SDK.data;
     attachCloud(JSON.parse(data.getItem('save') || 'null'), (s) => data.setItem('save', JSON.stringify(s)));
   },
 
   ready() {
     this._ysdk?.features?.LoadingAPI?.ready();
+    if (this.name === 'crazy') window.CrazyGames.SDK.game.loadingStop?.();
   },
 
   gameplay(on) {

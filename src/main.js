@@ -96,7 +96,7 @@ class App {
 
     platform.demoOverlay = () => this.ui.adOverlay();
     platform.onAdStart = () => { this.adRunning = true; setMuted(true); };
-    platform.onAdEnd = () => { this.adRunning = false; setMuted(false); this.last = performance.now(); };
+    platform.onAdEnd = () => { this.adRunning = false; setMuted(document.hidden); this.last = performance.now(); };
     document.addEventListener('visibilitychange', () => {
       setMuted(document.hidden || this.adRunning);
       if (document.hidden) {
