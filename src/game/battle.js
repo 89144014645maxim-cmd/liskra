@@ -480,6 +480,29 @@ export class Battle {
     this.preview(dx / len, dz / len, power);
   }
 
+  // Until the first throw, a hand shows the gesture and the aim line shows where it leads.
+  guide() {
+    const hand = this.app.ui.root.querySelector('.finger');
+    const e = hand && this.canAim() && !this.app.drag && this.alive().find((o) => !o.under);
+    const beat = (this.clock % 2.2) / 2.2;
+    const show = !!e && beat > 0.1 && beat < 0.86;
+    if (this.ghost && !show && !this.app.drag?.vec) this.cancelAim();   // never cancel a real drag
+    this.ghost = show;
+    if (!hand) return;
+    hand.style.opacity = show ? 1 : 0;
+    if (!show) return;
+    const h = this.hero.position, dx = e.pos.x - h.x, dz = e.pos.z - h.z, l = Math.hypot(dx, dz) || 1;
+    const raw = clamp((beat - 0.22) / 0.48, 0, 1), k = raw * raw * (3 - 2 * raw);
+    this.hero.aim.set(dx / l, 0, dz / l);
+    this.hero.pull = k * 0.9;
+    if (this.hero.state !== 'aim') this.hero.setState('aim');
+    this.preview(dx / l, dz / l, 0.15 + k * 0.85);
+    const from = this.app.ui.project(h), to = this.app.ui.project(v3(h.x + (dx / l) * 2, h.y, h.z + (dz / l) * 2));
+    const sx = to[0] - from[0], sy = to[1] - from[1], n = Math.hypot(sx, sy) || 1;
+    hand.style.transform = `translate(${from[0] + (sx / n) * 150 * k}px, ${from[1] + 100 + (sy / n) * 150 * k}px)`;
+    hand.classList.toggle('press', beat < 0.7);
+  }
+
   // Damage of one ram, without luck: the same rules as strike().
   strikePower(e, combo, dz, stones = this.stoneCharge) {
     if (e.bubble || (e.def.guard && dz < -0.35 && e.frozen <= 0)) return 0;
@@ -1983,6 +2006,7 @@ export class Battle {
       if (timer.t <= 0) { this.timers.splice(i, 1); timer.fn(); }
     }
 
+    if (!save.seen.drag || this.ghost) this.guide();
     if (this.state === 'fly') this.stepFlight(dt);
     else if (this.state === 'resolve') {
       const busy = this.enemies.some((e) => e.dead || e.skate) || this.shots.length;
