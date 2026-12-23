@@ -165,7 +165,7 @@ const BUILD = {
     stem.add(facePatch(e.face, 0.475, (v) => { v.y *= 1.02; v.z *= 0.95; }, 2, 1.7));
     const cap = new THREE.Group();
     cap.position.y = 0.73;
-    const domeGeo = new THREE.SphereGeometry(0.72, 64, 36, 0, TAU, 0, Math.PI * 0.52);
+    const domeGeo = new THREE.SphereGeometry(0.72, 44, 25, 0, TAU, 0, Math.PI * 0.52);
     domeGeo.scale(1, 0.72, 1);
     domeGeo.computeVertexNormals();
     const r = seeded(5 + biome), red = new THREE.Color(PALETTE.cap[biome]), white = new THREE.Color(0xfff6e4);
@@ -394,7 +394,7 @@ const BUILD = {
     const mat = gel(0x3a7ac0, 0x8ff0ff, 0.022, { transparent: true, opacity: 0.86, emissive: 0x0a2a50 });
     const body = new THREE.Group();
     body.position.y = 1.05;
-    const dome = mesh(new THREE.SphereGeometry(0.52, 40, 26, 0, TAU, 0, Math.PI * 0.64), mat);
+    const dome = mesh(new THREE.SphereGeometry(0.52, 28, 18, 0, TAU, 0, Math.PI * 0.64), mat);
     body.add(dome);
     const freckle = std(0xfff4ff, { emissive: 0x8070a0 });
     for (let i = 0; i < 11; i++) {
@@ -468,7 +468,7 @@ const BUILD = {
     const body = new THREE.Group();
     body.position.y = 1.0;
     const deep = new THREE.Color(0x4f86b8), pale = new THREE.Color(0xe6fbff);
-    const geo = new THREE.SphereGeometry(0.92, 52, 40);
+    const geo = new THREE.SphereGeometry(0.92, 36, 28);
     geo.scale(1, 1.04, 0.94);
     const patch = (v) => v.z > 0.45 && Math.abs(v.x) < 0.6 && v.y > -0.45 && v.y < 0.55;
     paint(geo, (out, v) => out.copy(deep).lerp(pale, clamp((v.z - 0.3) * 2.2, 0, 1) * clamp((0.35 - v.y) * 3, 0, 1)), (v) => (patch(v) ? 0.07 : 1));
@@ -527,7 +527,7 @@ const BUILD = {
   // A penguin in ski goggles. Ram him and he bowls through everybody on his belly.
   penguin(e, biome, scene, vfx) {
     const spin = new THREE.Group();
-    const geo = new THREE.SphereGeometry(0.5, 44, 34);
+    const geo = new THREE.SphereGeometry(0.5, 30, 24);
     geo.scale(1, 1.18, 0.95);
     const ink = new THREE.Color(0x26365e), white = new THREE.Color(0xf6f9ff);
     const bib = (v) => v.z > 0.18 && Math.abs(v.x) < 0.38 && v.y < 0.27;
@@ -583,7 +583,7 @@ const BUILD = {
   // A mole in a miner's helmet: down into the mound, up somewhere else.
   mole(e, biome, scene, vfx) {
     const up = new THREE.Group();
-    const geo = new THREE.SphereGeometry(0.5, 40, 32);
+    const geo = new THREE.SphereGeometry(0.5, 28, 22);
     geo.scale(1, 1.08, 0.95);
     const coat = new THREE.Color(0x7a5644), muzzle = new THREE.Color(0xf2cfb4);
     paint(geo, (out, v) => out.copy(coat).lerp(muzzle, clamp((v.z - 0.22) * 5, 0, 1) * clamp((0.08 - v.y) * 6, 0, 1)), (v) => (v.z > 0.28 && v.y < 0.28 && v.y > -0.3 ? 0.1 : 1));
@@ -652,7 +652,7 @@ const BUILD = {
   sleeper(e) {
     const coat = new THREE.Color(0xd99a62), cream = new THREE.Color(0xfff0d8);
     const all = new THREE.Group();
-    const geo = new THREE.SphereGeometry(0.56, 44, 34);
+    const geo = new THREE.SphereGeometry(0.56, 30, 24);
     geo.scale(1.06, 0.98, 0.96);
     paint(geo, (out, v) => out.copy(coat).lerp(cream, clamp((v.z - 0.2) * 4, 0, 1) * clamp((0.14 - v.y) * 5, 0, 1)), (v) => (v.z > 0.3 && v.y < 0.3 && v.y > -0.3 ? 0.1 : 1));
     const fur = furMesh(geo, { length: 0.085, density: 32, rim: 0xffd8a8, rimPower: 0.7 });
@@ -725,7 +725,7 @@ const BUILD = {
       v.multiplyScalar(1 + k * k * (3 - 2 * k) * 0.24);
       v.x *= 1.16; v.y *= 0.9;
     };
-    const geo = new THREE.SphereGeometry(0.6, 56, 44);
+    const geo = new THREE.SphereGeometry(0.6, 40, 31);
     const p = geo.attributes.position, v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); bend(v); p.setXYZ(i, v.x, v.y, v.z); }
     geo.computeVertexNormals();
@@ -782,7 +782,7 @@ const BUILD = {
     const neck = mesh(new THREE.CapsuleGeometry(0.23, 0.3, 8, 20), skin, 0, 0.42, 0.4);
     const head = new THREE.Group();
     head.position.set(0, 0.74, 0.46);
-    head.add(plush(new THREE.SphereGeometry(0.355, 40, 30), 0xffd9a8, { length: 0.022, density: 48, rim: 0xffd0a0, face: true }));
+    head.add(plush(new THREE.SphereGeometry(0.355, 28, 21), 0xffd9a8, { length: 0.022, density: 48, rim: 0xffd0a0, face: true }));
     e.face = enemyFace({ irisA: '#1a0c08', irisB: '#c0602a', lid: '#ffd9a8', brow: '#b07848', cheek: '#ff7a9a', eyeY: 210, eyeDx: 96, mouthY: 360 });
     head.add(facePatch(e.face, 0.37, null, 1.9, 1.6));
     const stalks = [-1, 1].map((s) => {
@@ -797,7 +797,7 @@ const BUILD = {
     // The house: a plump striped shell with a raised spiral on each side.
     const shell = new THREE.Group();
     shell.position.set(0, 0.7, -0.22);
-    const geo = new THREE.SphereGeometry(0.56, 48, 36);
+    const geo = new THREE.SphereGeometry(0.56, 34, 25);
     geo.scale(0.82, 1, 1);
     const base = new THREE.Color(0xb06ae8), stripe = new THREE.Color(0xffa8d8), deep = new THREE.Color(0x6a38b0);
     paint(geo, (out, v) => {
@@ -844,8 +844,8 @@ const BUILD = {
   // A cactus in bloom: ramming the needles stings until they are burnt off.
   cactus(e, biome, scene, vfx) {
     const green = new THREE.Color(0x5ccc62), deep = new THREE.Color(0x2e9450);
-    const ribbed = (r, h, seg = 56) => {
-      const g = new THREE.CapsuleGeometry(r, h, 12, seg);
+    const ribbed = (r, h, seg = 40) => {
+      const g = new THREE.CapsuleGeometry(r, h, 8, seg);
       const p = g.attributes.position, v = new THREE.Vector3();
       for (let i = 0; i < p.count; i++) {
         v.fromBufferAttribute(p, i);
@@ -924,7 +924,7 @@ const BUILD = {
   raccoon(e, biome, scene, vfx) {
     const coat = new THREE.Color(0x747c98), dark = new THREE.Color(0x16141f), cream = new THREE.Color(0xf4f0ec);
     const all = new THREE.Group();
-    const geo = new THREE.SphereGeometry(0.54, 44, 34);
+    const geo = new THREE.SphereGeometry(0.54, 30, 24);
     geo.scale(1.08, 0.98, 0.94);
     paint(geo, (out, v) => {
       out.copy(coat).lerp(cream, clamp((v.z - 0.15) * 4, 0, 1) * clamp((0.05 - v.y) * 5, 0, 1));
@@ -994,7 +994,7 @@ const BUILD = {
   hare(e, biome, scene, vfx) {
     const coat = new THREE.Color(0xf6f0ff), shade = new THREE.Color(0xd8c8f4);
     const all = new THREE.Group();
-    const geo = new THREE.SphereGeometry(0.5, 44, 34);
+    const geo = new THREE.SphereGeometry(0.5, 30, 24);
     geo.scale(1.02, 1, 0.96);
     paint(geo, (out, v) => out.copy(coat).lerp(shade, clamp((-v.y - 0.1) * 2, 0, 1)), (v) => (v.z > 0.28 && v.y < 0.28 && v.y > -0.26 ? 0.12 : 1));
     const fur = furMesh(geo, { length: 0.09, density: 32, rim: 0xffd8ff, rimPower: 0.7 });
@@ -1050,7 +1050,7 @@ const BUILD = {
 
   yeti(e) {
     const white = 0xa9c6f2;
-    const geo = new THREE.SphereGeometry(0.95, 52, 40);
+    const geo = new THREE.SphereGeometry(0.95, 36, 28);
     paint(geo, (out, v) => out.setHex(v.z > 0.55 && v.y > -0.25 && Math.abs(v.x) < 0.55 && v.y < 0.55 ? 0x6fa8e8 : white),
       (v) => (v.z > 0.5 && v.y > -0.3 && Math.abs(v.x) < 0.6 && v.y < 0.6 ? 0.08 : 1));
     const body = new THREE.Group();
@@ -1091,7 +1091,7 @@ const BUILD = {
   slime(e, biome) {
     const color = [0x4fd86a, 0x46c8ff, 0xff8a30, 0xc06aff, 0x3ae8c0][biome];
     const mat = gel(color, 0xffffff, 0.02, { roughness: 0.06, transparent: true, opacity: 0.86, emissive: new THREE.Color(color).multiplyScalar(0.22) });
-    const geo = new THREE.SphereGeometry(0.55, 40, 30);
+    const geo = new THREE.SphereGeometry(0.55, 28, 21);
     const p = geo.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const y = p.getY(i), k = y < 0 ? 1.12 : 1;
@@ -1322,7 +1322,7 @@ const BUILD = {
   // A grinning firecracker pumpkin with a number floating over it.
   bomb(e, biome) {
     const color = [0xff7a1a, 0x4aa8ff, 0xff4a30, 0xd860ff, 0x3ad8b0][biome];
-    const geo = new THREE.SphereGeometry(0.52, 48, 32);
+    const geo = new THREE.SphereGeometry(0.52, 34, 22);
     const p = geo.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
