@@ -15,7 +15,8 @@ const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t
 // Scales or belly plates are drawn in the shader: aSkin = (around, along, zone). Zone 0 is
 // scaled, 1 is plated belly with a glow in the seams, -1 is smooth hide.
 function hide(glow, { rough = 0.42, self = 0.1, side = THREE.FrontSide } = {}) {
-  const mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: rough, metalness: 0.05, clearcoat: 0.55, clearcoatRoughness: 0.35, side });
+  // Velvety rather than lacquered: a soft sheen on the silhouette, hardly any gloss.
+  const mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: Math.max(rough, 0.72), metalness: 0, clearcoat: 0.06, sheen: 1, sheenRoughness: 0.45, sheenColor: new THREE.Color(0xff9a50), side });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uGlow = glow;
     sh.vertexShader = 'attribute vec3 aSkin; varying vec3 vSkin;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSkin = aSkin;');
