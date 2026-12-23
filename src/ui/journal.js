@@ -5,6 +5,7 @@ import { speak, stopVoice } from '../core/voice.js';
 import { save } from '../core/save.js';
 import { sfx } from '../core/audio.js';
 import { icon } from './icons.js';
+import { scenery } from './scenery.js';
 import { LEVELS, BOSS_OF } from '../game/data.js';
 import { PAGES, TEASERS } from '../game/journal.js';
 import {
@@ -67,7 +68,7 @@ export const journalScreens = {
       const teaser = beaten ? t('isleDone') : open ? TEASERS[c][lang()] : '???';
       return `<section class="isle b${c}${open ? '' : ' veiled'}">
         <header><h3>${open ? t(`b${c + 1}`) : '???'}</h3><p>${teaser}</p><em>${icon('star', 'on')}${stars}/15</em></header>
-        <div class="trail"><svg viewBox="0 0 100 300" preserveAspectRatio="none"><path d="M20 34 C36 40 40 66 52 78 S84 108 80 138 S62 184 50 196 S30 232 24 258"/></svg>${nodes}</div>
+        <div class="trail">${scenery(c, open)}<svg class="route" viewBox="0 0 100 300" preserveAspectRatio="none"><path d="M20 34 C36 40 40 66 52 78 S84 108 80 138 S62 184 50 196 S30 232 24 258"/></svg>${nodes}</div>
         <footer>${chests}</footer></section>`;
     }).join('');
     const node = el(`<div class="screen map shade">
