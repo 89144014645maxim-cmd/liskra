@@ -16,6 +16,18 @@ const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, ...o });
 const add = (g, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = !mat.transparent; g.add(m); return m; };
 
+// A little face for a thing. It watches the fox and panics when she gets close.
+function alive(g, mood, style, radius, deform, spanX, spanY, y) {
+  const face = new Face({ size: 256, eyeY: 200, eyeDx: 104, eyeRx: 78, eyeRy: 92, mouthY: 384, nose: null, irisA: '#1a0a06', irisB: '#7a3a1a', line: '#2a0e08', ...style });
+  face.mood = mood;
+  const patch = facePatch(face, radius, deform, spanX, spanY);
+  patch.position.y = y;
+  g.add(patch);
+  return { face, calm: mood };
+}
+// Bends the face patch onto an upright tub whose radius grows from `low` to `high`.
+const around = (low, high, half) => (v) => { const k = (low + (high - low) * Math.min(1, Math.max(0, v.y / half / 2 + 0.5))) / Math.hypot(v.x, v.z); v.x *= k; v.z *= k; };
+
 const LAYOUT = [
   ['bumper', 'bumper', 'crate', 'crate'],
   ['ice', 'snowman', 'snowman', 'crate'],
@@ -81,6 +93,7 @@ const MAKE = {
       add(g, new THREE.TorusGeometry(0.34, 0.055, 8, 28).rotateX(Math.PI / 2), std(0xe0845a), 0, 0.46, 0);
       for (let i = 0; i < 5; i++) add(g, new THREE.SphereGeometry(0.1, 10, 8), std(pick([0xff7ab0, 0xffe04a, 0xffffff]), { emissive: 0x222222 }), Math.cos(i * 1.3) * 0.17, 0.57 + (i % 2) * 0.08, Math.sin(i * 1.3) * 0.17);
       add(g, new THREE.SphereGeometry(0.24, 14, 10), std(trim), 0, 0.46, 0).scale.y = 0.55;
+      return { radius: 0.42, colors: [body, trim], ...alive(g, 'idle', { lid: '#d8804a', brow: null }, 0.32, around(0.257, 0.34, 0.2), 2.3, 1.5, 0.23) };
     } else { // gift box, barrel-crate, golden urn share a chunky ribboned cube
       add(g, new THREE.BoxGeometry(0.56, 0.5, 0.56), std(body), 0, 0.25, 0);
       add(g, new THREE.BoxGeometry(0.62, 0.13, 0.62), std(body), 0, 0.54, 0);
@@ -94,17 +107,16 @@ const MAKE = {
     for (const y of [0.12, 0.54]) add(g, new THREE.TorusGeometry(0.345, 0.035, 8, 28).rotateX(Math.PI / 2), std(0x2a2428, { metalness: 0.7, roughness: 0.35 }), 0, y, 0);
     add(g, new THREE.CylinderGeometry(0.02, 0.02, 0.24, 6), std(0xe8d0a0), 0.05, 0.76, 0).rotation.z = -0.4;
     const spark = add(g, new THREE.IcosahedronGeometry(0.07, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffc040).multiplyScalar(3) }), 0.11, 0.88, 0);
-    return { radius: 0.42, colors: [0x9a3a2a, 0x3a2a20], spark };
+    return { radius: 0.42, colors: [0x9a3a2a, 0x3a2a20], spark, ...alive(g, 'sad', { lid: '#9a3a2a', brow: '#3a0e08' }, 0.35, around(0.385, 0.385, 0.26), 2.2, 1.55, 0.33) };
   },
   snowman(g) {
     const snow = std(0xf4faff, { roughness: 0.8 });
     add(g, new THREE.SphereGeometry(0.34, 24, 18), snow, 0, 0.3, 0);
     add(g, new THREE.SphereGeometry(0.24, 24, 18), snow, 0, 0.74, 0);
     add(g, new THREE.ConeGeometry(0.05, 0.22, 8).rotateX(Math.PI / 2), std(0xff8a20), 0, 0.74, 0.32);
-    for (const s of [-1, 1]) add(g, new THREE.SphereGeometry(0.035, 8, 8), std(0x14101c), s * 0.09, 0.82, 0.21);
     add(g, new THREE.TorusGeometry(0.19, 0.05, 8, 24).rotateX(Math.PI / 2), std(0xe0405a), 0, 0.56, 0);
     add(g, new THREE.CylinderGeometry(0.12, 0.14, 0.2, 14), std(0x2a2448), 0, 1.02, 0);
-    return { radius: 0.42, colors: [0xf4faff, 0xcfe8ff] };
+    return { radius: 0.42, colors: [0xf4faff, 0xcfe8ff], ...alive(g, 'happy', { lid: '#e8f2ff', brow: '#8aa0c0', eyeRx: 62, eyeRy: 74 }, 0.25, null, 2.3, 1.9, 0.75) };
   },
   ice(g) {
     const disc = add(g, new THREE.CircleGeometry(1.7, 48).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xbfeaff, roughness: 0.02, metalness: 0.6, transparent: true, opacity: 0.55, emissive: 0x1a4a8a, depthWrite: false }), 0, 0.025, 0);
@@ -352,7 +364,16 @@ export class Props {
       const s = clamp(p.sq.update(dt), 0.45, 1.6);
       const k = Math.max(0.01, backOut(p.born));
       p.group.scale.set(k / Math.sqrt(s), k * s, k / Math.sqrt(s));
-      p.face?.update(dt);
+      if (p.face) {
+        const hero = this.b.hero.position, dx = hero.x - p.x, dz = hero.z - p.z;
+        if (p.calm) {
+          p.face.mood = Math.hypot(dx, dz) < 2.4 ? 'surprised' : p.calm;
+          p.face.look.x = clamp(dx * 0.5, -1, 1);
+          p.face.look.y = clamp(dz * 0.3, -1, 1);
+          p.group.rotation.z = Math.sin(t0 * 2.6 + p.x * 3) * (p.face.mood === 'surprised' ? 0.09 : 0.035);
+        }
+        p.face.update(dt);
+      }
       if (p.type === 'cage') p.flies.forEach((f, i) => { const a = t0 * (2.2 + i * 0.7) + i * 2.1; f.position.set(Math.cos(a) * 0.24, 0.55 + Math.sin(t0 * 3 + i * 2) * 0.22, Math.sin(a) * 0.24); });
       if (p.type === 'beetle') {
         p.x = clamp(Math.sin(t0 * 0.9) * 2.8 + Math.sin(t0 * 2.3) * 0.5, -3.4, 3.4);
