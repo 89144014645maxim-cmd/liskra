@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { flames } from '../gfx/flame.js';
 import { TAU, clamp, lerp, seeded } from '../core/math.js';
 import { noiseData, runeTexture, glowTexture } from '../gfx/textures.js';
+import { model, modelSize, PAINT } from './models.js';
 
 // More sun and less fill than the biome tables say: deeper shade, brighter highlights.
 const SUN = 1.48, FILL = 0.52;
@@ -11,7 +12,7 @@ const SUN = 1.48, FILL = 0.52;
 export const BOUNDS = { x: 4.1, z: 6.1 };
 
 export const BIOMES = [
-  { name: 'grove', sky: [0x0d4f7a, 0x8fe0c8], fog: 0x6fbfae, sun: [0xffe4b4, 2.3], hemi: [0xb8e4ff, 0x35521f, 0.78], stone: [108, 118, 112], mortar: [44, 70, 40], outer: [44, 88, 50], outer2: [74, 114, 52], cliff: 0x6a5238, abyss: [0x3f9ab0, 0xe8fff2], lava: 0, amb: 'pollen', curb: 0x7dffb0 },
+  { name: 'grove', sky: [0x0d4f7a, 0x8fe0c8], fog: 0x6fbfae, sun: [0xffe4b4, 2.3], hemi: [0xb8e4ff, 0x35521f, 0.78], stone: [160, 146, 112], mortar: [78, 112, 46], outer: [66, 118, 52], outer2: [102, 146, 54], cliff: 0x6a5238, abyss: [0x3f9ab0, 0xe8fff2], lava: 0, amb: 'pollen', curb: 0x7dffb0 },
   { name: 'frost', sky: [0x050f30, 0x4f86c6], fog: 0x345c92, sun: [0xd4e6ff, 1.9], hemi: [0xa8c8ff, 0x34406c, 1.05], stone: [88, 116, 164], mortar: [160, 188, 226], outer: [138, 164, 204], outer2: [176, 198, 228], cliff: 0x5a6f96, abyss: [0x14285a, 0x8ab4e8], lava: 0, amb: 'snow', curb: 0x86e8ff },
   { name: 'canyon', sky: [0x2a0a2a, 0xff9648], fog: 0x8a3a30, sun: [0xffc292, 2.7], hemi: [0xffb892, 0x4a1a12, 1.0], stone: [142, 100, 80], mortar: [52, 24, 20], outer: [92, 46, 32], outer2: [132, 70, 40], cliff: 0x4a241c, abyss: [0x6a0a00, 0xffb030], lava: 1, amb: 'ember', curb: 0xffa040 },
   { name: 'citadel', sky: [0x0c0724, 0x5c4a9c], fog: 0x2e2458, sun: [0xddd2ff, 2.3], hemi: [0xb4a6ff, 0x2a2054, 1.15], stone: [122, 112, 160], mortar: [222, 180, 92], outer: [96, 86, 142], outer2: [138, 126, 186], cliff: 0x3a3060, abyss: [0x140d30, 0x7a68b8], lava: 0, amb: 'rain', curb: 0xc98cff },
@@ -72,7 +73,7 @@ function paintFloor(b, seed) {
       const paved = clamp(0.6 - out * 0.9, 0, 1);
       const gap = clamp((edge - 2.2) / 2.4, 0, 1) * paved;
       const bevel = clamp(edge / 13, 0, 1);
-      const shade = 0.82 + id * 0.3 + (n2 - 0.5) * 0.45;
+      const shade = 0.9 + id * 0.2 + (n2 - 0.5) * 0.18;
       const tuft = noiseAt(x / 16, y / 16);
       const mixOut = clamp((n1 - 0.4) * 3, 0, 1);
       // Quieter, darker surroundings keep the eye on the arena.
@@ -307,22 +308,54 @@ export class World {
     const floor = paintFloor(b, 7 + index);
     const { top, side } = islandGeometry();
     side.computeVertexNormals();
-    add(top, new THREE.MeshStandardMaterial({ map: floor.map, normalMap: floor.normalMap, normalScale: new THREE.Vector2(1, 1), roughness: index === 1 || index === 4 ? 0.5 : index === 3 ? 0.35 : 0.88, metalness: index === 3 ? 0.15 : 0 }), 0, 0, 0, false);
+    add(top, new THREE.MeshStandardMaterial({ map: floor.map, normalMap: floor.normalMap, normalScale: new THREE.Vector2(0.6, 0.6), roughness: index === 1 || index === 4 ? 0.5 : index === 3 ? 0.35 : 0.88, metalness: index === 3 ? 0.15 : 0 }), 0, 0, 0, false);
     add(side, std(b.cliff, { flatShading: true, side: THREE.DoubleSide }), 0, 0, 0, false);
 
-    // Arena curb: stones plus a glowing rune line that marks the bounce walls.
-    const pts = [];
+    // Scenery from the model packs, recoloured for the island.
+    const paint = PAINT[index];
+    const solid = std(0xffffff, { vertexColors: true, roughness: 0.82 });
+    const windy = swaying(std(0xffffff, { vertexColors: true, roughness: 0.82 }), this.uniforms, { strength: 0.022 });
+    // list: [x, z, height, turn?, lift?]
+    const scatter = (name, list, mat = solid, shadow = true) => {
+      if (!list.length) return;
+      const tall = modelSize(name)[1];
+      instanced(model(name, paint, index), mat, list.length, (o, i) => {
+        const [x, z, h, turn = r() * TAU, lift = 0] = list[i];
+        o.position.set(x, lift, z);
+        o.rotation.y = turn;
+        o.scale.setScalar(h / tall);
+      }, shadow);
+    };
+
+    // Arena wall: what the fox bounces off is a real fence.
     const bx = BOUNDS.x + 0.22, bz = BOUNDS.z + 0.22;
-    for (let x = -bx; x <= bx; x += 0.62) pts.push([x, -bz], [x, bz]);
-    for (let z = -bz; z <= bz; z += 0.62) pts.push([-bx, z], [bx, z]);
-    instanced(lumpy(0.27, 1, 0.5, 0.11), std(new THREE.Color().setRGB(b.stone[0] / 255, b.stone[1] / 255, b.stone[2] / 255, THREE.SRGBColorSpace), { flatShading: true }), pts.length, (o, i) => {
-      const [x, z] = pts[i];
-      o.position.set(x + Math.sign(x) * 0.12, 0.03, z + Math.sign(z) * 0.12);
-      o.rotation.set(r() * 3, r() * 3, r() * 3);
-      o.scale.set(0.8 + r() * 0.5, 0.55 + r() * 0.35, 0.8 + r() * 0.5);
+    const wall = index === 0 || index === 4 ? 'fence_wood_straight' : 'fence_stone_straight';
+    const [, tall, long] = modelSize(wall);
+    const lengthwise = [];
+    for (const [span, fixed, along] of [[bz * 2, -bx - 0.12, false], [bz * 2, bx + 0.12, false], [bx * 2, -bz - 0.12, true], [bx * 2, bz + 0.12, true]]) {
+      const count = Math.round(span / 1.55);
+      for (let i = 0; i < count; i++) {
+        const at = -span / 2 + (i + 0.5) * (span / count);
+        lengthwise.push({ x: along ? at : fixed, z: along ? fixed : at, turn: along ? Math.PI / 2 : 0, stretch: span / count / long, h: along && fixed > 0 ? 0.46 : 0.66 });
+      }
+    }
+    instanced(model(wall, paint, index), solid, lengthwise.length, (o, i) => {
+      const w = lengthwise[i];
+      o.position.set(w.x, 0, w.z);
+      o.rotation.y = w.turn;
+      o.scale.set((wall === 'fence_wood_straight' ? 2.6 : 1.7), w.h / tall, w.stretch);
     }, true);
-    this.curbMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(b.curb).multiplyScalar(1.5), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false });
-    for (const [w, d, x, z] of [[bx * 2, 0.06, 0, -BOUNDS.z - 0.03], [bx * 2, 0.06, 0, BOUNDS.z + 0.03], [0.06, bz * 2, -BOUNDS.x - 0.03, 0], [0.06, bz * 2, BOUNDS.x + 0.03, 0]]) {
+    const post = [];
+    for (const x of [-bx - 0.12, bx + 0.12]) for (let i = 0; i <= 6; i++) post.push([x, -bz - 0.12 + (i / 6) * (bz * 2 + 0.24), i === 0 || i === 6]);
+    for (const z of [-bz - 0.12, bz + 0.12]) for (let i = 1; i < 4; i++) post.push([-bx - 0.12 + (i / 4) * (bx * 2 + 0.24), z, false]);
+    instanced(new THREE.CylinderGeometry(0.11, 0.13, 1, 7).translate(0, 0.5, 0), std(index === 0 || index === 4 ? 0x8a5432 : index === 2 ? 0x7a5248 : index === 3 ? 0x7c74a8 : 0x8fa4c4, { flatShading: true }), post.length, (o, i) => {
+      const [x, z, corner] = post[i];
+      o.position.set(x, 0, z);
+      o.scale.set(corner ? 1.5 : 1, corner ? 0.95 : z > bz ? 0.52 : 0.74, corner ? 1.5 : 1);
+    }, true);
+    // It still lights up when a long combo sets the island partying.
+    this.curbMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(b.curb).multiplyScalar(1.5), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+    for (const [w, d, x, z] of [[bx * 2, 0.09, 0, -BOUNDS.z - 0.03], [bx * 2, 0.09, 0, BOUNDS.z + 0.03], [0.09, bz * 2, -BOUNDS.x - 0.03, 0], [0.09, bz * 2, BOUNDS.x + 0.03, 0]]) {
       add(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), this.curbMat, x, 0.05, z, false);
     }
 
@@ -345,14 +378,10 @@ export class World {
       });
     }
 
-    // Ground clutter
-    instanced(lumpy(0.22, 1, 0.7, 0.53), std(0xffffff, { flatShading: true }), 90, (o) => {
-      const [x, z] = outside(0.6);
-      o.position.set(x, 0.05, z);
-      o.rotation.set(r(), r() * 6, r());
-      o.scale.setScalar(0.4 + r() * 1.1);
-      return new THREE.Color(b.cliff).multiplyScalar(1.2 + r() * 0.7);
-    }, true);
+    // Rocks and pebbles
+    for (const [name, count, h] of [['rock_single_A', 26, 0.12], ['rock_single_C', 18, 0.34], ['rock_single_E', 12, 0.4]]) {
+      scatter(name, Array.from({ length: count }, () => [...outside(0.7), h * (0.6 + r() * 0.8)]));
+    }
 
     const spots = [];
     const sideSpots = (n, x0, x1) => {
@@ -367,50 +396,59 @@ export class World {
     };
     sideSpots(16, 5.15, 6.7);
 
+    // The near side fills the bottom of a phone screen: low things only, nothing hides the fight.
+    const near = [[-4.3, 7.5], [-2.9, 8.9], [4.2, 7.7], [2.7, 9.2], [-5.4, 8.9], [5.5, 9], [0.4, 10]];
+    const small = [
+      [['trees_A_small', 0.85], ['trees_B_small', 0.75]],
+      [['tree_pine_orange_small', 1.15], ['rock_single_E', 0.6]],
+      [['tree_dead_small', 1.1], ['rock_single_C', 0.65]],
+      [['rock_single_E', 0.6], ['lantern_standing', 0.8]],
+      [['tree_pine_orange_small', 1.1], ['rock_single_E', 0.55]],
+    ][index];
+    small.forEach(([name, h], k) => scatter(name, near.filter((_, i) => i % 2 === k).map(([x, z]) => [x, z, h * (0.85 + r() * 0.35)])));
+    scatter('rock_single_C', near.map(([x, z]) => [x + (r() - 0.5) * 1.6, z - 0.4 + r(), 0.22 + r() * 0.2]));
+
+    // Distance: mountains on the far rim, hills before them.
+    const back = home ? -3 : 0;
+    scatter('mountain_A_grass_trees', index === 0 ? [[-6.2, -12.4 + back, 4.6], [5.6, -12.8 + back, 3.8]] : []);
+    scatter('mountain_B_grass', index === 0 || index === 4 ? [[0.6, -14.5 + back, 5.2]] : [[-1.4, -14 + back, 6]]);
+    scatter('mountain_C', index === 0 ? [] : [[-6.4, -12.4 + back, 4.8], [5.2, -12.8 + back, 5.4]]);
+    scatter(index === 2 || index === 3 ? 'hills_A' : 'hills_B_trees', [[-3.4, -11.4 + back, 1.7], [3.2, -11.8 + back, 1.5]]);
+    scatter(index === 2 || index === 3 ? 'hills_A' : 'hills_C_trees', [[-7.6, -8.6, 1.8], [7.5, -9.4, 2], [7.8, 1.5, 1.5], [-7.9, 4, 1.4]]);
+
+    // Clouds drift under and behind the floating island.
+    const cloud = std(0xffffff, { vertexColors: true, roughness: 1, emissive: new THREE.Color(b.fog).multiplyScalar(0.35), transparent: true, opacity: 0.92 });
+    for (let i = 0; i < 9; i++) {
+      const name = i % 2 ? 'cloud_small' : 'cloud_big';
+      const x = i < 5 ? -13 + i * 6.5 + r() * 3 : (i % 2 ? 1 : -1) * (10 + r() * 3);
+      const c = add(model(name), cloud, x, i < 5 ? -4.5 - r() * 2.5 : -3.2, i < 5 ? -17 - r() * 5 : -7 + (i - 5) * 4.6, false);
+      c.receiveShadow = false;
+      c.scale.setScalar((1.1 + r() * 1.3) / 1.2);
+      this.animators.push((t) => { c.position.x = x + Math.sin(t * 0.07 + i * 2.1) * 1.6; });
+    }
+
     if (index === 0) {
-      // Trees with layered canopies, plus glowing mushrooms and flowers.
-      instanced(new THREE.CylinderGeometry(0.16, 0.3, 1.9, 9).translate(0, 0.95, 0), std(0x6a4426, { flatShading: true }), spots.length, (o, i) => {
-        o.position.set(spots[i][0], 0, spots[i][1]); o.scale.setScalar(0.75 + (i % 3) * 0.14);
-      }, true);
-      instanced(lumpy(0.8, 3, 0.42, 0.2), swaying(std(0xffffff, { roughness: 0.75 }), this.uniforms, { strength: 0.05 }), spots.length * 4, (o, i) => {
-        const s = spots[Math.floor(i / 4)], k = i % 4, sc = 0.75 + (Math.floor(i / 4) % 3) * 0.14;
-        o.position.set(s[0] + [0, -0.55, 0.55, 0.05][k] * sc, [2.5, 1.95, 2.0, 1.85][k] * sc, s[1] + [0, 0.15, 0.1, 0.55][k] * sc);
-        o.scale.setScalar([1, 0.7, 0.72, 0.62][k] * sc);
-        o.rotation.y = r() * 6;
-        return [0x2f8a38, 0x46a83c, 0x6cbc3a, 0x3c9848][Math.floor(r() * 4)];
-      }, true);
-      // Individual leaves break up the canopy silhouettes.
-      const leaf = new THREE.PlaneGeometry(0.3, 0.18, 2, 1);
-      const lp = leaf.attributes.position;
-      for (let i = 0; i < lp.count; i++) if (Math.abs(lp.getX(i)) > 0.1) lp.setY(i, lp.getY(i) * 0.12);
-      instanced(leaf, swaying(std(0xffffff, { side: THREE.DoubleSide, roughness: 0.6, emissive: 0x0c1a04 }), this.uniforms, { strength: 0.05 }), spots.length * 70, (o, i) => {
-        const n = Math.floor(i / 70), s = spots[n], sc = 0.75 + (n % 3) * 0.14;
-        const a = r() * TAU, u = r() * 1.7 - 0.7, rr = Math.sqrt(1 - Math.min(0.95, u * u * 0.8)) * (0.85 + r() * 0.22);
-        o.position.set(s[0] + Math.cos(a) * rr * sc, (2.5 + u * 0.78) * sc, s[1] + Math.sin(a) * rr * sc);
-        o.rotation.set(r() * 1.4 - 0.9, r() * TAU, r() - 0.5);
-        o.scale.setScalar(0.7 + r() * 0.8);
-        return [0x3f9c3c, 0x6cc23e, 0x9ad848, 0x2f8444][Math.floor(r() * 4)];
-      });
+      // Round trees in clumps of different kinds, with glowing mushrooms and flowers.
+      const pick = (kind) => spots.filter((_, i) => i % 4 === kind);
+      scatter('tree_single_A', pick(0).map(([x, z]) => [x, z, 2.5 + r() * 0.9]), windy);
+      scatter('tree_single_B', pick(1).map(([x, z]) => [x, z, 2.3 + r() * 1]), windy);
+      scatter('trees_B_medium', pick(2).map(([x, z]) => [x + Math.sign(x) * 0.35, z, 1.45 + r() * 0.4]), windy);
+      scatter('trees_A_medium', pick(3).map(([x, z]) => [x + Math.sign(x) * 0.35, z, 1.7 + r() * 0.4]), windy);
+      scatter('trees_B_small', [[-6.9, -4, 1], [6.8, -1.4, 1.1], [-6.8, 6.4, 0.9], [6.6, 7.6, 0.8], [-5.2, 8.8, 0.7], [-2.6, -8.2, 1], [2.9, -8.4, 1.1]], windy);
+      scatter('trees_A_small', [[5.6, -5.2, 0.9], [-5.5, 1.2, 0.8], [5.5, 4.6, 0.75], [1.8, 9.4, 0.55]], windy);
       const shroomCap = new THREE.SphereGeometry(0.2, 18, 10, 0, TAU, 0, Math.PI * 0.55);
       const glows = [];
-      for (let i = 0; i < 16; i++) glows.push(outside(0.5));
+      for (let i = 0; i < 9; i++) glows.push(outside(1.1));
       instanced(new THREE.CylinderGeometry(0.05, 0.08, 0.24, 8).translate(0, 0.12, 0), std(0xfff0d8), glows.length, (o, i) => { o.position.set(glows[i][0], 0, glows[i][1]); });
-      instanced(shroomCap, new THREE.MeshStandardMaterial({ color: 0xff6a8a, emissive: 0xff3a6a, emissiveIntensity: night ? 2 : 0.7, roughness: 0.3 }), glows.length, (o, i) => { o.position.set(glows[i][0], 0.2, glows[i][1]); o.scale.setScalar(0.8 + r() * 0.7); });
+      instanced(shroomCap, new THREE.MeshStandardMaterial({ color: 0xff6a8a, emissive: 0xff3a6a, emissiveIntensity: night ? 2 : 0.7, roughness: 0.3 }), glows.length, (o, i) => { o.position.set(glows[i][0], 0.2, glows[i][1]); o.scale.setScalar(0.55 + r() * 0.45); });
       instanced(new THREE.IcosahedronGeometry(0.07, 1), std(0xffffff, { emissive: 0x1a1a1a }), 70, (o) => {
         const [x, z] = outside(0.5); o.position.set(x, 0.14 + r() * 0.1, z); o.scale.y = 0.45;
         return [0xe8dc78, 0xd890a8, 0xe8e8e0, 0x90b0d8][Math.floor(r() * 4)];
       });
     } else if (index === 1) {
       // Snow-laden pines and glowing ice crystals.
-      instanced(new THREE.CylinderGeometry(0.13, 0.2, 0.9, 8).translate(0, 0.45, 0), std(0x4a3428), spots.length, (o, i) => { o.position.set(spots[i][0], 0, spots[i][1]); }, true);
-      for (const [rad, y, color] of [[1.0, 1.05, 0x1f5a6a], [0.8, 1.7, 0x2a6c7c], [0.56, 2.3, 0x3a8090]]) {
-        for (const [snow, lift, scale] of [[false, 0, 1], [true, 0.27, 0.62]]) {
-          instanced(new THREE.ConeGeometry(rad, 1.05, 11, 2), swaying(std(snow ? 0xf2faff : color, { roughness: 0.7, flatShading: true }), this.uniforms, { strength: 0.02 }), spots.length, (o, i) => {
-            const sc = 0.75 + (i % 3) * 0.16;
-            o.position.set(spots[i][0], (y + lift) * sc, spots[i][1]); o.scale.set(sc * scale, sc * scale, sc * scale);
-          }, true);
-        }
-      }
+      scatter('tree_pine_orange_medium', spots.map(([x, z]) => [x, z, 2.2 + r() * 1.2]), windy);
+      scatter('tree_pine_orange_small', spots.filter((_, i) => i % 2).map(([x, z]) => [x + Math.sign(x) * 0.8, z + 0.7, 1.3 + r() * 0.6]), windy);
       this.crystalMat = new THREE.MeshStandardMaterial({ color: 0xbdeaff, emissive: 0x2a8cff, emissiveIntensity: 1.3, roughness: 0.08, metalness: 0.2, flatShading: true, transparent: true, opacity: 0.9 });
       const c = [];
       for (let i = 0; i < 14; i++) c.push(outside(0.6));
@@ -436,30 +474,20 @@ export class World {
       instanced(new THREE.CircleGeometry(0.5, 14).rotateX(-Math.PI / 2), this.lavaMat, 20, (o) => {
         const [x, z] = outside(0.9); o.position.set(x, 0.02, z); o.scale.set(0.5 + r() * 1.3, 1, 0.18 + r() * 0.35); o.rotation.y = r() * 6;
       });
-      const branch = new THREE.CylinderGeometry(0.03, 0.1, 1.1, 6).translate(0, 0.55, 0);
-      const trees = [];
-      for (let i = 0; i < 9; i++) trees.push(outside(1));
-      instanced(branch, std(0x241210, { flatShading: true }), trees.length * 5, (o, i) => {
-        const p = trees[Math.floor(i / 5)], k = i % 5;
-        o.position.set(p[0], k ? 0.4 + k * 0.17 : 0, p[1]);
-        if (k) o.rotation.set((r() - 0.5) * 1.8, 0, (r() - 0.5) * 2); else o.scale.set(1.8, 1.2, 1.8);
-        if (k) o.scale.setScalar(0.6);
-      }, true);
+      scatter('tree_dead_large', Array.from({ length: 6 }, () => [...outside(1.1), 2 + r() * 0.8]));
+      scatter('tree_dead_small', Array.from({ length: 7 }, () => [...outside(0.8), 1.1 + r() * 0.5]));
+      scatter('tree_pine_yellow_medium', spots.filter((_, i) => i % 3 === 0).map(([x, z]) => [x + Math.sign(x) * 1.1, z - 0.6, 2 + r() * 0.8]), windy);
+      scatter('tree_pine_orange_medium', spots.filter((_, i) => i % 3 === 1).map(([x, z]) => [x + Math.sign(x) * 1.1, z + 0.5, 1.8 + r() * 0.8]), windy);
     } else if (index === 4) {
       // The quiet shore: festive firs, snow drifts, shells and jars of kept memories.
-      for (const [rad, y] of [[0.95, 0.95], [0.74, 1.55], [0.5, 2.1]]) {
-        for (const [snow, lift, scale] of [[false, 0, 1], [true, 0.25, 0.6]]) {
-          instanced(new THREE.ConeGeometry(rad, 1.0, 11, 2), swaying(std(snow ? 0xe4f0fa : 0x14483e, { roughness: 0.75, flatShading: true }), this.uniforms, { strength: 0.02 }), spots.length, (o, i) => {
-            const sc = 0.75 + (i % 3) * 0.17;
-            o.position.set(spots[i][0], (y + lift) * sc, spots[i][1]); o.scale.setScalar(sc * scale);
-          }, true);
-        }
-      }
+      scatter('tree_pine_orange_medium', spots.map(([x, z], i) => [x, z, 2.5 * (0.75 + (i % 3) * 0.17) / 0.92]), windy);
+      scatter('waterplant_A', Array.from({ length: 16 }, () => [...outside(0.5), 0.3 + r() * 0.2]), solid, false);
+      scatter('waterplant_C', Array.from({ length: 12 }, () => [...outside(0.5), 0.45 + r() * 0.25]), solid, false);
       const bauble = new THREE.MeshBasicMaterial({ color: 0xffffff });
       instanced(new THREE.SphereGeometry(0.075, 10, 8), bauble, spots.length * 9, (o, i, c) => {
         const k = i % 9, s = spots[Math.floor(i / 9)], sc = 0.75 + (Math.floor(i / 9) % 3) * 0.17;
         const h = 0.62 + k * 0.19, a = k * 2.4 + i;
-        const rr = (0.92 - (h - 0.5) * 0.4) * sc;
+        const rr = (0.82 - (h - 0.5) * 0.36) * sc;
         o.position.set(s[0] + Math.cos(a) * rr * 0.8, h * sc, s[1] + Math.abs(Math.sin(a)) * rr * 0.8);
         return c.setHex([0xff4d6d, 0xffd04a, 0x4cd8ff, 0x8affb0, 0xc98cff][k % 5]).multiplyScalar(1.7);
       });
@@ -504,6 +532,8 @@ export class World {
       }
     } else {
       // Marble pillars, banners and floating crystals.
+      scatter('tree_dead_medium', Array.from({ length: 8 }, () => [...outside(1.2), 1.8 + r() * 0.9]));
+      scatter('lantern_standing', [[-5.1, -5.4, 0.8], [5.1, -2.2, 0.8], [-5.1, 2.6, 0.8], [5.1, 5.4, 0.8]]);
       const marble = std(0xcfc6ee, { roughness: 0.3, metalness: 0.15 });
       const gold = std(0xffc85a, { roughness: 0.25, metalness: 0.9, emissive: 0x3a2400 });
       const heights = spots.map(() => 0.7 + r() * 2.2);
@@ -530,7 +560,7 @@ export class World {
 
     // Lanterns along the arena, lit towards evening.
     const posts = [];
-    for (const z of [-4.6, -1.5, 1.6, 4.7]) for (const side of [-1, 1]) posts.push([side * (BOUNDS.x + 0.36), z]);
+    for (const z of [-4.6, -1.5, 1.6, 4.7]) for (const side of [-1, 1]) posts.push([side * (BOUNDS.x + 0.62), z]);
     instanced(new THREE.CylinderGeometry(0.05, 0.09, 0.72, 8).translate(0, 0.36, 0), std(0x3a2c34), posts.length, (o, i) => { o.position.set(posts[i][0], 0, posts[i][1]); }, true);
     instanced(new THREE.ConeGeometry(0.2, 0.14, 8), std(0x2c2230, { flatShading: true }), posts.length, (o, i) => { o.position.set(posts[i][0], 0.99, posts[i][1]); });
     this.group.add(flames(posts.map(([x, z]) => ({ x, y: 0.72, z, w: 0.34, h: 0.62 })), { gain: time === 'day' ? 1.05 : 1.6 }));
@@ -608,7 +638,7 @@ export class World {
       this.rune.opacity = 0.42;
     } else {
       this.curbMat.color.set(b.curb).multiplyScalar(1.5);
-      this.curbMat.opacity = 0.45 + Math.sin(time * 2) * 0.15;
+      this.curbMat.opacity = 0;
       this.rune.color.set(b.curb);
       this.rune.opacity = 0.16 + Math.sin(time * 1.6) * 0.05 + this.night * 0.12;
     }

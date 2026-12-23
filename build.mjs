@@ -16,7 +16,7 @@ for (const [pkg, family, weights] of [['rubik', 'Rubik', [500, 800]], ['unbounde
 const css = fonts.join('\n') + readFileSync('src/ui/styles.css', 'utf8').replace(/\n\s*\n/g, '\n');
 const out = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target: ['es2020', 'safari15'], write: false, legalComments: 'none' });
 // Third-party licences travel with every build.
-const notices = [['three.js', 'node_modules/three/LICENSE'], ['Rubik font', 'node_modules/@fontsource/rubik/LICENSE'], ['Unbounded font', 'node_modules/@fontsource/unbounded/LICENSE']]
+const notices = [['three.js', 'node_modules/three/LICENSE'], ['Rubik font', 'node_modules/@fontsource/rubik/LICENSE'], ['Unbounded font', 'node_modules/@fontsource/unbounded/LICENSE'], ['KayKit scenery models', 'third_party/KayKit-LICENSE.txt']]
   .map(([name, file]) => `${name}\n${readFileSync(file, 'utf8')}`).join('\n\n');
 const js = `/*!\n${notices.replaceAll('*/', '* /')}\n*/\n` + out.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
 const template = readFileSync('src/template.html', 'utf8');
