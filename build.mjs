@@ -33,3 +33,7 @@ for (const [name, sdk] of Object.entries(targets)) {
   writeFileSync(`dist/${name}/index.html`, html);
   console.log(name, (html.length / 1024).toFixed(0) + ' KB');
 }
+
+// The website (docs/, served by GitHub Pages) plays the same web build.
+mkdirSync('docs/play', { recursive: true });
+writeFileSync('docs/play/index.html', readFileSync('dist/web/index.html'));
