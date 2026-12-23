@@ -41,7 +41,7 @@ export const ENEMY = {
   hare: { hp: 42, atk: 8, cd: 2, move: 0.9, coins: 10, conjurer: true },
   cap: { hp: 430, atk: 15, cd: 2, move: 0.3, coins: 60, boss: true, ranged: 'wind', minion: 'wisp' },
   yeti: { hp: 505, atk: 17, cd: 2, move: 0.3, coins: 80, boss: true, ranged: 'ice', minion: 'bat' },
-  drake: { hp: 540, atk: 16, cd: 2, move: 0.3, coins: 100, boss: true, ranged: 'fire', minion: 'wisp' },
+  drake: { hp: 500, atk: 14, cd: 2, move: 0.3, coins: 100, boss: true, ranged: 'fire', minion: 'wisp' },
   gloom: { hp: 500, atk: 14, cd: 2, move: 0.3, coins: 150, boss: true, ranged: 'gloom', minion: 'bat' },
   nib: { hp: 700, atk: 14, cd: 2, move: 0.3, coins: 200, boss: true, ranged: 'ice', minion: 'jar', forget: true },
 };
