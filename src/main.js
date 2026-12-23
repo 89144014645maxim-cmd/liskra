@@ -170,6 +170,9 @@ class App {
   }
   focus(point, amount = 0.5) { this.focusPoint = point ? { p: point, amount } : null; }
 
+  // The winning shot: close to the fox, swinging slowly around it.
+  triumph(point) { this.focusPoint = { p: point, orbit: this.time }; }
+
   // Fireworks over the island for a while.
   festival(seconds) { this.fireworks = { left: seconds, next: 0 }; }
 
@@ -975,7 +978,14 @@ class App {
         speed = 3.5;
       }
       pos.set(target.x * 1.4 + Math.sin(this.time * 0.3) * 0.12, dist * Math.sin(PITCH), target.z + dist * Math.cos(PITCH));
-      if (this.focusPoint) {
+      if (this.focusPoint?.orbit !== undefined) {
+        const { p, orbit } = this.focusPoint, a = Math.sin((this.time - orbit) * 0.7) * 0.5;
+        speed = 3.2;
+        closeUp(p, 1.05, 2.25, 0.34);
+        const back = pos.z - target.z;
+        pos.x = target.x + Math.sin(a) * back;
+        pos.z = target.z + Math.cos(a) * back;
+      } else if (this.focusPoint) {
         speed = 3.5;
         const { p, amount } = this.focusPoint;
         target.lerp(p, amount * 1.1);

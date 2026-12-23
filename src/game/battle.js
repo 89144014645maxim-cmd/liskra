@@ -1800,7 +1800,12 @@ export class Battle {
         sfx.pop();
       });
       this.vfx.pillar(p, ELEMENTS.light, 1.2, 9, 1.8, 0.3);
-      this.app.focus(v3(p.x, 0.9, p.z), 0.6);
+      for (let i = 0; i < 3; i++) this.vfx.ring(v3(p.x, 0, p.z), ELEMENTS.light, 2 + i, 0.9, i * 0.18, 0.1);
+      this.vfx.shower(p, 90);
+      this.vfx.glints(p, 0xfff0a0, 24, 1.4);
+      this.app.flash(0xfff0c0, 0.35);
+      this.app.ui.clearHud();
+      this.app.triumph(this.hero.position);
     });
     const ratio = this.hp / this.maxHp;
     const stars = ratio >= 0.75 ? 3 : ratio >= 0.4 ? 2 : 1;
@@ -1809,7 +1814,7 @@ export class Battle {
     if (stars === 3 || this.stage === 4) for (let i = 0; i < 3; i++) this.after(0.5 + i * 0.45, () => this.fireworks(2));
     gainXp(this.road ? stageXp(this.road.n) : 30 + stars * 6 + this.chapter * 6);
     this.spirit?.cheer();
-    this.after(2, () => this.app.onVictory(this, stars, this.coins + bonus));
+    this.after(2.6, () => this.app.onVictory(this, stars, this.coins + bonus));
   }
 
   // Time is up, or the giant is down.

@@ -539,6 +539,13 @@ export class VFX {
     }
   }
 
+  // Confetti drifting down around a winner.
+  shower(pos, count = 60) {
+    for (let i = 0; i < count; i++) {
+      this.alpha.emit({ x: pos.x + rand(-2.6, 2.6), y: pos.y + rand(2.4, 5), z: pos.z + rand(-1.6, 1.4), vx: rand(-0.5, 0.5), vy: rand(-1.2, -0.4), vz: rand(-0.4, 0.4), life: rand(1.8, 2.8), s0: rand(0.1, 0.18), rot: rand(0, TAU), spin: rand(-9, 9), color: pick(RAINBOW), boost: 1.2, gravity: 1, drag: 0.7, shape: pick([SHAPE.confetti, SHAPE.confetti, SHAPE.star, SHAPE.heart]), delay: rand(0, 1.3) });
+    }
+  }
+
   flash(pos, el, size = 2.4, delay = 0) {
     this.add.emit({ x: pos.x, y: pos.y, z: pos.z, life: 0.22, s0: size * 0.7, s1: size * 1.5, color: el.mid, boost: 1.2, alpha: 0.7, shape: SHAPE.glow, delay });
     this.add.emit({ x: pos.x, y: pos.y, z: pos.z, life: 0.16, s0: size * 1.5, s1: size * 0.4, color: el.core, boost: 1.9, rot: rand(0, TAU), shape: SHAPE.glint, delay });
