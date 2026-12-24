@@ -162,6 +162,105 @@ export function toys({ add, group, std, r, spots, outside, sway, dz }) {
   }
 }
 
+// The floor of a moonlit lagoon: corals, pearl shells, swaying weed, jellyfish, fish and light.
+export function reef({ add, group, std, r, spots, outside, sway, dz }) {
+  const paints = [0xff6a8a, 0xffa04a, 0xc86af0, 0x3ad8c8, 0xffd04a];
+  const corals = paints.map((c) => std(c, { roughness: 0.55, emissive: new THREE.Color(c).multiplyScalar(0.22) }));
+  const branch = new THREE.CylinderGeometry(0.07, 0.13, 1, 8).translate(0, 0.5, 0);
+  const knob = new THREE.SphereGeometry(0.11, 12, 10);
+  const brain = new THREE.IcosahedronGeometry(0.6, 2);
+  const fan = new THREE.CircleGeometry(0.9, 24, 0, Math.PI);
+  const limb = (x, y, z, tilt, turn, len, mat) => {
+    const m = add(branch, mat, x, y, z);
+    m.rotation.set(Math.cos(turn) * tilt, 0, Math.sin(turn) * tilt);
+    m.scale.set(1, len, 1);
+    const up = new THREE.Vector3(0, len, 0).applyEuler(m.rotation);
+    return [x + up.x, y + up.y, z + up.z];
+  };
+  spots.forEach(([x, z], i) => {
+    const mat = corals[i % 5];
+    if (i % 3 === 0) {
+      for (let k = 0; k < 4; k++) {
+        const end = limb(x, 0, z, 0.35 + r() * 0.4, k * 1.7 + r(), 0.8 + r() * 0.8, mat);
+        const tip = limb(end[0], end[1], end[2], 0.6 + r() * 0.4, k * 1.7 + 1.4, 0.45, mat);
+        add(knob, mat, ...tip);
+      }
+    } else if (i % 3 === 1) {
+      const m = add(brain, mat, x, 0.3, z);
+      m.scale.set(0.8 + r() * 0.7, 0.6 + r() * 0.4, 0.8 + r() * 0.7);
+      add(fan, std(paints[(i + 2) % 5], { side: THREE.DoubleSide, emissive: new THREE.Color(paints[(i + 2) % 5]).multiplyScalar(0.3), transparent: true, opacity: 0.85 }), x, 0.7, z - 0.2).scale.setScalar(0.9 + r() * 0.6);
+    } else {
+      const weed = std(0x2aa878, { roughness: 0.7, emissive: 0x0a3a28 });
+      for (let k = 0; k < 5; k++) {
+        const h = 1.2 + r() * 1.6;
+        const m = add(new THREE.CylinderGeometry(0.02, 0.09, h, 6, 6).translate(0, h / 2, 0), weed, x + (r() - 0.5) * 0.9, 0, z + (r() - 0.5) * 0.9);
+        sway((t) => { m.rotation.z = Math.sin(t * 1.3 + i + k) * 0.22; });
+      }
+    }
+  });
+  // Open shells, each cradling a pearl.
+  const shell = std(0xffd8e8, { roughness: 0.3, side: THREE.DoubleSide, emissive: 0x4a2a3a });
+  const half = new THREE.SphereGeometry(0.62, 24, 10, 0, TAU, 0, Math.PI / 2.6);
+  for (let i = 0; i < 6; i++) {
+    const [x, z] = outside(1.3);
+    add(half, shell, x, 0.45, z).rotation.x = Math.PI;
+    const lid = add(half, shell, x, 0.35, z - 0.35);
+    lid.rotation.x = -1;
+    add(new THREE.SphereGeometry(0.24, 20, 14), std(0xfff6ff, { roughness: 0.06, metalness: 0.3, emissive: 0x8a5aa0 }), x, 0.34, z);
+  }
+  // Glowing anemones and pebbles.
+  const lamp = paints.map((c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(1.5) }));
+  for (let i = 0; i < 40; i++) {
+    const [x, z] = outside(0.6);
+    add(knob, lamp[i % 5], x, 0.12, z, false).scale.setScalar(0.5 + r() * 0.9);
+  }
+  // Jellyfish drifting at the sides.
+  const bell = new THREE.SphereGeometry(0.42, 24, 14, 0, TAU, 0, Math.PI / 2);
+  const thread = new THREE.CylinderGeometry(0.018, 0.008, 0.8, 5).translate(0, -0.4, 0);
+  [0xff8ae0, 0x7ae8ff, 0xc89aff, 0xff8ae0, 0x7ae8ff, 0xffd08a].forEach((c, i) => {
+    const jelly = new THREE.Group();
+    const skin = new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(1.3), transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+    jelly.add(add(bell, skin, 0, 0, 0, false));
+    for (let k = 0; k < 6; k++) jelly.add(add(thread, skin, Math.cos(k) * 0.26, 0, Math.sin(k) * 0.26, false));
+    const side = i % 2 ? 1 : -1, x = side * (6.4 + r() * 1.2), z = -9 + i * 3, base = 1.6 + r() * 2;
+    group.add(jelly);
+    sway((t) => {
+      const pulse = Math.sin(t * 2.2 + i * 1.3);
+      jelly.position.set(x + Math.sin(t * 0.4 + i) * 0.6, base + Math.sin(t * 0.9 + i) * 0.5, z - dz * 0.3);
+      jelly.scale.set(1 - pulse * 0.1, 1 + pulse * 0.16, 1 - pulse * 0.1);
+    });
+  });
+  // Two shoals circling behind the far wall.
+  const body = new THREE.SphereGeometry(0.16, 12, 10).scale(1.8, 1, 0.6);
+  const tail = new THREE.ConeGeometry(0.14, 0.24, 4).rotateZ(-Math.PI / 2).scale(1, 1, 0.3);
+  for (let i = 0; i < 16; i++) {
+    const fish = new THREE.Group();
+    const mat = corals[(i < 8 ? 1 : 4)];
+    fish.add(add(body, mat, 0, 0, 0, false), add(tail, mat, -0.38, 0, 0, false));
+    group.add(fish);
+    const school = i < 8 ? 0 : 1, k = i % 8;
+    sway((t) => {
+      const a = t * (school ? -0.45 : 0.55) + k * 0.28 + school * 3;
+      fish.position.set(Math.cos(a) * (5.5 + (k % 3) * 0.4), 2.2 + school * 1.8 + Math.sin(a * 3 + k) * 0.25, -10.5 - dz + Math.sin(a) * 1.8);
+      fish.rotation.y = -a - (school ? -1 : 1) * Math.PI / 2;
+    });
+  }
+  // Shafts of moonlight falling through the water.
+  const shaft = painted(32, 128, (g) => {
+    const down = g.createLinearGradient(0, 0, 0, 128);
+    down.addColorStop(0, 'rgba(255,255,255,0.9)'); down.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = down;
+    for (let x = 0; x < 32; x++) { g.globalAlpha = Math.sin((x / 31) * Math.PI) ** 2; g.fillRect(x, 0, 1, 128); }
+  });
+  [[-5.5, -9], [-1.5, -12], [3, -10.5], [6, -8]].forEach(([x, z], i) => {
+    const mat = new THREE.MeshBasicMaterial({ map: shaft, color: 0x9ae8ff, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const beam = add(new THREE.PlaneGeometry(1.9, 10), mat, x, 4.4, z - dz, false);
+    beam.receiveShadow = false;
+    beam.rotation.z = 0.28;
+    sway((t) => { mat.opacity = 0.2 + Math.sin(t * 0.7 + i * 1.9) * 0.12; beam.position.x = x + Math.sin(t * 0.25 + i) * 0.7; });
+  });
+}
+
 // Giant singing crystals, garlanded pines, sky lanterns and the northern lights.
 export function aurora({ add, std, r, spots, outside, sway, dz }) {
   const glows = [0x46ffc8, 0x5ab4ff, 0xc97aff, 0xff7ad0];

@@ -44,6 +44,8 @@ const lolly = (x, y, s, color) => at(x, y, s, `${shadow(0, 1, 14)}<rect x="-2.5"
 const toyBlock = (x, y, s, color) => at(x, y, s, `${shadow(0, 1, 16)}<rect x="-14" y="-27" width="28" height="28" rx="4" fill="${color}" stroke="#fff4dc" stroke-width="3"/><path d="M0-21 l3 6 7 1 -5 5 1 7 -6-3 -6 3 1-7 -5-5 7-1z" fill="#fff4dc"/>`);
 const cogwheel = (x, y, s) => at(x, y, s, `<g fill="none" stroke="#ffc83a"><circle cy="-18" r="15" stroke-width="8" stroke-dasharray="6 5.78"/><circle cy="-18" r="10" stroke-width="6"/></g>`);
 
+const coral = (x, y, s, color) => at(x, y, s, `${shadow(0, 1, 16)}<path d="M0 0 V-34 M0-14 L-13-28 V-40 M0-20 L13-32 V-46 M-13-30 L-20-36" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round"/>`);
+
 const LANDS = [
   // Emerald grove
   () => `<path d="M0 116 Q60 78 130 104 T260 84 T360 96 V312 H0Z" fill="#2f9b62" opacity=".55"/>
@@ -104,10 +106,17 @@ const LANDS = [
     <path d="M0 292 Q110 270 220 294 T360 280 V312 H0Z" fill="#f0d0a0" opacity=".8"/>
     ${toyBlock(322, 96, 1, '#e8485a')}${toyBlock(322, 72, 0.75, '#3a9ae8')}${toyBlock(28, 186, 1.1, '#50b860')}${toyBlock(12, 144, 0.7, '#f0a830')}${toyBlock(324, 288, 1.2, '#9a68d8')}
     ${cogwheel(262, 120, 0.8)}${cogwheel(46, 120, 0.6)}${cogwheel(276, 292, 1)}${cogwheel(150, 306, 0.6)}`,
+  // Moonlit lagoon
+  () => `<circle cx="296" cy="48" r="26" fill="#fff6e0"/><circle cx="296" cy="48" r="42" fill="#fff6e0" opacity=".2"/>
+    <path d="M40 0 L96 312 M150 0 L190 312 M250 0 L240 312" stroke="#bff4ff" stroke-width="22" opacity=".12"/>
+    <path d="M0 232 Q90 204 180 236 T360 220 V312 H0Z" fill="#1a6a98" opacity=".7"/>
+    <path d="M0 292 Q110 270 220 294 T360 280 V312 H0Z" fill="#f0d8a8" opacity=".9"/>
+    ${coral(326, 290, 1.2, '#ff6a8a')}${coral(30, 200, 1.1, '#c86af0')}${coral(12, 150, 0.7, '#ffa04a')}${coral(262, 300, 0.8, '#3ad8c8')}${coral(344, 110, 0.9, '#ffd04a')}
+    <path class="surf" d="M-20 132 q15-7 30 0 t30 0 M236 108 q15-7 30 0 t30 0 M120 286 q15-7 30 0 t30 0" fill="none" stroke="#dff8ff" stroke-width="3"/>`,
 ];
 
 // Leaves, snow, sparks, wisps and bubbles.
-const DRIFT = ['leaf', 'snow', 'ember', 'wisp', 'bubble', 'leaf', 'snow', 'ember'];
+const DRIFT = ['leaf', 'snow', 'ember', 'wisp', 'bubble', 'leaf', 'snow', 'ember', 'bubble'];
 
 export function scenery(chapter, alive) {
   const i = chapter % LANDS.length;

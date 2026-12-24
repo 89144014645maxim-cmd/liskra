@@ -55,6 +55,7 @@ export const ENEMY = {
   frogking: { hp: 620, atk: 13, cd: 2, move: 0.3, coins: 250, boss: true, ranged: 'wind', minion: 'slime' },
   dreamer: { hp: 700, atk: 13, cd: 2, move: 0.3, coins: 300, boss: true, ranged: 'bolt', minion: 'wisp' },
   nutcracker: { hp: 360, atk: 12, cd: 2, move: 0.3, coins: 400, boss: true, ranged: 'fire', minion: 'bomb' },
+  kraken: { hp: 520, atk: 12, cd: 2, move: 0.3, coins: 500, boss: true, ranged: 'ice', minion: 'jelly' },
 };
 
 const w = 'wisp', b = 'bat', s = 'shroom', g = 'golem', m = 'slime', h = 'ghost', p = 'puff', u = 'guard', o = 'moth', x = 'bomb', i = 'snowman', k = 'jelly', n = 'gift';
@@ -91,6 +92,14 @@ export const LEVELS = [
     [[w, m, s, w, m, s], [g, b, p, o, p, b, g], [u, g, h, x, h, g, u]],
     [[w, x, o, x, w], [u, p, z, p, u], ['nutcracker', w, w]],
   ],
+  // The Moonlit Lagoon: a great event of the sea on every level.
+  [
+    [[w, k, w, w, k, w], [a, w, m, m, w, a], [k, p, w, w, p, k]],
+    [[w, w, p, w, w, w], [m, w, x, x, w, m], [k, w, a, w, w, k]],
+    [[k, w, w, w, k], [u, w, o, w, w, u], [f, w, p, w, k, w]],
+    [[m, w, w, w, w, m], [a, k, o, w, k, a], [u, w, f, w, p, w, w]],
+    [[w, k, w, w, k], [m, p, w, w, p, m], ['kraken', w, w]],
+  ],
 ];
 
 // The newcomers of each big island take the place of plain shadelings, wave by wave.
@@ -109,12 +118,12 @@ for (const [id, waves] of Object.entries(NEWCOMERS)) {
   }
 }
 
-export const BOSS_OF = ['cap', 'yeti', 'drake', 'gloom', 'nib', 'frogking', 'dreamer', 'nutcracker'];
+export const BOSS_OF = ['cap', 'yeti', 'drake', 'gloom', 'nib', 'frogking', 'dreamer', 'nutcracker', 'kraken'];
 // The first five islands tell the original story; endless modes keep to them.
 export const STORY_ISLANDS = 5;
 export const FINALE = STORY_ISLANDS * 5 - 1;
 // The island whose palette the creatures and props of a later one share.
-export const lookOf = (chapter) => [0, 1, 2, 3, 4, 0, 1, 2][chapter] ?? 0;
+export const lookOf = (chapter) => [0, 1, 2, 3, 4, 0, 1, 2, 4][chapter] ?? 0;
 export const isCrowd = (chapter) => chapter >= STORY_ISLANDS;
 export const ISLANDS = LEVELS.length;
 export const LAST_LEVEL = ISLANDS * 5 - 1;
@@ -122,8 +131,8 @@ export const LAST_LEVEL = ISLANDS * 5 - 1;
 // The last island meets a fully grown fox, so it takes an extra step up.
 // Where creatures come in crowds, each one is frailer and hits more softly.
 export const stageScale = (chapter, stage) => ({
-  hp: (1.1 + chapter * 0.72 + stage * 0.13 + (chapter >= 4 ? 0.9 : 0)) * (chapter === 7 ? 0.5 : isCrowd(chapter) ? 0.8 - stage * 0.02 : 1),
-  atk: (1.1 + chapter * 0.42 + stage * 0.07) * (chapter === 7 ? 0.3 : isCrowd(chapter) ? 0.47 : 1),
+  hp: (1.1 + chapter * 0.72 + stage * 0.13 + (chapter >= 4 ? 0.9 : 0)) * (chapter === 7 ? 0.5 : chapter === 8 ? 0.95 : isCrowd(chapter) ? 0.8 - stage * 0.02 : 1),
+  atk: (1.1 + chapter * 0.42 + stage * 0.07) * (chapter === 7 ? 0.3 : chapter === 8 ? 0.4 : isCrowd(chapter) ? 0.47 : 1),
 });
 
 export function endlessWave(n) {

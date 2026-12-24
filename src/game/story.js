@@ -133,6 +133,20 @@ export const STORY = {
     ['fox', 'happy', 'Двенадцать! С Новым годом, все!', 'Twelve! Happy New Year, everyone!'],
     ['zarya', 'happy', 'С Новым годом, моя искорка.', 'Happy New Year, my little spark.'],
   ],
+  s40: [
+    ['owl', 'surprised', 'Луна упала в лагуну! Видишь, как светится вода?', 'The moon has fallen into the lagoon! See how the water glows?'],
+    ['fox', 'determined', 'Достанем. Только я не умею плавать.', 'We will fish it out. Only I cannot swim.'],
+    ['zarya', 'happy', 'Здесь и не нужно, искорка. Это волшебная вода: в ней дышат.', 'No need here, little spark. This water is magic: you can breathe in it.'],
+  ],
+  kraken_in: [
+    ['fox', 'determined', 'Отдавай луну!', 'Give back the moon!'],
+    ['owl', 'surprised', 'У него восемь рук, и он ими всеми не хочет.', 'He has eight arms, and he says no with every one.'],
+  ],
+  kraken_out: [
+    ['fox', 'happy', 'Луна вернулась на небо!', 'The moon is back in the sky!'],
+    ['nib', 'happy', 'А можно осьминог будет с нами дружить?', 'May the octopus be our friend?'],
+    ['owl', 'happy', 'Восемь объятий разом. Ох, перья мои.', 'Eight hugs at once. Oh, my feathers.'],
+  ],
   nib_in: [
     ['nib', 'surprised', 'Гости?.. Нет-нет. Гости уходят. А банки остаются.', 'Guests?.. No, no. Guests leave. Jars stay.'],
     ['fox', 'angry', 'Ты украл мамин голос!', 'You stole my Mama’s voice!'],

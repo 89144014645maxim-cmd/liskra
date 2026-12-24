@@ -9,6 +9,61 @@ export function newFoes({ std, mesh, plush, gel, enemyFace, paws }) {
   const gold = () => std(0xffc83a, { metalness: 0.85, roughness: 0.25, emissive: 0x533000 });
 
   return {
+    // The King of the Deep: a coral octopus under a shell crown, all curls and suckers.
+    kraken(e) {
+      const skin = plushy(plush, 0xc8489a, { length: 0.025, density: 60, rim: 0xff9ae0 });
+      const soft = std(0xc8489a, { roughness: 0.4, emissive: 0x380828 });
+      const sucker = std(0xffd0e8, { roughness: 0.35, emissive: 0x3a1a2a });
+      const head = skin(new THREE.SphereGeometry(0.66, 48, 36));
+      head.position.y = 1.02; head.scale.set(1.08, 1.12, 0.98);
+      e.face = enemyFace({ size: 512, irisA: '#12041a', irisB: '#e0a020', lid: '#c8489a', brow: '#6a1a58', cheek: '#ff6a9a', eyeY: 196, eyeDx: 122, eyeRx: 66, eyeRy: 74, mouthY: 372, teeth: true });
+      const face = facePatch(e.face, 0.695, null, 2, 1.6);
+      face.position.y = 0.98; face.scale.set(1.08, 1.08, 0.98);
+      const arms = [];
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU + TAU / 16, front = Math.sin(a) > 0;
+        const curve = new THREE.CatmullRomCurve3([[0.3, 0.55, 0], [0.75, 0.2, 0], [1.15, 0.12, 0.05], [1.35, 0.35, 0.12], [1.2, 0.55, 0.16], [1.06, 0.42, 0.16]].map((p) => new THREE.Vector3(...p)));
+        const geo = new THREE.TubeGeometry(curve, 40, 0.19, 12);
+        // Thinner towards the tip.
+        const pos = geo.attributes.position, c = new THREE.Vector3(), p = new THREE.Vector3();
+        for (let s = 0; s <= 40; s++) {
+          curve.getPointAt(s / 40, c);
+          for (let r = 0; r <= 12; r++) {
+            const j = s * 13 + r;
+            p.fromBufferAttribute(pos, j).sub(c).multiplyScalar(1 - (s / 40) * 0.8).add(c);
+            pos.setXYZ(j, p.x, p.y, p.z);
+          }
+        }
+        geo.computeVertexNormals();
+        const arm = new THREE.Group();
+        arm.rotation.y = -a;
+        arm.add(mesh(geo, soft));
+        for (let k = 1; k < 6; k++) {
+          curve.getPointAt(k / 7, c);
+          arm.add(ball(0.06 * (1 - k / 9), sucker, c.x, c.y + 0.19 * (1 - (k / 7) * 0.8), c.z));
+        }
+        e.body.add(arm);
+        arms.push({ arm, a, front });
+      }
+      const crown = new THREE.Group();
+      crown.position.set(0, 1.76, 0);
+      crown.add(mesh(new THREE.TorusGeometry(0.3, 0.06, 10, 32).rotateX(Math.PI / 2), gold()));
+      for (let i = 0; i < 7; i++) {
+        const a = (i / 7) * TAU;
+        const tip = mesh(new THREE.ConeGeometry(0.075, 0.26, 10), gold(), Math.cos(a) * 0.3, 0.13, Math.sin(a) * 0.3);
+        crown.add(tip, ball(0.055, std(0xfff4ff, { roughness: 0.08, metalness: 0.3, emissive: 0x6a3a7a }), Math.cos(a) * 0.3, 0.29, Math.sin(a) * 0.3));
+      }
+      e.body.add(head, face, crown);
+      e.body.scale.setScalar(1.45);
+      e.anim.push((t) => {
+        arms.forEach(({ arm, a }, i) => { arm.rotation.y = -a + Math.sin(t * 2 + i * 1.7) * 0.16; arm.rotation.z = Math.sin(t * 2.6 + i) * 0.07; });
+        head.scale.y = 1.12 + Math.sin(t * 2.4) * 0.04;
+        crown.rotation.y = t * 0.5;
+        crown.rotation.z = Math.sin(t * 1.6) * 0.08;
+      });
+      e.radius = 1.45; e.top = 3.2;
+    },
+
     // Chewing gum with a sweet tooth: she blows bubbles until they burst over her own nose.
     gummy(e) {
       const skin = gel(0xff5cac, 0xffc8ea, 0.022, { roughness: 0.18, emissive: 0x3a0420 });

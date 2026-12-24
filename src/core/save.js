@@ -45,6 +45,7 @@ export function loadSave() {
   // And before the big islands, at level twenty five.
   if (save.unlocked === 24 && save.stars[24]) save.unlocked = 25;
   if (save.unlocked === 34 && save.stars[34]) save.unlocked = 35;
+  if (save.unlocked === 39 && save.stars[39]) save.unlocked = 40;
   // Levels already won before the Keeper's path existed still count.
   if (!save.xp) save.xp = Object.keys(save.stars).length * 55;
 }

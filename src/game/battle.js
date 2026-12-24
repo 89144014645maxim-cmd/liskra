@@ -21,6 +21,7 @@ import { BOUNDS } from '../world/world.js';
 import { ENEMY, LEVELS, stageScale, endlessWave, rollPerks, lookOf, isCrowd } from './data.js';
 import { furQuality } from '../actors/fur.js';
 import { Gimmick, GIMMICKS, WARD } from './gimmicks.js';
+import { SeaEvent, SEA_EVENTS } from './events.js';
 
 // How much speed is left after gum, and how far a bell carries.
 const GUM = 0.35, CHIME = 3;
@@ -102,7 +103,7 @@ export class Battle {
     hero.setState('idle');
     hero.root.scale.setScalar(hero.size);
     hero.setPosition(0, BOUNDS.z - 1.9);
-    hero.setElement(['fire', 'ice', 'fire', 'bolt', 'ice', 'fire', 'bolt', 'fire'][chapter] || 'fire');
+    hero.setElement(['fire', 'ice', 'fire', 'bolt', 'ice', 'fire', 'bolt', 'fire', 'bolt'][chapter] || 'fire');
     // A crowd wears thinner fur, so that a phone keeps up.
     furQuality.creatures = isCrowd(chapter) ? 5 : 16;
     // The throw carries further on a longer field.
@@ -117,6 +118,7 @@ export class Battle {
       this.goal = this.road ? null : goalOf(level);
       if (this.goal === 'rescue') CAGE_SPOTS.forEach((spot) => this.props.create('cage', undefined, spot));
       if (GIMMICKS[level]) this.gimmick = new Gimmick(this, GIMMICKS[level]);
+      if (SEA_EVENTS[level]) this.gimmick = new SeaEvent(this, SEA_EVENTS[level]);
       if (level === 1 && !save.seen.rock) this.after(1.6, () => { save.seen.rock = 1; persist(); this.app.ui.toast(t('tutRock')); });
     }
     const id = save.spirit;

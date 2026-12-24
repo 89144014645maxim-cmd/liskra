@@ -1632,7 +1632,7 @@ export class Creature {
     this.squashNode = base;
     BUILD[type](this, biome, scene, vfx);
     // Small creatures are enlarged so their faces read on a phone screen.
-    const BOSS = ['cap', 'yeti', 'drake', 'gloom', 'nib', 'frogking', 'dreamer', 'nutcracker'].includes(type);
+    const BOSS = ['cap', 'yeti', 'drake', 'gloom', 'nib', 'frogking', 'dreamer', 'nutcracker', 'kraken'].includes(type);
     this.baseScale = BOSS || type === 'owl' ? 1 : 1.3;
     this.radius *= this.baseScale;
     this.top *= this.baseScale;

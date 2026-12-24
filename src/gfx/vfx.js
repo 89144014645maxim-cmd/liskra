@@ -649,13 +649,14 @@ export class VFX {
 
   ambient(kind, dt, bounds) {
     this._amb = (this._amb || 0) + dt;
-    const rate = { pollen: 0.11, snow: 0.028, ember: 0.05, rain: 0.014, firefly: 0.07 }[kind] || 0.1;
+    const rate = { pollen: 0.11, snow: 0.028, ember: 0.05, rain: 0.014, firefly: 0.07, bubble: 0.06 }[kind] || 0.1;
     while (this._amb > rate) {
       this._amb -= rate;
       const x = rand(-bounds.x, bounds.x), z = rand(-bounds.z, bounds.z);
       if (kind === 'snow') this.add.emit({ x, y: rand(4, 7), z, vx: rand(-0.3, 0.5), vy: rand(-1.4, -0.7), life: 4.5, s0: rand(0.06, 0.15), color: 0xdff4ff, alpha: 0.8, spin: rand(-1, 1), shape: SHAPE.snow });
       else if (kind === 'ember') this.add.emit({ x, y: rand(0, 0.6), z, vx: rand(-0.3, 0.3), vy: rand(0.6, 1.8), vz: rand(-0.3, 0.3), life: rand(1.6, 3), s0: rand(0.07, 0.15), s1: 0.02, color: pick([0xff6a1a, 0xffb02e, 0xff3b1a]), boost: 3, shape: SHAPE.glow });
       else if (kind === 'firefly') this.add.emit({ x, y: rand(0.3, 2.2), z, vx: rand(-0.5, 0.5), vy: rand(-0.2, 0.4), vz: rand(-0.5, 0.5), life: rand(2, 4), s0: rand(0.1, 0.2), s1: 0.03, color: pick([0xd8ff5a, 0xfff07a, 0x9affb0]), boost: 3.4, shape: SHAPE.glow })
+      else if (kind === 'bubble') this.add.emit({ x, y: rand(0, 0.5), z, vx: rand(-0.2, 0.2), vy: rand(0.6, 1.5), life: rand(2.5, 4), s0: rand(0.08, 0.22), color: pick([0xcff6ff, 0x9ae8ff, 0xffd8f4]), boost: 1.5, shape: SHAPE.bubble })
       else if (kind === 'rain') this.add.emit({ x, y: 8, z, vx: 2, vy: -16, life: 0.52, s0: 0.11, color: 0x9bb8ff, alpha: 0.45, shape: SHAPE.streak, stretch: 0.55 });
       else this.add.emit({ x, y: rand(0.3, 2.6), z, vx: rand(-0.25, 0.25), vy: rand(-0.1, 0.3), vz: rand(-0.25, 0.25), life: rand(2.5, 4.5), s0: rand(0.07, 0.17), color: pick([0xfff2a0, 0xc8ff8a, 0xfff8e0]), boost: 2.4, shape: SHAPE.glow });
     }

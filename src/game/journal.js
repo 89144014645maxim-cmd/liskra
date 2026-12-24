@@ -87,6 +87,16 @@ export const PAGES = [
     'The holiday fuse', 'The fireworks were meant for midnight. They will have to be rehearsed right now.'],
   ['Двенадцать ударов', 'Часы пробили двенадцать. Щелкун извинился и расколол всем по ореху.',
     'Twelve strikes', 'The clock struck twelve. The Cracker apologised and cracked a nut for everyone.'],
+  ['Светлая вода', 'Вода в лагуне тёплая и пахнет мандаринами. Волны приходят строго по очереди, будто их кто-то зовёт.',
+    'Bright water', 'The lagoon is warm and smells of tangerines. The waves arrive strictly in turn, as if somebody calls them.'],
+  ['Водоворот', 'Тишка заглянул в водоворот и увидел там все потерянные пуговицы на свете.',
+    'The whirlpool', 'Hush peeked into the whirlpool and saw every lost button in the world.'],
+  ['Жемчуг', 'Ракушки плачут жемчугом, когда им щекотно. Щекотно им постоянно.',
+    'Pearls', 'The shells weep pearls when they are ticklish. They are ticklish all the time.'],
+  ['Кит', 'Кит сказал, что не прыгает на гостей нарочно. Просто у него такая радость.',
+    'The whale', 'The whale says she never lands on guests on purpose. That is just how her joy works.'],
+  ['Луна', 'Осьмикороль взял луну как ночник: боялся темноты. Теперь ему подарили фонарь.',
+    'The moon', 'The Octo-King took the moon as a night light: he was afraid of the dark. Now he has been given a lantern.'],
 ];
 
 // Short teasers on the map; a locked island keeps its secret.
@@ -99,4 +109,5 @@ export const TEASERS = [
   ['Кто унёс все сладости?', 'Who carried off all the sweets?'],
   ['Почему погасло небо?', 'Why did the sky go dark?'],
   ['Кто остановил полночь?', 'Who stopped midnight?'],
+  ['Кто спрятал луну под водой?', 'Who hid the moon under the water?'],
 ];
