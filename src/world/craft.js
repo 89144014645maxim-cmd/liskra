@@ -422,6 +422,116 @@ export function water(radius, { deep = 0x06324a, shallow = 0x1f8a96, sky = 0x9fd
   return mesh;
 }
 
+// --- the festive spruce ---------------------------------------------------------------------
+
+// One bough, needle by needle, and the snow that lies on the same twigs. Base at the bottom.
+function bough() {
+  if (cache.bough) return cache.bough;
+  const r = seeded(51), W = 256, H = 384;
+  const canvas = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+  const needles = canvas(), snow = canvas(), g = needles.getContext('2d'), s = snow.getContext('2d');
+  const twigs = [[128, 380, 128, 16]];
+  for (let i = 0; i < 13; i++) {
+    const t = 0.05 + (i / 13) * 0.86, y = 380 - t * 364;
+    for (const side of [-1, 1]) {
+      const len = (1 - t * 0.78) * 122 * (0.85 + r() * 0.25), a = 0.8 + r() * 0.25;
+      const x1 = 128 + side * Math.sin(a) * len, y1 = y - Math.cos(a) * len - 4;
+      twigs.push([128, y + side * 5, x1, y1]);
+      if (len > 55) twigs.push([128 + (x1 - 128) * 0.45, y + (y1 - y) * 0.45, 128 + (x1 - 128) * 0.62, y1 - 16]);
+    }
+  }
+  g.lineCap = 'round';
+  g.strokeStyle = '#3a2616';
+  for (const [x0, y0, x1, y1] of twigs) { g.lineWidth = x0 === 128 && x1 === 128 ? 6 : 3; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+  // A dark under-layer first, fresher needles over it, pale new growth at the ends.
+  for (const [light, spread, step] of [[17, 17, 2.6], [27, 14, 2.9], [37, 10, 5]]) {
+    for (const [x0, y0, x1, y1] of twigs) {
+      const len = Math.hypot(x1 - x0, y1 - y0), along = Math.atan2(y1 - y0, x1 - x0);
+      for (let d = 2; d < len + 3; d += step) {
+        const u = d / len, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u;
+        for (const side of [-1, 1]) {
+          const a = along + side * (0.55 + r() * 0.55), l = spread * (0.6 + r() * 0.55) * (1 - u * 0.25);
+          g.strokeStyle = `hsl(${146 + r() * 24 - light * 0.3}, ${34 + r() * 16}%, ${light + r() * 9 + u * 6}%)`;
+          g.lineWidth = 1.8;
+          g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+        }
+      }
+    }
+  }
+  for (const [x0, y0, x1, y1] of twigs) {
+    for (let u = 0.3; u < 1; u += 0.11) {
+      if (r() < 0.55) continue;
+      const x = x0 + (x1 - x0) * u + (r() - 0.5) * 6, y = y0 + (y1 - y0) * u + (r() - 0.5) * 6, k = 4 + r() * 7 * u;
+      const soft = s.createRadialGradient(x, y, 0, x, y, k);
+      soft.addColorStop(0, 'rgba(255,255,255,1)'); soft.addColorStop(0.6, 'rgba(232,244,255,0.95)'); soft.addColorStop(1, 'rgba(210,232,255,0)');
+      s.fillStyle = soft;
+      s.beginPath(); s.ellipse(x, y, k * 1.15, k * 0.8, Math.atan2(y1 - y0, x1 - x0), 0, TAU); s.fill();
+    }
+  }
+  const tex = (c) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData.shared = true; return t; };
+  return (cache.bough = { needles: tex(needles), snow: tex(snow) });
+}
+
+// A bough bends under its own weight, lifts its tip and lets the side twigs hang.
+function boughGeometry() {
+  const geo = new THREE.PlaneGeometry(1, 1, 6, 8).translate(0, 0.5, 0);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i);
+    p.setZ(i, -0.3 * y * y + 0.55 * Math.max(0, y - 0.62) ** 2 - 0.34 * x * x);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+// A dense, snow-dusted spruce. Returns the group and the bough ends, where things can hang.
+export function spruce(height, radius, { seed = 4 } = {}) {
+  const r = seeded(seed), g = new THREE.Group();
+  const boughs = [], snowy = [], tips = [];
+  const up = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4();
+  const place = (list, a, y, out, lift, len, wide, shade, roll = 0) => {
+    const dir = new THREE.Vector3(Math.cos(a) * Math.cos(lift), Math.sin(lift), Math.sin(a) * Math.cos(lift));
+    const side = new THREE.Vector3().crossVectors(dir, up).normalize();
+    const face = new THREE.Vector3().crossVectors(side, dir).normalize();
+    const q = new THREE.Quaternion().setFromRotationMatrix(M.makeBasis(side, dir, face));
+    q.multiply(new THREE.Quaternion().setFromAxisAngle(up, roll));
+    const item = { p: [Math.cos(a) * out, y, Math.sin(a) * out], q, s: [wide, len, len], c: new THREE.Color().setScalar(shade) };
+    list.push(item);
+    return { item, dir };
+  };
+  const rows = 17;
+  for (let i = 0; i < rows; i++) {
+    const t = i / rows, y = 0.3 + t * (height - 0.62) + (r() - 0.5) * 0.05;
+    const reach = radius * Math.pow(1 - t, 0.82) + 0.16;
+    const n = Math.max(6, Math.round(reach * 11) + 3);
+    for (let k = 0; k < n; k++) {
+      const a = (k / n) * TAU + i * 2.4 + (r() - 0.5) * 0.35;
+      const len = reach * (0.84 + r() * 0.3), lift = -0.3 + t * 0.55 + (r() - 0.5) * 0.18;
+      const wide = Math.max(0.24, len * 0.74);
+      const { item, dir } = place(boughs, a, y, 0.03, lift, len, wide, 0.86 + r() * 0.3 + t * 0.12);
+      if (r() < 0.48) snowy.push({ ...item, p: [item.p[0], item.p[1] + 0.014, item.p[2]], c: undefined });
+      // Where the bent bough actually ends.
+      const flat = Math.hypot(dir.x, dir.z);
+      tips.push({ x: dir.x * len * 0.92, y: y + dir.y * len * 0.92 - len * 0.2 * flat, z: dir.z * len * 0.92, t, a });
+      // A shorter one above it, rolled, so the crown has depth from every side.
+      place(boughs, a + 0.22, y + 0.06, 0.02, lift + 0.22, len * 0.66, wide * 0.72, 0.7 + r() * 0.25, (r() - 0.5) * 1.3);
+    }
+    // Dark growth by the trunk closes every gap.
+    for (let k = 0; k < 7; k++) place(boughs, (k / 7) * TAU + i, y - 0.03, 0, 0.35 + r() * 0.5, reach * 0.55, reach * 0.55, 0.42, (r() - 0.5) * 2);
+  }
+  // The leader at the top.
+  for (let k = 0; k < 9; k++) place(boughs, (k / 9) * TAU, height - 0.42 + (k % 3) * 0.07, 0.01, 1.15 + (k % 3) * 0.12, 0.42 - (k % 3) * 0.05, 0.2, 1.05, (r() - 0.5));
+  const t = bough(), geo = boughGeometry();
+  const green = new THREE.MeshStandardMaterial({ map: t.needles, alphaTest: 0.34, side: THREE.DoubleSide, roughness: 0.68, emissive: 0xffffff, emissiveMap: t.needles, emissiveIntensity: 0.13 });
+  g.add(instanced(geo, rustle(green, 0.008, 'spruce'), boughs));
+  const white = new THREE.MeshStandardMaterial({ map: t.snow, alphaTest: 0.5, side: THREE.FrontSide, roughness: 0.55, emissive: 0x34465e });
+  g.add(instanced(geo, rustle(white, 0.008, 'spruce-snow'), snowy, false));
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.14, height * 0.55, 10).translate(0, height * 0.275, 0), mat('bark', 0x5a3c26));
+  stem.castShadow = true;
+  g.add(stem);
+  return { group: g, tips };
+}
+
 // --- batching -------------------------------------------------------------------------------
 
 // Hundreds of small parts are glued together by material, so a phone draws them in a few calls.

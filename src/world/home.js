@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { flames } from '../gfx/flame.js';
 import { TAU, rand, clamp, backOut, seeded, pick } from '../core/math.js';
 import { Creature } from '../actors/enemies.js';
-import { SHAPE } from '../gfx/textures.js';
+import { SHAPE, glowTexture } from '../gfx/textures.js';
 import { BUILDS } from '../game/meta.js';
-import { WIND, mat, plain, iron, brass, glowing, beam, lathe, tube, rock, instanced, bake, coneRoof, gableRoof, stoneRing, leaves, firs, contact, spill, water, boxUV, rustle } from './craft.js';
+import { WIND, mat, plain, iron, brass, glowing, beam, lathe, tube, rock, instanced, bake, coneRoof, gableRoof, stoneRing, leaves, firs, contact, spill, water, boxUV, rustle, spruce } from './craft.js';
 
 export const SPOTS = {
   campfire: [-1.6, 4.7], den: [-2.45, -2.6], garden: [-2.2, 0.5], well: [2.5, -0.8], lamps: [0.4, -3.4],
@@ -116,6 +116,29 @@ function butterfly(group, ctx, color, cx, cz, i) {
     const flap = Math.sin(t * 17 + i) * 1.1;
     a.rotation.z = flap; c.rotation.z = flap;
   });
+}
+
+// Wrapping paper: stripes, dots, stars and snowflakes.
+const papers = [];
+function wrapping(kind) {
+  if (papers[kind]) return papers[kind];
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = ['#a8142c', '#eee6d6', '#15663c', '#1c3f8c'][kind];
+  g.fillRect(0, 0, 128, 128);
+  g.fillStyle = g.strokeStyle = ['#f4e6c0', '#b3182e', '#f0d890', '#cfe4ff'][kind];
+  if (kind === 1) { g.lineWidth = 11; for (let x = -128; x < 256; x += 32) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 128, 128); g.stroke(); } }
+  else for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) {
+    const cx = x * 32 + (y % 2) * 16, cy = y * 32;
+    g.lineWidth = 2;
+    if (kind === 0) { g.beginPath(); g.arc(cx, cy, 5, 0, TAU); g.fill(); }
+    else for (let a = 0; a < 3; a++) { const u = Math.cos((a / 3) * Math.PI) * (kind === 2 ? 7 : 9), v = Math.sin((a / 3) * Math.PI) * (kind === 2 ? 7 : 9); g.beginPath(); g.moveTo(cx - u, cy - v); g.lineTo(cx + u, cy + v); g.stroke(); }
+  }
+  papers[kind] = new THREE.CanvasTexture(c);
+  papers[kind].colorSpace = THREE.SRGBColorSpace;
+  papers[kind].userData.shared = true;
+  return papers[kind];
 }
 
 const MAKE = {
@@ -509,41 +532,88 @@ const MAKE = {
   },
 
   tree(g, ctx) {
-    put(g, contact(3.2, 3, 0.55));
-    g.add(firs([{ x: 0, z: 0, h: 2.55, color: 0x2f8a52 }], { seed: 31 }));
-    const colors = [0xe83a5a, 0xf0b030, 0x3a90e8, 0x9a50e0, 0x3ac070];
-    const balls = [], caps = [], bulbs = [], wire = [];
-    for (let i = 0; i < 30; i++) {
-      const u = i / 30, y = 0.6 + u * 1.65, a = i * 2.4, rr = (1 - u) * 0.66 + 0.13;
-      balls.push({ p: [Math.cos(a) * rr, y, Math.sin(a) * rr], s: 1 - u * 0.3, c: colors[i % 5] });
-      caps.push({ p: [Math.cos(a) * rr, y + 0.085 * (1 - u * 0.3), Math.sin(a) * rr], s: 1 - u * 0.3 });
-    }
-    g.add(instanced(ball(0.085, 18), plain(0xffffff, { metalness: 0.85, roughness: 0.16 }), balls));
-    g.add(instanced(cyl(0.022, 0.022, 0.03, 8), brass(), caps, false));
-    for (let i = 0; i <= 90; i++) {
-      const u = i / 90, y = 0.5 + u * 1.9, a = u * TAU * 4.3, rr = (1 - u) * 0.78 + 0.1;
-      const p = [Math.cos(a) * rr, y - Math.abs(Math.sin(i * 0.9)) * 0.05, Math.sin(a) * rr];
-      wire.push(p);
-      if (i % 2 === 0) bulbs.push({ p, s: 1, c: new THREE.Color(colors[(i / 2) % 5]).lerp(new THREE.Color(0xffe8b0), 0.45) });
-    }
-    piece(g, tube(wire, 0.007, 4, 200), plain(0x20301c));
-    const lit = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    g.add(instanced(ball(0.032, 8), lit, bulbs, false));
-    const star = new THREE.Shape();
-    for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU + Math.PI / 2, rr = i % 2 ? 0.09 : 0.21; star[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); }
-    const top = piece(g, new THREE.ExtrudeGeometry(star, { depth: 0.05, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2 }).translate(0, 0, -0.025), new THREE.MeshStandardMaterial({ color: 0xffd860, emissive: 0xffb820, emissiveIntensity: 1.6, metalness: 0.6, roughness: 0.25 }), 0, 2.74, 0);
-    [[-0.68, 0.55, 0xc82a48, 0.34], [0.62, 0.62, 0x2a60c8, 0.3], [0.08, 0.96, 0x7a38c0, 0.26], [-0.2, 0.86, 0x2a9a60, 0.2]].forEach(([x, z, color, k]) => {
-      const box = sub(g, x, 0, z, x * 1.4);
-      piece(box, beam(k, k * 0.8, k * 0.9, 0.02, 0.3), mat('cloth', color), 0, k * 0.4, 0);
-      piece(box, beam(k * 1.06, k * 0.2, k * 0.96, 0.02), mat('cloth', color), 0, k * 0.78, 0);
-      for (const [w, d] of [[k * 0.18, k * 0.99], [k * 1.09, k * 0.18]]) piece(box, beam(w, k * 0.22, d, 0.008), brass(), 0, k * 0.8, 0);
-      for (const s of [-1, 1]) piece(box, new THREE.TorusGeometry(k * 0.15, k * 0.04, 8, 16), brass(), s * k * 0.13, k * 0.98, 0, 0, 0, s * 0.6);
+    const r = seeded(63);
+    put(g, contact(3.4, 3.2, 0.5));
+    // A drift of snow for the tree to stand in.
+    const snow = plain(0xdcecff, { roughness: 0.82, emissive: 0x223248 });
+    const drift = [[0, 0, 1.25], [0.75, 0.55, 0.55], [-0.8, 0.45, 0.5], [0.2, -0.85, 0.6], [-0.35, 0.9, 0.42], [0.95, -0.3, 0.4]];
+    g.add(instanced(rock(0.5, 13, 0.16), snow, drift.map(([x, z, k]) => ({ p: [x, 0.02, z], r: [0, r() * 6, 0], s: k * 2 * 0.9 })), false));
+    const { group, tips } = spruce(2.95, 0.98, { seed: 4 });
+    g.add(group);
+    // Glass balls in three classic colours hang from the bough ends.
+    const hang = tips.filter((q) => q.t > 0.02 && q.t < 0.9).sort(() => r() - 0.5);
+    const glass = [[0xb3122c, 0.92, 0.14], [0xe0a830, 0.95, 0.2], [0xe6e2da, 0.95, 0.12], [0xb3122c, 0.25, 0.62]];
+    const balls = glass.map(() => []), caps = [], threads = [];
+    hang.slice(0, 42).forEach((q, i) => {
+      const k = 0.052 + r() * 0.03 + (1 - q.t) * 0.014, x = q.x * 0.97, z = q.z * 0.97, y = q.y - k - 0.035;
+      balls[i % 4].push({ p: [x, y, z], s: k });
+      caps.push({ p: [x, y + k, z], s: k / 0.07 });
+      threads.push({ p: [x, y + k + 0.03, z], s: [1, 0.06, 1] });
     });
-    put(g, spill(0xffc870, 3.6, 0.34));
+    glass.forEach(([color, metalness, roughness], i) => g.add(instanced(ball(1, 22), plain(color, { metalness, roughness, envMapIntensity: 2.6, emissive: new THREE.Color(color).multiplyScalar(0.16) }), balls[i])));
+    g.add(instanced(cyl(0.022, 0.022, 0.026, 8), brass(), caps, false));
+    g.add(instanced(cyl(0.003, 0.003, 1, 4), brass(), threads, false));
+    // Pine cones and red satin bows.
+    g.add(instanced(rock(0.06, 8, 1.7), mat('bark', 0xb08058), hang.slice(42, 54).map((q) => ({ p: [q.x * 0.93, q.y - 0.07, q.z * 0.93], r: [r() * 0.4, r() * 6, r() * 0.4], s: 0.75 + r() * 0.3 }))));
+    const satin = plain(0xc0142c, { roughness: 0.28, metalness: 0.35, emissive: 0x3a0008 });
+    const loop = new THREE.TorusGeometry(0.05, 0.017, 8, 18).scale(1.35, 0.8, 0.5);
+    hang.slice(54, 63).forEach((q) => {
+      const bow = sub(g, q.x * 1.02, q.y + 0.02, q.z * 1.02, Math.atan2(q.x, q.z));
+      for (const s of [-1, 1]) {
+        piece(bow, loop, satin, s * 0.062, 0.006, 0, 0, 0, s * 0.35);
+        piece(bow, beam(0.032, 0.17, 0.008, 0.002), satin, s * 0.035, -0.085, 0.006, 0, 0, s * 0.32);
+      }
+      piece(bow, ball(0.024, 10), satin);
+    });
+    // Gold beads drape in scallops; warm fairy lights sit deep among the needles.
+    const reach = (y) => 0.98 * Math.pow(Math.max(0, 1 - (y - 0.3) / 2.33), 0.82) + 0.13;
+    const beads = [], lamps = [[], []];
+    for (const [y0, drop, swags] of [[0.78, 0.17, 7], [1.35, 0.14, 6], [1.9, 0.11, 5]]) {
+      for (let i = 0; i < swags * 16; i++) {
+        const a = (i / (swags * 16)) * TAU, sag = Math.sin(((i % 16) / 16) * Math.PI);
+        const y = y0 - sag * drop, rr = reach(y) * (0.9 + sag * 0.05);
+        beads.push({ p: [Math.cos(a) * rr, y, Math.sin(a) * rr], s: i % 16 ? 1 : 1.9 });
+      }
+    }
+    for (let i = 0; i < 170; i++) {
+      const u = Math.pow(i / 170, 1.15), y = 0.42 + u * 2.15, a = i * 2.399 + (r() - 0.5) * 0.5, rr = reach(y) * (0.78 + r() * 0.2);
+      lamps[i % 2].push({ p: [Math.cos(a) * rr, y + (r() - 0.5) * 0.09, Math.sin(a) * rr], s: 0.8 + r() * 0.5 });
+    }
+    g.add(instanced(ball(0.017, 8), plain(0xffc84a, { metalness: 0.9, roughness: 0.2, envMapIntensity: 2.4, emissive: 0x5a3800 }), beads, false));
+    const lit = lamps.map((list) => {
+      const m = new THREE.MeshBasicMaterial({ color: 0xffc070 });
+      g.add(instanced(ball(0.019, 8), m, list, false));
+      return m;
+    });
+    const haze = new THREE.Points(new THREE.BufferGeometry().setFromPoints(lamps[0].concat(lamps[1]).map((l) => new THREE.Vector3(...l.p))),
+      new THREE.PointsMaterial({ map: glowTexture(), color: 0xffa040, size: 0.24, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false }));
+    g.add(haze);
+    // A faceted golden star with a soft halo.
+    const star = new THREE.Shape();
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU + Math.PI / 2, rr = i % 2 ? 0.065 : 0.17; star[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); }
+    const top = piece(g, new THREE.ExtrudeGeometry(star, { depth: 0.01, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.05, bevelSegments: 1 }).translate(0, 0, -0.005), new THREE.MeshStandardMaterial({ color: 0xffd070, emissive: 0xc88818, emissiveIntensity: 1.1, metalness: 0.9, roughness: 0.18, flatShading: true }), 0, 3.06, 0);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffd070, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+    halo.position.set(0, 3.06, 0); halo.scale.setScalar(0.85); g.add(halo);
+    // Presents in patterned paper with proper ribbons.
+    [[-0.74, 0.62, 0, 0.36, 0.26, 0.5], [0.7, 0.72, 1, 0.3, 0.3, -0.4], [0.16, 1.02, 2, 0.24, 0.17, 0.25], [-0.3, 0.98, 1, 0.18, 0.2, -0.7], [0.98, 0.18, 3, 0.26, 0.2, 0.9]].forEach(([x, z, kind, w, h, ry]) => {
+      const box = sub(g, x, 0.05, z, ry);
+      const paper = plain(0xffffff, { map: wrapping(kind), roughness: 0.42, metalness: 0.12 });
+      const ribbon = kind === 1 ? satin : plain(0xf0c860, { roughness: 0.25, metalness: 0.7, emissive: 0x2a1c00 });
+      piece(box, beam(w, h, w * 0.86, 0.012, w), paper, 0, h / 2, 0);
+      for (const [bw, bd] of [[w * 0.15, w * 0.875], [w * 1.015, w * 0.15]]) piece(box, beam(bw, h * 1.02, bd, 0.004), ribbon, 0, h / 2, 0);
+      for (const s of [-1, 1]) {
+        piece(box, new THREE.TorusGeometry(w * 0.13, w * 0.035, 8, 18).scale(1.3, 0.75, 0.6), ribbon, s * w * 0.15, h + w * 0.08, 0, 0, 0, s * 0.45);
+        piece(box, beam(w * 0.3, 0.008, w * 0.09, 0.002), ribbon, s * w * 0.2, h + 0.012, w * 0.12, 0, s * -0.55, 0);
+      }
+    });
+    put(g, spill(0xffb860, 3.8, 0.3));
     ctx.tick((t, dt) => {
-      top.rotation.y = t * 1.1;
-      lit.color.setScalar(1.7 + Math.sin(t * 3.2) * 0.45);
-      if (dt > 0 && Math.random() < dt * 3) ctx.vfx.glints({ x: g.position.x + rand(-0.6, 0.6), y: rand(0.8, 2.8), z: g.position.z + rand(0, 0.6) }, pick([0xffe8a0, 0xffffff]), 2, 0.25, 0.3);
+      top.rotation.y = Math.sin(t * 0.7) * 0.5;
+      halo.material.opacity = 0.45 + Math.sin(t * 2.3) * 0.12;
+      lit.forEach((m, i) => m.color.setRGB(1, 0.66, 0.32).multiplyScalar(2.1 + Math.sin(t * 2.2 + i * Math.PI) * 0.75));
+      haze.material.opacity = 0.3 + Math.sin(t * 2.2) * 0.05;
+      if (dt > 0 && Math.random() < dt * 4) ctx.vfx.alpha.emit({ x: g.position.x + rand(-1.2, 1.2), y: rand(2.4, 3.4), z: g.position.z + rand(-0.8, 1), vx: rand(-0.12, 0.12), vy: rand(-0.55, -0.3), life: 4, s0: 0.055, s1: 0.04, color: 0xf4f9ff, alpha: 0.9, shape: SHAPE.glow });
+      if (dt > 0 && Math.random() < dt * 2) ctx.vfx.glints({ x: g.position.x + rand(-0.5, 0.5), y: rand(0.8, 2.6), z: g.position.z + rand(0.2, 0.7) }, 0xfff2c8, 1, 0.2, 0.2);
     });
   },
 
