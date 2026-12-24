@@ -1146,7 +1146,8 @@ try {
   loadSave();
   if (save.lang) setLang(save.lang);
   const app = new App();
-  window.__liskra = { app, save };
+  // A hook for the test scripts; the server release drops it.
+  if (typeof LISKRA_RELEASE === 'undefined') window.__liskra = { app, save };
   app.start().catch(fail);
 } catch (err) {
   fail(err);

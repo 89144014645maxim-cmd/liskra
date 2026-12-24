@@ -19,7 +19,7 @@ function load(id) {
   if (p) { cache.delete(id); cache.set(id, p); return p; }
   const out = audioOut();
   if (!out) return Promise.resolve(null);
-  p = fetch(`voice/${id}.mp3`)
+  p = fetch(`${window.LISKRA_VOICE || 'voice/'}${id}.mp3`)
     .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
     // The callback form also works on older iOS.
     .then((data) => new Promise((ok, fail) => out.ctx.decodeAudioData(data, ok, fail)))

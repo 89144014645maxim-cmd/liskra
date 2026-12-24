@@ -1,0 +1,51 @@
+# Apache: caching, types and the ready-compressed files.
+AddDefaultCharset utf-8
+AddType application/manifest+json .webmanifest
+AddType audio/mpeg .mp3
+AddType font/woff2 .woff2
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP:Accept-Encoding} br
+  RewriteCond %{REQUEST_FILENAME}.br -f
+  RewriteRule ^(.+)\.(html|js|css|webmanifest)$ $1.$2.br [L]
+  RewriteCond %{HTTP:Accept-Encoding} gzip
+  RewriteCond %{REQUEST_FILENAME}.gz -f
+  RewriteRule ^(.+)\.(html|js|css|webmanifest)$ $1.$2.gz [L]
+  RewriteRule ^$ index.html [L]
+</IfModule>
+
+<IfModule mod_mime.c>
+  RemoveType .br .gz
+  AddEncoding br .br
+  AddEncoding gzip .gz
+</IfModule>
+<FilesMatch "\.html\.(br|gz)$">
+  ForceType text/html
+</FilesMatch>
+<FilesMatch "\.js\.(br|gz)$">
+  ForceType text/javascript
+</FilesMatch>
+<FilesMatch "\.css\.(br|gz)$">
+  ForceType text/css
+</FilesMatch>
+<FilesMatch "\.webmanifest\.(br|gz)$">
+  ForceType application/manifest+json
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  <FilesMatch "\.(woff2|mp3)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.[0-9a-f]{10}\.(js|css)(\.br|\.gz)?$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "^(index\.html|sw\.js|manifest\.webmanifest)(\.br|\.gz)?$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(br|gz)$">
+    Header append Vary Accept-Encoding
+  </FilesMatch>
+</IfModule>

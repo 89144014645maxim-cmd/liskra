@@ -1,24 +1,12 @@
-// Bundles the game into one self-contained HTML per target platform.
+// Bundles the game into one self-contained HTML per target platform (portals and quick tests).
+// The release for one's own server is built by tools/release.mjs.
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync } from 'node:fs';
+import { styleSheet, banner } from './tools/shared.mjs';
 
-const fonts = [];
-const RANGES = {
-  cyrillic: 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116',
-  latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212',
-};
-for (const [pkg, family, weights] of [['rubik', 'Rubik', [500, 800]], ['unbounded', 'Unbounded', [900]]]) {
-  for (const w of weights) for (const [subset, range] of Object.entries(RANGES)) {
-    const data = readFileSync(`node_modules/@fontsource/${pkg}/files/${pkg}-${subset}-${w}-normal.woff2`).toString('base64');
-    fonts.push(`@font-face{font-family:${family};font-weight:${w === 500 ? '400 500' : w === 800 ? '600 800' : 900};font-display:swap;src:url(data:font/woff2;base64,${data}) format('woff2');unicode-range:${range}}`);
-  }
-}
-const css = fonts.join('\n') + readFileSync('src/ui/styles.css', 'utf8').replace(/\n\s*\n/g, '\n');
+const css = styleSheet((name, path) => `data:font/woff2;base64,${readFileSync(path).toString('base64')}`);
 const out = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', target: ['es2020', 'safari15'], write: false, legalComments: 'none' });
-// Third-party licences travel with every build.
-const notices = [['three.js', 'node_modules/three/LICENSE'], ['Rubik font', 'node_modules/@fontsource/rubik/LICENSE'], ['Unbounded font', 'node_modules/@fontsource/unbounded/LICENSE'], ['KayKit scenery models', 'third_party/KayKit-LICENSE.txt']]
-  .map(([name, file]) => `${name}\n${readFileSync(file, 'utf8')}`).join('\n\n');
-const js = `/*!\n${notices.replaceAll('*/', '* /')}\n*/\n` + out.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
+const js = banner + out.outputFiles[0].text.replace(/<\/script/g, '<\\/script');
 const template = readFileSync('src/template.html', 'utf8');
 
 const targets = {
