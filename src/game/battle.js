@@ -21,6 +21,9 @@ import { BOUNDS } from '../world/world.js';
 import { ENEMY, LEVELS, stageScale, endlessWave, rollPerks, lookOf, isCrowd } from './data.js';
 import { furQuality } from '../actors/fur.js';
 import { Gimmick, GIMMICKS, WARD } from './gimmicks.js';
+
+// How much speed is left after gum, and how far a bell carries.
+const GUM = 0.35, CHIME = 3;
 import { Props } from './props.js';
 import { ARENAS, goalOf, CAGE_SPOTS } from './arenas.js';
 import { Spirit } from '../actors/spirits.js';
@@ -106,6 +109,7 @@ export class Battle {
     this.reach = BOUNDS.z / 6.1;
     hero.vel.set(0, 0, 0);
     this.props = new Props(this);
+    this.strands = [];
     // The level's own stones are there before anyone arrives, so nobody spawns inside them.
     if (!this.endless && !this.titan) {
       const level = this.road ? (this.road.n * 7) % ARENAS.length : chapter * 5 + this.stage;
@@ -312,6 +316,8 @@ export class Battle {
     // Boss health grows gently: their stats already rise from island to island.
     const hpScale = rocky * (d.boss && this.road ? scale.hp * 0.72 : d.boss && !this.endless ? (isCrowd(this.chapter) ? 2.6 + (this.chapter - 5) * 0.4 : 1.3 + this.chapter * 0.42) : scale.hp);
     const atkScale = d.boss && this.road ? scale.atk * 0.8 : d.boss && !this.endless ? 1 + this.chapter * 0.22 : scale.atk;
+    if (d.scurry) c.run = Math.random() < 0.5 ? -1 : 1;
+    if (d.jack) c.hidden = true;
     Object.assign(c, { def: d, maxHp: Math.round(d.hp * hpScale), atk: Math.round(d.atk * atkScale), cd: d.cd + (Math.random() < 0.4 ? 1 : 0), burn: 0, hitCd: 0, bossTurns: 0 });
     // One creature of the elite's kind grows big, bright and tough.
     if (this.road?.elite === type && !this.eliteSpawned && this.wave === this.waves.length - 1) {
@@ -485,6 +491,7 @@ export class Battle {
     if (this.titan && this.turns >= TITAN_TURNS) return this.titanEnd();
     this.setState('aim');
     this.gimmick?.turn();
+    for (const e of this.alive()) if (e.def.jack) e.setShell(e.cd > 1 && e.frozen <= 0);
     this.spiritDone = false;
     this.combo = 0;
     this.app.ui.combo(0);
@@ -547,9 +554,10 @@ export class Battle {
     dmg *= 1 + Math.min(stones, 3) * 0.35;
     if (e.asleep && e.frozen <= 0) dmg *= 3;
     if (e.warded) dmg *= WARD;
+    if (e.def.jack && !e.hidden) dmg *= 1.5;
     if (e.phased) dmg *= 0.4;
     if (e.def.armor && e.frozen <= 0) dmg *= e.def.armor;
-    if (e.hidden) dmg *= 0.15;
+    if (e.hidden) dmg *= e.def.jack ? 0.4 : 0.15;
     if (e.def.boss) dmg *= 1 + this.stats.boss;
     return dmg;
   }
@@ -577,9 +585,10 @@ export class Battle {
       if (Math.abs(x) > BOUNDS.x - r) { x = Math.sign(x) * (BOUNDS.x - r); vx *= -1; bounces++; }
       if (Math.abs(z) > BOUNDS.z - r) { z = Math.sign(z) * (BOUNDS.z - r); vz *= -1; bounces++; }
       for (const e of this.alive()) {
-        if (e.under) continue;
+        if (e.under || (e.def.dodge && e.dodged !== this.turns + 1 && e.frozen <= 0)) continue;
         const ex = x - e.pos.x, ez = z - e.pos.z, d = Math.hypot(ex, ez), min = r + e.radius;
         if (d < min) {
+          if (e.def.sticky && e.frozen <= 0 && i * h - (lastHit.get(e) ?? -1) > 0.22) { vx *= GUM; vz *= GUM; }
           target = target || e;
           const nx = ex / d, nz = ez / d, dot = vx * nx + vz * nz;
           if (i * h - (lastHit.get(e) ?? -1) > 0.22) {
@@ -708,6 +717,7 @@ export class Battle {
         if (e.under) continue;
         const ex = p.x - e.pos.x, ez = p.z - e.pos.z, d = Math.hypot(ex, ez) || 0.001, min = r + e.radius;
         if (d >= min) continue;
+        if (e.def.dodge && this.dodge(e, v)) continue;
         const nx = ex / d, nz = ez / d, dot = v.x * nx + v.z * nz;
         if (dot < 0) { v.x -= 2 * dot * nx; v.z -= 2 * dot * nz; v.multiplyScalar(0.93); }
         p.x = e.pos.x + nx * min; p.z = e.pos.z + nz * min;
@@ -899,8 +909,88 @@ export class Battle {
       if (speed > 0.5) v.multiplyScalar(Math.min(MAX_SPEED * this.reach, speed * 1.45) / speed);
       sfx.boing();
     }
+    this.tricks(e);
     if (!e.dead && Math.random() < 0.2) this.chatter(e, 'say_ouch');
     if (this.has('chain') && this.combo % 4 === 0) this.chain(e, 3, this.power * 0.7, 'bolt');
+  }
+
+  // The answers of the island natives to being rammed.
+  tricks(e) {
+    const at = v3(e.pos.x, 0.7, e.pos.z), up = v3(e.pos.x, e.top, e.pos.z), V = this.vfx;
+    if (e.def.sticky && e.frozen <= 0 && !e.dead) {
+      this.hero.vel.multiplyScalar(GUM);
+      this.app.ui.floatText(up, t('stuck'), '#ff8ac8', 1.2);
+      this.strand(e);
+      sfx.voice('squeak', 0.5);
+    }
+    if (e.def.crumbly && e.bites < 3) {
+      e.bite();
+      V.debris(at, 14, 0.8, 0xc8782c);
+      sfx.crate();
+      this.heal(Math.round(this.maxHp * 0.04));
+      if (!e.dead) {
+        e.atk = Math.round(e.atk * 1.12);
+        this.chatter(e, 'say_bite');
+      }
+    }
+    if (e.def.chime && e.frozen <= 0 && e.rang !== this.turns) {
+      e.rang = this.turns;
+      e.ring();
+      sfx.reaction();
+      this.app.ui.floatText(up, t('chime'), '#8ad8ff', 1.4);
+      for (let i = 0; i < 3; i++) this.after(i * 0.12, () => V.ring(v3(at.x, 0.3, at.z), ELEMENTS.ice, 2.5 + i * 1.6, 0.55));
+      this.alive().filter((o) => o !== e && Math.hypot(o.pos.x - at.x, o.pos.z - at.z) < CHIME + o.radius).forEach((o, i) => this.after(0.1 + i * 0.06, () => {
+        if (o.dead) return;
+        o.hit((o.pos.x - at.x) * 0.3, (o.pos.z - at.z) * 0.3, 1);
+        this.damage(o, this.power * 0.6, { element: 'ice' });
+      }));
+    }
+  }
+
+  // Gum stretches from the fox back to where she got stuck.
+  strand(e) {
+    const mat = new THREE.MeshStandardMaterial({ color: 0xff5cac, emissive: 0x60103a, roughness: 0.2, transparent: true });
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 8).translate(0, 0.5, 0).rotateX(Math.PI / 2), mat);
+    this.scene.add(mesh);
+    this.strands.push({ mesh, e, t: 0 });
+  }
+
+  stepStrands(dt) {
+    for (let i = this.strands.length - 1; i >= 0; i--) {
+      const s = this.strands[i], h = this.hero.position;
+      s.t += dt;
+      const from = v3(s.e.pos.x, 0.55, s.e.pos.z), to = v3(h.x, 0.55, h.z), len = from.distanceTo(to);
+      s.mesh.position.copy(from);
+      s.mesh.lookAt(to);
+      const thin = Math.max(0.012, 0.13 / (1 + len));
+      s.mesh.scale.set(thin, thin, len);
+      s.mesh.material.opacity = 1 - Math.max(0, s.t - 0.6) * 3;
+      if (s.t > 0.93 || len > 5 || s.e.dead) {
+        this.scene.remove(s.mesh);
+        s.mesh.geometry.dispose(); s.mesh.material.dispose();
+        this.strands.splice(i, 1);
+      }
+    }
+  }
+
+  // The first ram of every turn finds only snow and laughter.
+  dodge(e, v) {
+    if (e.frozen > 0 || e.asleep) return false;
+    if (e.dodged === this.turns) return this.clock - e.dodgedAt < 0.5;
+    e.dodged = this.turns;
+    e.dodgedAt = this.clock;
+    const len = Math.hypot(v.x, v.z) || 1;
+    let nx = -v.z / len, nz = v.x / len;
+    if (Math.abs(e.pos.x + nx * 1.7) > BOUNDS.x - e.radius) { nx = -nx; nz = -nz; }
+    const x = clamp(e.pos.x + nx * 1.7, -BOUNDS.x + e.radius, BOUNDS.x - e.radius);
+    const z = clamp(e.pos.z + nz * 1.7, -BOUNDS.z + e.radius, BOUNDS.z - 3);
+    this.vfx.dust(v3(e.pos.x, 0.3, e.pos.z), 16, 0xeaf6ff, 1.2);
+    e.walk = v3(x - e.pos.x, 0, z - e.pos.z);
+    e.walkT = 0;
+    e.face?.react('tongue', 1.4);
+    this.app.ui.floatText(v3(e.pos.x, e.top, e.pos.z), t('miss'), '#bfe8ff', 1.3);
+    sfx.voice('wheee', 0.5);
+    return true;
   }
 
   // A speech bubble over a creature (or the fox).
@@ -957,7 +1047,8 @@ export class Battle {
       dmg *= e.def.armor;
       if (Math.random() < 0.4) this.app.ui.floatText(v3(e.pos.x, e.top, e.pos.z), t('blocked'), '#cfd8e8', 0.9);
     }
-    if (direct && e.hidden) dmg *= 0.15;
+    if (direct && e.hidden) dmg *= e.def.jack ? 0.4 : 0.15;
+    if (direct && e.def.jack && !e.hidden) dmg *= 1.5;
     if (e.def.boss) dmg *= 1 + this.stats.boss;
     const crit = direct && Math.random() < this.stats.crit;
     if (crit) {
@@ -2168,6 +2259,10 @@ export class Battle {
         if (k >= 1) { e.walk = null; e.body.position.y = 0; }
       }
       if (e.skate && !e.dead) this.stepSkate(e, dt);
+      if (e.def.scurry && !e.dead && !e.walk && e.frozen <= 0 && !e.bubble && (this.state === 'aim' || this.state === 'fly')) {
+        e.pos.x += e.run * 1.6 * dt;
+        if (Math.abs(e.pos.x) > BOUNDS.x - e.radius) { e.pos.x = Math.sign(e.pos.x) * (BOUNDS.x - e.radius); e.run *= -1; }
+      }
       if (e.slide) {
         e.pos.addScaledVector(e.slide, dt);
         e.slide.multiplyScalar(Math.exp(-7 * dt));
@@ -2218,6 +2313,7 @@ export class Battle {
     }
     this.props.update(dt);
     this.gimmick?.update(dt);
+    this.stepStrands(dt);
     this.updateShots(dt);
     this.spirit?.update(dt, this.clock, hp, hp.x > 0 ? -1 : 1);
 
@@ -2239,6 +2335,7 @@ export class Battle {
     this.dash = null;
     this.hero.scared = false;
     this.gimmick?.dispose();
+    this.strands.forEach((s) => { this.scene.remove(s.mesh); s.mesh.geometry.dispose(); s.mesh.material.dispose(); });
     this.props.dispose();
     [...(this.tongues || [])].forEach((tool) => this.dropTongue(tool));
     this.spirit?.dispose();

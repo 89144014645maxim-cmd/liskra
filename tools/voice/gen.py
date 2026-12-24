@@ -109,7 +109,9 @@ def lines():
             groups.setdefault((l['who'], l['mood']), []).append(l)
         for (who, mood), group in groups.items():
             if (who, mood) not in prompts:
-                prompts[who, mood] = base.create_voice_clone_prompt(ref_audio=f'refs/{who}-{mood}-{picks[f"{who}-{mood}"]}.wav', ref_text=REF[who, mood])
+                # A mood without a reference of its own borrows another of the same voice.
+                src = mood if f'{who}-{mood}' in picks else next(m for w, m in REF if w == who and f'{w}-{m}' in picks)
+                prompts[who, mood] = base.create_voice_clone_prompt(ref_audio=f'refs/{who}-{src}-{picks[f"{who}-{src}"]}.wav', ref_text=REF[who, src])
             group.sort(key=lambda l: len(l['text']))
             for i in range(0, len(group), 6):
                 part = group[i:i + 6]

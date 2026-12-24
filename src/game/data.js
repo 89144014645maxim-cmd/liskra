@@ -39,6 +39,13 @@ export const ENEMY = {
   raccoon: { hp: 48, atk: 7, cd: 2, move: 0.7, coins: 10, drummer: true },
   // Bubbles her friends; beat her and every bubble bursts.
   hare: { hp: 42, atk: 8, cd: 2, move: 0.9, coins: 10, conjurer: true },
+  // The natives of the big islands, each with a trick of its own.
+  gummy: { hp: 52, atk: 8, cd: 3, move: 0.4, coins: 8, sticky: true },
+  ginger: { hp: 66, atk: 8, cd: 2, move: 0.7, coins: 9, crumbly: true },
+  bell: { hp: 58, atk: 8, cd: 3, move: 0.3, coins: 9, chime: true, ranged: 'ice' },
+  tease: { hp: 28, atk: 8, cd: 2, move: 0.6, coins: 9, dodge: true },
+  mouse: { hp: 32, atk: 8, cd: 2, move: 0, coins: 8, scurry: true },
+  jack: { hp: 46, atk: 10, cd: 2, move: 0, coins: 11, jack: true },
   cap: { hp: 430, atk: 15, cd: 2, move: 0.3, coins: 60, boss: true, ranged: 'wind', minion: 'wisp' },
   yeti: { hp: 505, atk: 17, cd: 2, move: 0.3, coins: 80, boss: true, ranged: 'ice', minion: 'bat' },
   drake: { hp: 500, atk: 14, cd: 2, move: 0.3, coins: 100, boss: true, ranged: 'fire', minion: 'wisp' },
@@ -47,7 +54,7 @@ export const ENEMY = {
   // The giants of the big islands.
   frogking: { hp: 620, atk: 13, cd: 2, move: 0.3, coins: 250, boss: true, ranged: 'wind', minion: 'slime' },
   dreamer: { hp: 700, atk: 13, cd: 2, move: 0.3, coins: 300, boss: true, ranged: 'bolt', minion: 'wisp' },
-  nutcracker: { hp: 400, atk: 12, cd: 2, move: 0.3, coins: 400, boss: true, ranged: 'fire', minion: 'bomb' },
+  nutcracker: { hp: 360, atk: 12, cd: 2, move: 0.3, coins: 400, boss: true, ranged: 'fire', minion: 'bomb' },
 };
 
 const w = 'wisp', b = 'bat', s = 'shroom', g = 'golem', m = 'slime', h = 'ghost', p = 'puff', u = 'guard', o = 'moth', x = 'bomb', i = 'snowman', k = 'jelly', n = 'gift';
@@ -85,6 +92,22 @@ export const LEVELS = [
     [[w, x, o, x, w], [u, p, z, p, u], ['nutcracker', w, w]],
   ],
 ];
+
+// The newcomers of each big island take the place of plain shadelings, wave by wave.
+const NEWCOMERS = {
+  25: [[1, 'gummy'], [2, 'gummy', 'gummy']], 26: [[0, 'ginger'], [2, 'ginger', 'ginger']], 27: [[0, 'gummy', 'ginger'], [2, 'gummy']],
+  28: [[1, 'ginger', 'gummy'], [3, 'gummy', 'ginger']], 29: [[0, 'gummy'], [1, 'ginger', 'ginger'], [2, 'ginger']],
+  30: [[0, 'bell'], [2, 'bell', 'bell']], 31: [[0, 'tease'], [2, 'tease']], 32: [[0, 'bell', 'tease'], [2, 'bell']],
+  33: [[1, 'tease', 'bell'], [3, 'bell', 'tease']], 34: [[0, 'tease'], [1, 'bell', 'tease'], [2, 'bell']],
+  35: [[0, 'mouse'], [1, 'mouse', 'mouse'], [2, 'mouse']], 36: [[0, 'jack'], [1, 'jack'], [2, 'jack', 'jack']],
+  37: [[1, 'mouse'], [2, 'mouse']], 38: [[0, 'jack'], [1, 'mouse', 'jack'], [2, 'jack']], 39: [[0, 'mouse', 'jack'], [1, 'jack', 'mouse']],
+};
+for (const [id, waves] of Object.entries(NEWCOMERS)) {
+  for (const [wave, ...types] of waves) {
+    const list = LEVELS[Math.floor(id / 5)][id % 5][wave];
+    for (const type of types) { const i = list.indexOf('wisp'); if (i < 0) list.push(type); else list[i] = type; }
+  }
+}
 
 export const BOSS_OF = ['cap', 'yeti', 'drake', 'gloom', 'nib', 'frogking', 'dreamer', 'nutcracker'];
 // The first five islands tell the original story; endless modes keep to them.

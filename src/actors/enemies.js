@@ -7,6 +7,7 @@ import { Face, facePatch } from './face.js';
 import { paint, furMesh, furQuality } from './fur.js';
 import { Hero } from './hero.js';
 import { buildDrake } from './drake.js';
+import { newFoes } from './newfoes.js';
 import { softCone } from './hats.js';
 import { zTexture } from './foxActs.js';
 import { canvasTex, blobShadow, starTexture, SHAPE } from '../gfx/textures.js';
@@ -1600,6 +1601,8 @@ const BUILD = {
 
 const iceShard = crystalGeometry();
 
+
+Object.assign(BUILD, newFoes({ std, mesh, plush, gel, enemyFace, paws }));
 export class Creature {
   constructor(scene, vfx, type, biome = 0) {
     this.scene = scene;
