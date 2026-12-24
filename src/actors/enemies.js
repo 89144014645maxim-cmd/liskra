@@ -99,7 +99,7 @@ const PALETTE = {
 };
 
 // Fur layers for creatures: fewer than the fox wears, there can be six of them at once.
-const shells = (n = 10) => Math.min(n, furQuality.layers);
+const shells = (n = 10) => Math.min(n, furQuality.layers, furQuality.creatures);
 
 // Little feet turn a floating ball into somebody. Now and then one taps impatiently.
 function paws(e, color, spread, z) {
@@ -117,6 +117,18 @@ function plush(geo, color, { length = 0.035, density = 40, rim = 0xffffff, rimPo
   const c = new THREE.Color(color);
   paint(geo, (out) => out.copy(c), face ? (v) => (v.z > 0.08 ? 0.05 : 1) : undefined);
   return furMesh(geo, { length, density, rim, rimPower, layers: shells(8) });
+}
+
+function goldCrown() {
+  const gold = std(0xffc83a, { metalness: 0.9, roughness: 0.25, emissive: 0x533000 });
+  const crown = new THREE.Group();
+  crown.add(mesh(new THREE.CylinderGeometry(0.24, 0.27, 0.14, 24, 1, true), std(0xffc83a, { metalness: 0.9, roughness: 0.25, side: THREE.DoubleSide, emissive: 0x533000 })));
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * TAU;
+    crown.add(mesh(new THREE.ConeGeometry(0.065, 0.19, 8), gold, Math.cos(a) * 0.24, 0.15, Math.sin(a) * 0.24));
+    crown.add(mesh(new THREE.OctahedronGeometry(0.035), std(0xff3a6a, { emissive: 0xff1a4a, emissiveIntensity: 1.5 }), Math.cos(a) * 0.265, 0.01, Math.sin(a) * 0.265));
+  }
+  return crown;
 }
 
 const BUILD = {
@@ -284,6 +296,29 @@ const BUILD = {
       e.body.add(m);
     }
     e.radius = 1.3; e.top = 3.2;
+  },
+
+  // The frog who ate every sweet on the island, and grew to match.
+  frogking(e, biome, scene, vfx) {
+    BUILD.frog(e, biome, scene, vfx);
+    e.body.scale.setScalar(2.3);
+    const crown = goldCrown();
+    crown.position.set(0, 1.28, -0.12);
+    e.body.add(crown);
+    e.radius = 1.45; e.top = 3.2;
+  },
+
+  // The great sleeper who tucked the northern lights under her pillow.
+  dreamer(e, biome, scene, vfx) {
+    BUILD.sleeper(e, biome, scene, vfx);
+    e.body.scale.setScalar(2.2);
+    const moons = [0, 1, 2, 3, 4].map((i) => {
+      const m = mesh(new THREE.OctahedronGeometry(0.09), std(0xfff0a0, { emissive: 0xffc020, emissiveIntensity: 2.2 }));
+      e.body.add(m);
+      return m;
+    });
+    e.anim.push((t) => moons.forEach((m, i) => { const a = t * 0.9 + (i / 5) * TAU; m.position.set(Math.cos(a) * 0.95, 1.05 + Math.sin(t * 2 + i) * 0.14, Math.sin(a) * 0.95); m.rotation.y = t * 3; }));
+    e.radius = 1.5; e.top = 3.3;
   },
 
   // A snowman who refuses to stay broken: its head hops off and tries to rebuild.
@@ -1528,7 +1563,7 @@ export class Creature {
     this.squashNode = base;
     BUILD[type](this, biome, scene, vfx);
     // Small creatures are enlarged so their faces read on a phone screen.
-    const BOSS = ['cap', 'yeti', 'drake', 'gloom', 'nib'].includes(type);
+    const BOSS = ['cap', 'yeti', 'drake', 'gloom', 'nib', 'frogking', 'dreamer'].includes(type);
     this.baseScale = BOSS || type === 'owl' ? 1 : 1.3;
     this.radius *= this.baseScale;
     this.top *= this.baseScale;

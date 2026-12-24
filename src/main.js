@@ -24,7 +24,7 @@ import { Hero } from './actors/hero.js';
 import { Creature } from './actors/enemies.js';
 import { furQuality } from './actors/fur.js';
 import { Battle } from './game/battle.js';
-import { BOSS_OF, LEVELS, ISLANDS, LAST_LEVEL } from './game/data.js';
+import { BOSS_OF, LEVELS, ISLANDS, STORY_ISLANDS, FINALE, LAST_LEVEL } from './game/data.js';
 import { UI } from './ui/ui.js';
 import { Aura } from './actors/aura.js';
 import { titan, titanStart } from './game/season.js';
@@ -119,10 +119,14 @@ class App {
     this.renderer.setSize(w, h, false);
     this.post.setSize(Math.round(w * ratio), Math.round(h * ratio), this.tier === 'low' ? 0 : 4, this.tier !== 'low');
     this.camera.aspect = w / h;
-    const tan = Math.tan(THREE.MathUtils.degToRad(18));
-    // Fit the arena by width on tall screens and by length (with HUD margins) on wide ones.
-    this.dist = Math.max(4.55 / (tan * this.camera.aspect), 6.25 / tan);
+    this.fit();
     this.camera.updateProjectionMatrix();
+  }
+
+  // Fit the arena by width on tall screens and by length (with HUD margins) on wide ones.
+  fit() {
+    const tan = Math.tan(THREE.MathUtils.degToRad(18));
+    this.dist = Math.max((BOUNDS.x + 0.45) / (tan * this.camera.aspect), (BOUNDS.z + 0.15) / tan);
   }
 
   applyQuality() {
@@ -236,6 +240,7 @@ class App {
 
   loadWorld(chapter, time, home = false) {
     this.world.load(chapter, time, home);
+    this.fit();
     // After dark the spells become the main light source.
     this.vfx.lightBoost = 1 + this.world.night * 1.1;
     this.scene.environmentIntensity = (this.world.biome.env ?? 0.34) * 0.72;
@@ -537,7 +542,7 @@ class App {
     this.home.clear();
     this.pet?.setVisible(false);
     const road = opts.road ? roadStage(opts.road) : null;
-    const chapter = opts.titan ? BOSS_OF.indexOf(titan().boss) : road ? road.island : opts.endless ? Math.floor(rand(0, ISLANDS - 0.01)) : opts.chapter;
+    const chapter = opts.titan ? BOSS_OF.indexOf(titan().boss) : road ? road.island : opts.endless ? Math.floor(rand(0, STORY_ISLANDS - 0.01)) : opts.chapter;
     this.loadWorld(chapter, road ? road.time : opts.endless ? ['day', 'dusk', 'night'][Math.floor(rand(0, 2.99))] : timeOfStage(opts.stage));
     this.refreshForm();
     setMusicTheme(islandTheme(chapter), false);
@@ -678,7 +683,7 @@ class App {
     const win = { streak: save.streak, percent: Math.round(Math.min(STREAK_MAX, save.streak - 1) * STREAK_STEP * 100), lights: eventAdd(10 + stars * 3) };
     const loot = {};
     coins += bonusCoins;
-    const ending = id === LAST_LEVEL && !save.endingSeen;
+    const ending = id === FINALE && !save.endingSeen;
     save.stars[id] = Math.max(save.stars[id] || 0, stars);
     save.unlocked = Math.max(save.unlocked, Math.min(LAST_LEVEL, id + 1));
     save.coins += coins;

@@ -5,13 +5,13 @@ const { browser, page, errors } = await open();
 await page.waitForTimeout(2000);
 await manual(page);
 const noise = Number(process.argv[2] || 0.2);
-const ids = (process.argv[3] || [...Array(25).keys()].join(',')).split(',').map(Number);
+const ids = (process.argv[3] || [...Array(35).keys()].join(',')).split(',').map(Number);
 for (const id of ids) {
   const r = await page.evaluate(([id, noise]) => {
     const { app, save } = window.__liskra;
     app.post.render = () => {};
     app.watchFps = () => {};
-    Object.assign(save.seen, { intro: 1, drag: 1, orb: 1, react: 1, count: 1, cap_in: 1, yeti_in: 1, drake_in: 1, gloom_in: 1, cap_out: 1, yeti_out: 1, drake_out: 1, gloom_out: 1, s2: 1, s7: 1, s10: 1, s13: 1, s15: 1, dash: 1, s20: 1, s22: 1, nib_in: 1, nib_out: 1 });
+    Object.assign(save.seen, { intro: 1, drag: 1, orb: 1, react: 1, count: 1, cap_in: 1, yeti_in: 1, drake_in: 1, gloom_in: 1, cap_out: 1, yeti_out: 1, drake_out: 1, gloom_out: 1, s2: 1, s7: 1, s10: 1, s13: 1, s15: 1, dash: 1, s20: 1, s22: 1, nib_in: 1, nib_out: 1, s25: 1, s30: 1, frogking_in: 1, frogking_out: 1, dreamer_in: 1, dreamer_out: 1 });
     // Upgrades a player could afford by this stage.
     const lv = Math.min(50, Math.floor(id / 3));
     save.up = { power: lv, hp: lv, ult: Math.floor(lv / 2), luck: Math.floor(lv / 2) };
@@ -21,7 +21,7 @@ for (const id of ids) {
     save.lit = Object.fromEntries(sky.map((name, i) => [name, Math.floor(stars / 12) + (i < stars % 12 ? 1 : 0)]));
     const endless = id === 99;
     // Progression a player would have by now: companion, tails and island stars.
-    save.stars = Object.fromEntries(Array.from({ length: Math.min(25, endless ? 25 : id) }, (_, i) => [i, 2]));
+    save.stars = Object.fromEntries(Array.from({ length: Math.min(35, endless ? 35 : id) }, (_, i) => [i, 2]));
     const pets = ['ember', 'drop', 'leaf', 'frost', 'bee', 'star', 'nib'];
     save.spirit = id >= 2 ? pets[id % 7] : '';
     save.spirits = save.spirit ? { [save.spirit]: 1 + Math.floor(id / 6) } : {};

@@ -5,11 +5,14 @@ import { flames } from '../gfx/flame.js';
 import { TAU, clamp, lerp, seeded } from '../core/math.js';
 import { noiseData, runeTexture, glowTexture } from '../gfx/textures.js';
 import { model, modelSize, PAINT } from './models.js';
+import { candy, aurora } from './decor.js';
 
 // More sun and less fill than the biome tables say: deeper shade, brighter highlights.
 const SUN = 1.48, FILL = 0.52;
 
+// Half the width and depth of the arena. The big islands of the second story widen it.
 export const BOUNDS = { x: 4.1, z: 6.1 };
+const SMALL = { x: 4.1, z: 6.1 }, BIG = { x: 5.1, z: 7.5 };
 
 export const BIOMES = [
   { name: 'grove', sky: [0x0d4f7a, 0x8fe0c8], fog: 0x6fbfae, sun: [0xffe4b4, 2.3], hemi: [0xb8e4ff, 0x35521f, 0.78], stone: [160, 146, 112], mortar: [78, 112, 46], outer: [66, 118, 52], outer2: [102, 146, 54], cliff: 0x6a5238, abyss: [0x3f9ab0, 0xe8fff2], lava: 0, amb: 'pollen', curb: 0x7dffb0 },
@@ -17,6 +20,9 @@ export const BIOMES = [
   { name: 'canyon', sky: [0x2a0a2a, 0xff9648], fog: 0x8a3a30, sun: [0xffc292, 2.7], hemi: [0xffb892, 0x4a1a12, 1.0], stone: [142, 100, 80], mortar: [52, 24, 20], outer: [92, 46, 32], outer2: [132, 70, 40], cliff: 0x4a241c, abyss: [0x6a0a00, 0xffb030], lava: 1, amb: 'ember', curb: 0xffa040 },
   { name: 'citadel', sky: [0x0c0724, 0x5c4a9c], fog: 0x2e2458, sun: [0xddd2ff, 2.3], hemi: [0xb4a6ff, 0x2a2054, 1.15], stone: [122, 112, 160], mortar: [222, 180, 92], outer: [96, 86, 142], outer2: [138, 126, 186], cliff: 0x3a3060, abyss: [0x140d30, 0x7a68b8], lava: 0, amb: 'rain', curb: 0xc98cff },
   { name: 'shore', sky: [0x020a1e, 0x1a5a6a], fog: 0x17405a, sun: [0xd2ecff, 2.2], hemi: [0x9ad8ff, 0x1c2c4e, 1.15], stone: [86, 112, 138], mortar: [170, 206, 224], outer: [138, 170, 196], outer2: [184, 208, 230], cliff: 0x334466, abyss: [0x041830, 0x2c86a8], lava: 0, amb: 'snow', curb: 0x8affd8 },
+  // `like` names the island whose creatures, props and scenery models a new one borrows.
+  { name: 'candy', like: 0, big: true, decor: candy, sky: [0x7a4ab0, 0xffc8dc], fog: 0xe8a0c0, sun: [0xfff0d8, 2.2], hemi: [0xffe0f0, 0x8a4a6a, 0.85], stone: [224, 176, 168], mortar: [255, 240, 224], outer: [120, 196, 168], outer2: [172, 222, 190], cliff: 0x9a5a48, abyss: [0xc86aa0, 0xfff0f6], lava: 0, amb: 'pollen', curb: 0xff7ac0 },
+  { name: 'aurora', like: 1, big: true, decor: aurora, sky: [0x02041a, 0x2a4a9a], fog: 0x1c2a5e, sun: [0xc8e0ff, 1.8], hemi: [0x9ab8ff, 0x2a1c5a, 1.15], stone: [112, 132, 190], mortar: [190, 214, 255], outer: [120, 146, 200], outer2: [176, 200, 240], cliff: 0x3a3a78, abyss: [0x0a0830, 0x5a3aa8], lava: 0, amb: 'snow', curb: 0x66ffd0 },
 ];
 
 // Evening and night versions of a biome: same island, different light.
@@ -260,11 +266,18 @@ export class World {
     const night = time === 'night';
     this.night = night ? 1 : time === 'dusk' ? 0.5 : 0;
     this.biome = b;
+    const like = b.like ?? index;
+    // Home and the menus always use the small field.
+    Object.assign(BOUNDS, b.big && !home ? BIG : SMALL);
+    const dx = BOUNDS.x - SMALL.x, dz = BOUNDS.z - SMALL.z;
+    const sc = this.sun.shadow.camera;
+    sc.left = -7.5 - dx; sc.right = 7.5 + dx; sc.top = 10.5 + dz; sc.bottom = -10.5 - dz; sc.far = 34 + dz * 2;
+    sc.updateProjectionMatrix();
     const g = new THREE.Group();
     this.group = g;
     this.scene.add(g);
     this.scene.background = new THREE.Color(b.fog);
-    this.scene.fog = new THREE.Fog(b.fog, 34, 66);
+    this.scene.fog = new THREE.Fog(b.fog, 34 + dz * 7, 66 + dz * 7);
     this.sun.color.set(b.sun[0]); this.sun.intensity = b.sun[1] * SUN;
     this.hemi.color.set(b.hemi[0]); this.hemi.groundColor.set(b.hemi[1]); this.hemi.intensity = b.hemi[2] * FILL;
     this.rim.color.set(b.curb);
@@ -308,20 +321,20 @@ export class World {
     const floor = paintFloor(b, 7 + index);
     const { top, side } = islandGeometry();
     side.computeVertexNormals();
-    add(top, new THREE.MeshStandardMaterial({ map: floor.map, normalMap: floor.normalMap, normalScale: new THREE.Vector2(0.6, 0.6), roughness: index === 1 || index === 4 ? 0.5 : index === 3 ? 0.35 : 0.88, metalness: index === 3 ? 0.15 : 0 }), 0, 0, 0, false);
+    add(top, new THREE.MeshStandardMaterial({ map: floor.map, normalMap: floor.normalMap, normalScale: new THREE.Vector2(0.6, 0.6), roughness: like === 1 || like === 4 ? 0.5 : like === 3 ? 0.35 : 0.88, metalness: like === 3 ? 0.15 : 0 }), 0, 0, 0, false);
     add(side, std(b.cliff, { flatShading: true, side: THREE.DoubleSide }), 0, 0, 0, false);
 
     // Scenery from the model packs, recoloured for the island.
-    const paint = PAINT[index];
+    const paint = PAINT[like];
     const solid = std(0xffffff, { vertexColors: true, roughness: 0.82 });
     const windy = swaying(std(0xffffff, { vertexColors: true, roughness: 0.82 }), this.uniforms, { strength: 0.022 });
     // list: [x, z, height, turn?, lift?]
     const scatter = (name, list, mat = solid, shadow = true) => {
       if (!list.length) return;
       const tall = modelSize(name)[1];
-      instanced(model(name, paint, index), mat, list.length, (o, i) => {
+      instanced(model(name, paint, like), mat, list.length, (o, i) => {
         const [x, z, h, turn = r() * TAU, lift = 0] = list[i];
-        o.position.set(x, lift, z);
+        o.position.set(x + Math.sign(x) * dx, lift, z + Math.sign(z) * dz);
         o.rotation.y = turn;
         o.scale.setScalar(h / tall);
       }, shadow);
@@ -329,7 +342,7 @@ export class World {
 
     // Arena wall: what the fox bounces off is a real fence.
     const bx = BOUNDS.x + 0.22, bz = BOUNDS.z + 0.22;
-    const wall = index === 0 || index === 4 ? 'fence_wood_straight' : 'fence_stone_straight';
+    const wall = like === 0 || like === 4 ? 'fence_wood_straight' : 'fence_stone_straight';
     const [, tall, long] = modelSize(wall);
     const lengthwise = [];
     for (const [span, fixed, along] of [[bz * 2, -bx - 0.12, false], [bz * 2, bx + 0.12, false], [bx * 2, -bz - 0.12, true], [bx * 2, bz + 0.12, true]]) {
@@ -339,7 +352,7 @@ export class World {
         lengthwise.push({ x: along ? at : fixed, z: along ? fixed : at, turn: along ? Math.PI / 2 : 0, stretch: span / count / long, h: along && fixed > 0 ? 0.46 : 0.66 });
       }
     }
-    instanced(model(wall, paint, index), solid, lengthwise.length, (o, i) => {
+    instanced(model(wall, paint, like), solid, lengthwise.length, (o, i) => {
       const w = lengthwise[i];
       o.position.set(w.x, 0, w.z);
       o.rotation.y = w.turn;
@@ -348,7 +361,7 @@ export class World {
     const post = [];
     for (const x of [-bx - 0.12, bx + 0.12]) for (let i = 0; i <= 6; i++) post.push([x, -bz - 0.12 + (i / 6) * (bz * 2 + 0.24), i === 0 || i === 6]);
     for (const z of [-bz - 0.12, bz + 0.12]) for (let i = 1; i < 4; i++) post.push([-bx - 0.12 + (i / 4) * (bx * 2 + 0.24), z, false]);
-    instanced(new THREE.CylinderGeometry(0.11, 0.13, 1, 7).translate(0, 0.5, 0), std(index === 0 || index === 4 ? 0x8a5432 : index === 2 ? 0x7a5248 : index === 3 ? 0x7c74a8 : 0x8fa4c4, { flatShading: true }), post.length, (o, i) => {
+    instanced(new THREE.CylinderGeometry(0.11, 0.13, 1, 7).translate(0, 0.5, 0), std(like === 0 || like === 4 ? 0x8a5432 : like === 2 ? 0x7a5248 : like === 3 ? 0x7c74a8 : 0x8fa4c4, { flatShading: true }), post.length, (o, i) => {
       const [x, z, corner] = post[i];
       o.position.set(x, 0, z);
       o.scale.set(corner ? 1.5 : 1, corner ? 0.95 : z > bz ? 0.52 : 0.74, corner ? 1.5 : 1);
@@ -360,15 +373,15 @@ export class World {
     }
 
     // Vegetation: tapered blades around the paving, a few short ones between stones.
-    if (index !== 3) {
+    if (like !== 3) {
       const blade = new THREE.PlaneGeometry(0.085, 0.3, 1, 3).translate(0, 0.15, 0);
       const bp = blade.attributes.position;
       for (let i = 0; i < bp.count; i++) bp.setX(i, bp.getX(i) * (1 - (bp.getY(i) / 0.3) * 0.85));
       blade.computeVertexNormals();
       const nn = blade.attributes.normal;
       for (let i = 0; i < nn.count; i++) nn.setXYZ(i, 0, 0.92, 0.39);
-      const tones = [[0x2c5e32, 0x437a36, 0x5e9040], [0x9ab4da, 0xc4d8f4, 0x809ccc], [0x96542a, 0x743a1e, 0xb0723a], null, [0x8ab0c8, 0xaed2e4, 0x668ea8]][index];
-      instanced(blade, swaying(std(0xffffff, { side: THREE.DoubleSide, roughness: 0.7, emissive: 0x111408 }), this.uniforms, { strength: 0.22, push: true }), index === 0 ? 1900 : 800, (o, i) => {
+      const tones = [[0x2c5e32, 0x437a36, 0x5e9040], [0x9ab4da, 0xc4d8f4, 0x809ccc], [0x96542a, 0x743a1e, 0xb0723a], null, [0x8ab0c8, 0xaed2e4, 0x668ea8]][like];
+      instanced(blade, swaying(std(0xffffff, { side: THREE.DoubleSide, roughness: 0.7, emissive: 0x111408 }), this.uniforms, { strength: 0.22, push: true }), like === 0 ? 1900 : 800, (o, i) => {
         let x, z;
         if (i % 9 === 0) { x = (r() - 0.5) * BOUNDS.x * 2; z = (r() - 0.5) * BOUNDS.z * 2; o.scale.setScalar(0.45 + r() * 0.3); }
         else { [x, z] = outside(0.15); o.scale.set(1, 0.7 + r() * 0.9, 1); }
@@ -394,7 +407,7 @@ export class World {
         spots.push(home && Math.abs(x) < 3.6 ? [x, z - 5] : [x, z]);
       }
     };
-    sideSpots(16, 5.15, 6.7);
+    sideSpots(b.big ? 22 : 16, 5.15, 6.7);
 
     // The near side fills the bottom of a phone screen: low things only, nothing hides the fight.
     const near = [[-4.3, 7.5], [-2.9, 8.9], [4.2, 7.7], [2.7, 9.2], [-5.4, 8.9], [5.5, 9], [0.4, 10]];
@@ -404,17 +417,17 @@ export class World {
       [['tree_dead_small', 1.1], ['rock_single_C', 0.65]],
       [['rock_single_E', 0.6], ['lantern_standing', 0.8]],
       [['tree_pine_orange_small', 1.1], ['rock_single_E', 0.55]],
-    ][index];
+    ][like];
     small.forEach(([name, h], k) => scatter(name, near.filter((_, i) => i % 2 === k).map(([x, z]) => [x, z, h * (0.85 + r() * 0.35)])));
     scatter('rock_single_C', near.map(([x, z]) => [x + (r() - 0.5) * 1.6, z - 0.4 + r(), 0.22 + r() * 0.2]));
 
     // Distance: mountains on the far rim, hills before them.
     const back = home ? -3 : 0;
-    scatter('mountain_A_grass_trees', index === 0 ? [[-6.2, -12.4 + back, 4.6], [5.6, -12.8 + back, 3.8]] : []);
-    scatter('mountain_B_grass', index === 0 || index === 4 ? [[0.6, -14.5 + back, 5.2]] : [[-1.4, -14 + back, 6]]);
-    scatter('mountain_C', index === 0 ? [] : [[-6.4, -12.4 + back, 4.8], [5.2, -12.8 + back, 5.4]]);
-    scatter(index === 2 || index === 3 ? 'hills_A' : 'hills_B_trees', [[-3.4, -11.4 + back, 1.7], [3.2, -11.8 + back, 1.5]]);
-    scatter(index === 2 || index === 3 ? 'hills_A' : 'hills_C_trees', [[-7.6, -8.6, 1.8], [7.5, -9.4, 2], [7.8, 1.5, 1.5], [-7.9, 4, 1.4]]);
+    scatter('mountain_A_grass_trees', like === 0 ? [[-6.2, -12.4 + back, 4.6], [5.6, -12.8 + back, 3.8]] : []);
+    scatter('mountain_B_grass', like === 0 || like === 4 ? [[0.6, -14.5 + back, 5.2]] : [[-1.4, -14 + back, 6]]);
+    scatter('mountain_C', like === 0 ? [] : [[-6.4, -12.4 + back, 4.8], [5.2, -12.8 + back, 5.4]]);
+    scatter(like === 2 || like === 3 ? 'hills_A' : 'hills_B_trees', [[-3.4, -11.4 + back, 1.7], [3.2, -11.8 + back, 1.5]]);
+    scatter(like === 2 || like === 3 ? 'hills_A' : 'hills_C_trees', [[-7.6, -8.6, 1.8], [7.5, -9.4, 2], [7.8, 1.5, 1.5], [-7.9, 4, 1.4]]);
 
     // Clouds drift under and behind the floating island.
     const cloud = std(0xffffff, { vertexColors: true, roughness: 1, emissive: new THREE.Color(b.fog).multiplyScalar(0.35), transparent: true, opacity: 0.92 });
@@ -427,7 +440,10 @@ export class World {
       this.animators.push((t) => { c.position.x = x + Math.sin(t * 0.07 + i * 2.1) * 1.6; });
     }
 
-    if (index === 0) {
+    if (b.decor) {
+      const moved = spots.map(([x, z]) => [x + Math.sign(x) * dx, z + Math.sign(z) * dz]);
+      b.decor({ add, group: g, std, r, spots: moved, outside, dz, sway: (fn) => this.animators.push(fn) });
+    } else if (like === 0) {
       // Round trees in clumps of different kinds, with glowing mushrooms and flowers.
       const pick = (kind) => spots.filter((_, i) => i % 4 === kind);
       scatter('tree_single_A', pick(0).map(([x, z]) => [x, z, 2.5 + r() * 0.9]), windy);
@@ -445,7 +461,7 @@ export class World {
         const [x, z] = outside(0.5); o.position.set(x, 0.14 + r() * 0.1, z); o.scale.y = 0.45;
         return [0xe8dc78, 0xd890a8, 0xe8e8e0, 0x90b0d8][Math.floor(r() * 4)];
       });
-    } else if (index === 1) {
+    } else if (like === 1) {
       // Snow-laden pines and glowing ice crystals.
       scatter('tree_pine_orange_medium', spots.map(([x, z]) => [x, z, 2.2 + r() * 1.2]), windy);
       scatter('tree_pine_orange_small', spots.filter((_, i) => i % 2).map(([x, z]) => [x + Math.sign(x) * 0.8, z + 0.7, 1.3 + r() * 0.6]), windy);
@@ -461,7 +477,7 @@ export class World {
       instanced(lumpy(0.8, 2, 0.4, 0.7), std(0xeef6ff, { roughness: 0.6 }), 26, (o) => {
         const [x, z] = outside(1); o.position.set(x, -0.08, z); o.scale.set(1 + r(), 0.3 + r() * 0.2, 0.8 + r() * 0.6);
       });
-    } else if (index === 2) {
+    } else if (like === 2) {
       // Basalt columns, lava seams and charred trees.
       instanced(new THREE.CylinderGeometry(0.42, 0.48, 1, 6).translate(0, 0.5, 0), std(0x5a3228, { flatShading: true, roughness: 0.7 }), spots.length * 4, (o, i) => {
         const p = spots[Math.floor(i / 4)];
@@ -478,7 +494,7 @@ export class World {
       scatter('tree_dead_small', Array.from({ length: 7 }, () => [...outside(0.8), 1.1 + r() * 0.5]));
       scatter('tree_pine_yellow_medium', spots.filter((_, i) => i % 3 === 0).map(([x, z]) => [x + Math.sign(x) * 1.1, z - 0.6, 2 + r() * 0.8]), windy);
       scatter('tree_pine_orange_medium', spots.filter((_, i) => i % 3 === 1).map(([x, z]) => [x + Math.sign(x) * 1.1, z + 0.5, 1.8 + r() * 0.8]), windy);
-    } else if (index === 4) {
+    } else if (like === 4) {
       // The quiet shore: festive firs, snow drifts, shells and jars of kept memories.
       scatter('tree_pine_orange_medium', spots.map(([x, z], i) => [x, z, 2.5 * (0.75 + (i % 3) * 0.17) / 0.92]), windy);
       scatter('waterplant_A', Array.from({ length: 16 }, () => [...outside(0.5), 0.3 + r() * 0.2]), solid, false);
@@ -556,7 +572,7 @@ export class World {
 
     // Rune circle painted on the arena.
     this.rune = new THREE.MeshBasicMaterial({ map: runeTexture(), color: b.curb, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false });
-    add(new THREE.PlaneGeometry(6.4, 6.4).rotateX(-Math.PI / 2), this.rune, 0, 0.02, 0.4, false).receiveShadow = false;
+    add(new THREE.PlaneGeometry(6.4 + dx * 2, 6.4 + dx * 2).rotateX(-Math.PI / 2), this.rune, 0, 0.02, 0.4, false).receiveShadow = false;
 
     // Lanterns along the arena, lit towards evening.
     const posts = [];

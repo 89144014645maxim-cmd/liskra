@@ -1,4 +1,5 @@
 // Screens of the long progression: the constellation sky, charms and the star road.
+import { LAST_LEVEL } from '../game/data.js';
 import { t } from '../core/i18n.js';
 import { save } from '../core/save.js';
 import { sfx } from '../core/audio.js';
@@ -256,7 +257,7 @@ export const longScreens = {
     return `<nav class="navbar">
       ${item('home', 'home', t('home'), false, canBuild())}
       ${item('charms', 'charm', t('charms'), !roadOpen(), CHARMS.some((c) => charmReady(c.id)))}
-      <button class="nav big" data-a="play">${sticker('road')}<b class="disp">${t('play')}</b><small>${save.unlocked >= 25 ? `${t('stage')} ${save.road.stage}` : save.unlocked ? `${t('level')} ${Math.floor(save.unlocked / 5) + 1}-${(save.unlocked % 5) + 1}` : t('story')}</small></button>
+      <button class="nav big" data-a="play">${sticker('road')}<b class="disp">${t('play')}</b><small>${save.stars[LAST_LEVEL] ? `${t('stage')} ${save.road.stage}` : save.unlocked ? `${t('level')} ${Math.floor(save.unlocked / 5) + 1}-${(save.unlocked % 5) + 1}` : t('story')}</small></button>
       ${item('sky', 'sky', t('sky'), !skyOpen(), anyLight())}
       ${item('shop', 'shop', t('shopShort'), false, false)}
     </nav>`;

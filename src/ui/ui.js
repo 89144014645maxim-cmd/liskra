@@ -5,7 +5,7 @@ import { save, persist } from '../core/save.js';
 import { sfx, applyVolumes } from '../core/audio.js';
 import { speak, stopVoice, preload } from '../core/voice.js';
 import { icon } from './icons.js';
-import { LEVELS, PERKS, UPGRADES, UPGRADE_MAX, upgradeCost, DAILY } from '../game/data.js';
+import { LEVELS, PERKS, UPGRADES, UPGRADE_MAX, upgradeCost, DAILY, LAST_LEVEL } from '../game/data.js';
 import { SKINS } from '../actors/hero.js';
 import { ELEMENTS } from '../gfx/vfx.js';
 import { STORY } from '../game/story.js';
@@ -117,13 +117,13 @@ export class UI {
       <div class="floats right">
         ${ev ? side('event', 'event', fill('daysShort', ev.daysLeft), eventReady(), ev.winter ? ' winter' : '') : ''}
         ${lamp ? side('lamp', 'lamp', `+${lamp}`, true) : ''}
-        ${roadOpen() ? (save.unlocked >= 25 ? side('story', 'road', t('story'), false) : side('starroad', 'road', t('road'), !save.road.best)) : ''}
+        ${roadOpen() ? (save.stars[LAST_LEVEL] ? side('story', 'road', t('story'), false) : side('starroad', 'road', t('road'), !save.road.best)) : ''}
         ${roadOpen() ? side('titan', 'titan', t('titanShort'), titanReady() || (titan().left > 0 && titan().share < 1)) : ''}
         ${roadOpen() ? side('endless', 'abyss', t('endless'), false) : ''}
       </div>
       <div style="flex:1"></div>
       <div class="menu">
-        ${save.unlocked && save.unlocked < 25 ? this.goalHTML(nextGoal()) : ''}
+        ${save.unlocked && !save.stars[LAST_LEVEL] ? this.goalHTML(nextGoal()) : ''}
         ${skyOpen() ? this.formCard() : ''}
         ${this.dockHTML()}
       </div></div>`);
@@ -134,7 +134,7 @@ export class UI {
       if (a === 'play' || a === 'road') {
         analytics.step('play');
         // The story leads the way until it is told; then the road takes over.
-        if (save.unlocked >= 25) { this.wipe(); this.road(); }
+        if (save.stars[LAST_LEVEL]) { this.wipe(); this.road(); }
         else this.app.openMap();
       }
       if (a === 'starroad') { this.wipe(); this.road(); }

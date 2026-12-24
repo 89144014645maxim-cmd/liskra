@@ -201,7 +201,7 @@ export function chestProgress(chapter) {
 export const pageCount = () => Object.values(save.stars).filter((s) => s > 0).length;
 export const pageOpen = (i) => (save.stars[i] || 0) > 0;
 
-export const BEASTS = ['wisp', 'bat', 'shroom', 'golem', 'slime', 'ghost', 'puff', 'guard', 'moth', 'bomb', 'magpie', 'snowman', 'gift', 'jelly', 'penguin', 'mole', 'sleeper', 'frog', 'snail', 'cactus', 'raccoon', 'hare', 'cap', 'yeti', 'drake', 'gloom', 'nib'];
+export const BEASTS = ['wisp', 'bat', 'shroom', 'golem', 'slime', 'ghost', 'puff', 'guard', 'moth', 'bomb', 'magpie', 'snowman', 'gift', 'jelly', 'penguin', 'mole', 'sleeper', 'frog', 'snail', 'cactus', 'raccoon', 'hare', 'cap', 'yeti', 'drake', 'gloom', 'nib', 'frogking', 'dreamer'];
 const BOSSES = BOSS_OF;
 export const beastTiers = (type) => (BOSSES.includes(type) ? [[1, 150], [3, 400]] : type === 'magpie' ? [[1, 100], [5, 300]] : [[10, 80], [40, 250]]);
 export const meetBeast = (type) => {

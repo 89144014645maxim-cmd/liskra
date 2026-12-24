@@ -57,6 +57,26 @@ export const PAGES = [
     'The empty shelf', 'No jar carries the collector’s name. The shelf for its own memories is bare.'],
   ['Тишка', 'Он берёг чужое тепло, потому что своего ему никто не оставил. Теперь у него есть имя. А у тебя — мамины слова: «в темноте тебя тоже любят».',
     'Hush', 'It guarded other people’s warmth because no one had left it any. Now it has a name. And you have Mama’s words: “you are loved in the dark too”.'],
+  ['Пустая кондитерская', 'На полках ни крошки, только липкие следы с перепонками. Кто-то очень большой очень любит мармелад.',
+    'The empty sweet shop', 'Not a crumb on the shelves, only sticky webbed prints. Someone very big is very fond of jelly sweets.'],
+  ['Фантики', 'Дорожка из фантиков ведёт вглубь острова. Тишка собирает их и разглаживает: такие красивые.',
+    'Wrappers', 'A trail of wrappers leads inland. Hush picks them up and smooths them out: they are so pretty.'],
+  ['Карамельные клетки', 'Светлячков посадили в клетки из леденцов, чтобы не проболтались. Они всё равно всё рассказали.',
+    'Candy cages', 'The fireflies were locked in cages of rock candy so they would not tell. They told everything anyway.'],
+  ['Свита Сладкоежки', 'Вожак клянётся, что охраняет склад. Щёки у него в сахарной пудре.',
+    'The court of Sweet-Tooth', 'The leader swears he is guarding the store. His cheeks are covered in icing sugar.'],
+  ['Пир окончен', 'Жаб вернул два пряника и одну карамельку. Говорит, остальное очень просило его съесть.',
+    'The feast is over', 'The frog returned two gingerbread men and one caramel. He says the rest begged to be eaten.'],
+  ['Тёмный север', 'Над северным краем всегда играли огни. Теперь там только звёзды и чьё-то сопение.',
+    'The dark north', 'Lights always danced above the northern edge. Now there are only stars and somebody snoring.'],
+  ['Снежная почта', 'Снеговики носят письма: «Просим не шуметь. Спим». Подписи нет, только отпечаток лапы.',
+    'Snow mail', 'The snowmen deliver letters: “Please keep quiet. Sleeping.” No signature, only a paw print.'],
+  ['Поющие кристаллы', 'Кристаллы помнят, как звучало небо. Лискра подпевает и немного фальшивит.',
+    'Singing crystals', 'The crystals remember how the sky used to sound. Liskra sings along, a little off key.'],
+  ['Колыбельная', 'Мама когда-то пела ту же колыбельную, под которую теперь спит весь север.',
+    'The lullaby', 'Her mother once sang the very lullaby the whole north is sleeping to now.'],
+  ['Праздничная ночь', 'Сияние вернулось, и никто не остался без подарка. Даже тот, кто съел почти всё.',
+    'Holiday night', 'The lights are back and nobody is left without a present. Not even the one who ate nearly everything.'],
 ];
 
 // Short teasers on the map; a locked island keeps its secret.
@@ -66,4 +86,6 @@ export const TEASERS = [
   ['Что прячет дракон в своём кладе?', 'What does the drake hide in his hoard?'],
   ['Почему Мгла плакала?', 'Why was the Gloom crying?'],
   ['Кто зажёг второй огонь?', 'Who lit the second light?'],
+  ['Кто унёс все сладости?', 'Who carried off all the sweets?'],
+  ['Почему погасло небо?', 'Why did the sky go dark?'],
 ];

@@ -94,6 +94,31 @@ export const STORY = {
     ['owl', 'sad', 'Эти банки на берегу… Кто-то собирает воспоминания.', 'Those jars on the shore… Someone is collecting memories.'],
     ['fox', 'angry', 'Пусть вернёт! Это всё, что у меня от неё осталось.', 'They had better give it back! It is all I have left of her.'],
   ],
+  s25: [
+    ['owl', 'surprised', 'Беда! До праздника три дня, а все сладости с Конфетных островов пропали!', 'Trouble! Three days to the holiday, and every sweet on Candy Isle is gone!'],
+    ['fox', 'determined', 'Без пряников праздник не праздник. Идём!', 'No gingerbread, no holiday. Let’s go!'],
+    ['nib', 'surprised', 'А можно мне с вами? Я ещё ни разу не видел конфету.', 'May I come too? I have never seen a candy.'],
+  ],
+  frogking_in: [
+    ['fox', 'angry', 'Это ты съел все сладости?!', 'Did you eat all the sweets?!'],
+    ['owl', 'surprised', 'Судя по щекам и короне из пряника… да, это он.', 'Judging by those cheeks and the gingerbread crown… yes, he did.'],
+  ],
+  frogking_out: [
+    ['fox', 'happy', 'Отдавай, что осталось, и приходи к нам на праздник.', 'Hand back what is left, and come to our party.'],
+    ['owl', 'surprised', 'Смотрите… на севере гаснет небо!', 'Look… the sky is going dark in the north!'],
+  ],
+  s30: [
+    ['zarya', 'happy', 'Искорка моя, без сияния праздничная ночь будет тёмной.', 'My little spark, without the lights the holiday night will be dark.'],
+    ['fox', 'determined', 'Значит, вернём сияние.', 'Then we will bring the lights back.'],
+  ],
+  dreamer_in: [
+    ['fox', 'surprised', 'Она спит прямо на сиянии!', 'She is sleeping right on top of the lights!'],
+    ['owl', 'happy', 'Буди осторожно. Очень осторожно. Хотя… как получится.', 'Wake her gently. Very gently. Or… however it goes.'],
+  ],
+  dreamer_out: [
+    ['fox', 'happy', 'С праздником, соня!', 'Happy holidays, sleepyhead!'],
+    ['zarya', 'happy', 'Смотри, какое небо. Это всё ты.', 'Look at that sky. That was all you.'],
+  ],
   nib_in: [
     ['nib', 'surprised', 'Гости?.. Нет-нет. Гости уходят. А банки остаются.', 'Guests?.. No, no. Guests leave. Jars stay.'],
     ['fox', 'angry', 'Ты украл мамин голос!', 'You stole my Mama’s voice!'],

@@ -42,6 +42,8 @@ export function loadSave() {
   try { merge(JSON.parse(localStorage.getItem(KEY))); } catch { /* private mode: play without persistence */ }
   // Saves from before the fifth island stop at the old last level.
   if (save.unlocked === 19 && save.stars[19]) save.unlocked = 20;
+  // And before the big islands, at level twenty five.
+  if (save.unlocked === 24 && save.stars[24]) save.unlocked = 25;
   // Levels already won before the Keeper's path existed still count.
   if (!save.xp) save.xp = Object.keys(save.stars).length * 55;
 }

@@ -9,6 +9,7 @@ import { model, modelSize, PAINT } from '../world/models.js';
 import { SHAPE, blobShadow, glowTexture } from '../gfx/textures.js';
 import { sfx, buzz } from '../core/audio.js';
 import { save } from '../core/save.js';
+import { lookOf } from './data.js';
 import { Face, facePatch } from '../actors/face.js';
 import { t } from '../core/i18n.js';
 
@@ -144,7 +145,7 @@ export class Props {
     this.b = battle;
     this.scene = battle.scene;
     this.vfx = battle.vfx;
-    this.biome = battle.app.world.index;
+    this.biome = lookOf(battle.app.world.index);
     this.items = [];
     this.clock = 0;
     // Physical coins.

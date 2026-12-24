@@ -44,6 +44,9 @@ export const ENEMY = {
   drake: { hp: 500, atk: 14, cd: 2, move: 0.3, coins: 100, boss: true, ranged: 'fire', minion: 'wisp' },
   gloom: { hp: 500, atk: 14, cd: 2, move: 0.3, coins: 150, boss: true, ranged: 'gloom', minion: 'bat' },
   nib: { hp: 700, atk: 14, cd: 2, move: 0.3, coins: 200, boss: true, ranged: 'ice', minion: 'jar', forget: true },
+  // The giants of the big islands.
+  frogking: { hp: 620, atk: 13, cd: 2, move: 0.3, coins: 250, boss: true, ranged: 'wind', minion: 'slime' },
+  dreamer: { hp: 700, atk: 13, cd: 2, move: 0.3, coins: 300, boss: true, ranged: 'bolt', minion: 'wisp' },
 };
 
 const w = 'wisp', b = 'bat', s = 'shroom', g = 'golem', m = 'slime', h = 'ghost', p = 'puff', u = 'guard', o = 'moth', x = 'bomb', i = 'snowman', k = 'jelly', n = 'gift';
@@ -57,17 +60,42 @@ export const LEVELS = [
   [[[p, w, d], [c, p, w, b, p]], [[u, y, x], [f, o, p, q]], [[p, x, w, o, b], [u, g], [m, g, p, x]], [[g, h, x, b], [u, o, s], [u, g, p, x]], [[u, o, p], ['drake']]],
   [[[u, h, z, m], [o, p, d, x]], [[g, u, h], [x, p, o, b, h, p]], [[m, o, u], [g, u, h, x], [p, x, o, w, p, p]], [[u, m, h, o], [x, g, p], [u, g, h, p, x]], [[u, o], ['gloom']]],
   [[[i, w], [i, k, w]], [[n, a, q], [k, c, i]], [[i, n, h], [k, o, f], [i, x, k, d]], [[n, g, o], [i, i, k, x], [u, n, k, p, h]], [[i, k, n], ['nib']]],
+  // The second story: two big islands where creatures come in crowds.
+  [
+    [[w, w, w, w, m, w, w, w], [w, m, b, w, w, m, b, w], [p, w, w, m, q, w, w, p]],
+    [[m, w, f, w, m, w, y, w], [n, w, p, w, w, p, w, n, w], [r, m, w, b, b, w, m, w, a]],
+    [[w, w, q, x, w, w, m, w], [p, p, w, y, w, f, w, p, w], [m, q, w, r, b, w, z, b, w, w]],
+    [[n, w, w, m, w, a, w, w, n], [x, w, p, r, w, p, w, x, w], [y, m, f, w, w, m, q, w, w], [p, n, w, x, r, b, w, b, p, w]],
+    [[w, m, w, w, y, w, m, w], [p, n, w, f, w, p, n, w, w], ['frogking', m, w, w, m]],
+  ],
+  [
+    [[h, w, i, w, h, w, w, i], [w, k, w, h, d, w, k, w, w], [i, h, w, b, w, b, w, h, i]],
+    [[k, w, z, w, k, w, w, d, w], [i, u, w, h, o, w, h, u, i], [d, k, x, w, n, w, x, k, d]],
+    [[h, h, w, q, o, q, w, h, w], [i, w, k, c, w, c, k, w, i], [u, z, d, w, x, w, x, w, d, z]],
+    [[w, h, i, k, o, k, i, h, w], [g, w, p, d, w, d, p, w, g], [u, h, o, x, w, n, x, h, u, w], [i, k, g, h, p, o, p, h, k, i]],
+    [[h, w, k, w, i, w, k, w, h], [g, p, o, u, d, z, w, p, w, k], ['dreamer', h, w, w, h]],
+  ],
 ];
 
-export const BOSS_OF = ['cap', 'yeti', 'drake', 'gloom', 'nib'];
+export const BOSS_OF = ['cap', 'yeti', 'drake', 'gloom', 'nib', 'frogking', 'dreamer'];
+// The first five islands tell the original story; endless modes keep to them.
+export const STORY_ISLANDS = 5;
+export const FINALE = STORY_ISLANDS * 5 - 1;
+// The island whose palette the creatures and props of a later one share.
+export const lookOf = (chapter) => [0, 1, 2, 3, 4, 0, 1][chapter] ?? 0;
+export const isCrowd = (chapter) => chapter >= STORY_ISLANDS;
 export const ISLANDS = LEVELS.length;
 export const LAST_LEVEL = ISLANDS * 5 - 1;
 
 // The last island meets a fully grown fox, so it takes an extra step up.
-export const stageScale = (chapter, stage) => ({ hp: 1.1 + chapter * 0.72 + stage * 0.13 + (chapter === 4 ? 0.9 : 0), atk: 1.1 + chapter * 0.42 + stage * 0.07 });
+// Where creatures come in crowds, each one is frailer and hits more softly.
+export const stageScale = (chapter, stage) => ({
+  hp: (1.1 + chapter * 0.72 + stage * 0.13 + (chapter >= 4 ? 0.9 : 0)) * (isCrowd(chapter) ? 0.8 - stage * 0.02 : 1),
+  atk: (1.1 + chapter * 0.42 + stage * 0.07) * (isCrowd(chapter) ? 0.47 : 1),
+});
 
 export function endlessWave(n) {
-  if (n % 5 === 0) return BOSS_OF[(n / 5 - 1) % ISLANDS];
+  if (n % 5 === 0) return BOSS_OF[(n / 5 - 1) % STORY_ISLANDS];
   const pool = n < 3 ? [w, w, m] : n < 7 ? [w, b, s, m, h, x, u, i, q, z, a, c] : [w, b, s, g, m, h, p, u, o, x, i, k, 'gift', q, d, z, f, a, c, r, y];
   const count = Math.min(6, 2 + Math.floor(n / 2));
   return Array.from({ length: count }, () => pool[Math.floor(Math.random() * pool.length)]);

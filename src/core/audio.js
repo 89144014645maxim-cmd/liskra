@@ -221,7 +221,8 @@ const SONGS = [
     tune: [[19, _, 19, _, 19, _, _, _, 19, _, 16, _, 12, _, 14, _], [17, _, 16, _, 14, _, 12, _, 16, _, _, 19, _, _, 24, _]] },
 ];
 // Songs are listed with the home lullaby fifth, so the fifth island takes the last slot.
-export const islandTheme = (chapter) => (chapter >= HOME_THEME ? chapter + 1 : chapter);
+// The two later islands reuse the songs of the grove and the frost peaks.
+export const islandTheme = (chapter) => (chapter === 5 ? 0 : chapter === 6 ? 1 : chapter >= HOME_THEME ? chapter + 1 : chapter);
 export const HOME_THEME = 4;
 
 function startMusic() {

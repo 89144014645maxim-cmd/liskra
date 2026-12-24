@@ -658,3 +658,6 @@ h1,h2,h3,.disp{font-family:Unbounded,Rubik,system-ui,sans-serif;font-weight:900;
 .haul b{padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.12);font-size:18px;animation:flip .55s cubic-bezier(.2,1.6,.4,1) both}
 .haul b .ic{color:var(--gold)}
 .lootrow.wrap{flex-wrap:wrap;padding:4px 0 12px}
+
+.isle.b5{background:radial-gradient(130px 100px at 78% 24%,#fff0f888,transparent),linear-gradient(160deg,#ff8ac0,#8a3a8a)}
+.isle.b6{background:radial-gradient(160px 80px at 50% 4%,#5affd066,transparent),radial-gradient(120px 100px at 18% 70%,#c97aff66,transparent),linear-gradient(160deg,#2a4a9a,#0a0830)}

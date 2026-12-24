@@ -39,6 +39,8 @@ const snag = (x, y, s = 1) => at(x, y, s, `${shadow(0, 1, 14)}
 
 const tuft = (x, y, color) => `<path d="M${x} ${y} l3-9 l3 7 l3-12 l3 12 l3-7 l3 9z" fill="${color}"/>`;
 
+const lolly = (x, y, s, color) => at(x, y, s, `${shadow(0, 1, 14)}<rect x="-2.5" y="-34" width="5" height="35" rx="2" fill="#fff4e8"/><circle cy="-44" r="17" fill="#fff6ea"/><path d="M0-44 a4 4 0 0 1 8 0 a8 8 0 0 1-16 0 a12 12 0 0 1 24 0 a16 16 0 0 1-32 0" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`);
+
 const LANDS = [
   // Emerald grove
   () => `<path d="M0 116 Q60 78 130 104 T260 84 T360 96 V312 H0Z" fill="#2f9b62" opacity=".55"/>
@@ -81,10 +83,22 @@ const LANDS = [
     <path d="M310 220 V204 H334 V220Z" fill="#ffe27a"/><path d="M306 205 L322 190 L338 205Z" fill="#c8324a"/>
     <g transform="translate(44 168)"><path d="M-22 0 H22 L14 12 H-14Z" fill="#a8603a"/><path d="M0-2 V-34 L18-6Z" fill="#fff"/><path d="M-2-2 V-28 L-15-6Z" fill="#ffd0a0"/></g>
     ${rock(240, 296, 0.6, '#c89a6a')}${tuft(40, 286, '#4fb08a')}${tuft(342, 306, '#4fb08a')}`,
+  // Candy isle
+  () => `<path d="M0 112 Q70 70 150 100 T290 80 T360 92 V312 H0Z" fill="#ff9ac8" opacity=".5"/>
+    <path d="M0 220 Q90 180 190 222 T360 206 V312 H0Z" fill="#c86aa8" opacity=".6"/>
+    <path d="M0 290 Q110 262 220 290 T360 278 V312 H0Z" fill="#fff0f6" opacity=".85"/>
+    ${lolly(322, 80, 1, '#ff5a8a')}${lolly(352, 108, 0.7, '#5ad8ff')}${lolly(30, 182, 1.05, '#ffd23a')}${lolly(10, 146, 0.65, '#9aff7a')}${lolly(326, 288, 1.1, '#c98cff')}
+    ${mushroom(276, 298, 1)}${mushroom(74, 200, 0.75)}${crystal(264, 120, 0.6, '#ffd0ec', '#ff7ac0')}${tuft(150, 300, '#7ae8b8')}${tuft(230, 262, '#7ae8b8')}`,
+  // Aurora edge
+  () => `<path d="M-10 40 Q80 4 170 44 T370 26" fill="none" stroke="#46ffc8" stroke-width="16" opacity=".4" stroke-linecap="round"/>
+    <path d="M-10 70 Q100 34 200 76 T370 54" fill="none" stroke="#c97aff" stroke-width="10" opacity=".4" stroke-linecap="round"/>
+    <path d="M0 230 Q80 196 190 236 T360 214 V312 H0Z" fill="#6a8ae8" opacity=".4"/>
+    <path d="M0 290 Q120 262 230 290 T360 272 V312 H0Z" fill="#cfe0ff" opacity=".55"/>
+    ${pine(330, 108, 0.85)}${pine(30, 206, 1)}${pine(322, 290, 1.05)}${crystal(262, 296, 1.3, '#9affe0', '#2ac89a')}${crystal(24, 140, 0.9, '#e4c8ff', '#9a7ae8')}${crystal(318, 190, 1.1)}${crystal(150, 304, 0.8, '#ffc0e8', '#ff6ac0')}`,
 ];
 
 // Leaves, snow, sparks, wisps and bubbles.
-const DRIFT = ['leaf', 'snow', 'ember', 'wisp', 'bubble'];
+const DRIFT = ['leaf', 'snow', 'ember', 'wisp', 'bubble', 'leaf', 'snow'];
 
 export function scenery(chapter, alive) {
   const i = chapter % LANDS.length;

@@ -2,7 +2,7 @@
 // Strands bend with inertia (uSway), catch a rim light and are lighter at the tips.
 import * as THREE from 'three';
 
-export const furQuality = { layers: 16 };
+export const furQuality = { layers: 16, creatures: 16 };
 
 export function paint(geo, colorFn, furFn) {
   const p = geo.attributes.position, n = geo.attributes.normal;

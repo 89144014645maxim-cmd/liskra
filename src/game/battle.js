@@ -18,7 +18,8 @@ import { Creature } from '../actors/enemies.js';
 import { ELEMENTS, Trail } from '../gfx/vfx.js';
 import { SHAPE, starTexture } from '../gfx/textures.js';
 import { BOUNDS } from '../world/world.js';
-import { ENEMY, LEVELS, stageScale, endlessWave, rollPerks } from './data.js';
+import { ENEMY, LEVELS, stageScale, endlessWave, rollPerks, lookOf, isCrowd } from './data.js';
+import { furQuality } from '../actors/fur.js';
 import { Props } from './props.js';
 import { ARENAS, goalOf, CAGE_SPOTS } from './arenas.js';
 import { Spirit } from '../actors/spirits.js';
@@ -96,8 +97,12 @@ export class Battle {
     hero.setVisible(true);
     hero.setState('idle');
     hero.root.scale.setScalar(hero.size);
-    hero.setPosition(0, 4.2);
-    hero.setElement(['fire', 'ice', 'fire', 'bolt', 'ice'][chapter] || 'fire');
+    hero.setPosition(0, BOUNDS.z - 1.9);
+    hero.setElement(['fire', 'ice', 'fire', 'bolt', 'ice', 'fire', 'bolt'][chapter] || 'fire');
+    // A crowd wears thinner fur, so that a phone keeps up.
+    furQuality.creatures = isCrowd(chapter) ? 5 : 16;
+    // The throw carries further on a longer field.
+    this.reach = BOUNDS.z / 6.1;
     hero.vel.set(0, 0, 0);
     this.props = new Props(this);
     // The level's own stones are there before anyone arrives, so nobody spawns inside them.
@@ -281,7 +286,7 @@ export class Battle {
     let best = null, bestScore = -1;
     for (let i = 0; i < 24; i++) {
       const x = rand(-BOUNDS.x + radius, BOUNDS.x - radius);
-      const z = rand(-BOUNDS.z + radius + 0.4, 1.6);
+      const z = rand(-BOUNDS.z + radius + 0.4, BOUNDS.z - 4.5);
       let score = Math.hypot(x - this.hero.position.x, z - this.hero.position.z) - 1;
       for (const e of this.alive()) score = Math.min(score, Math.hypot(x - e.pos.x, z - e.pos.z) - e.radius - radius);
       for (const p of this.props?.items || []) score = Math.min(score, Math.hypot(x - p.x, z - p.z) - (p.flat && p.zone ? 0.5 : p.radius) - radius);
@@ -294,15 +299,15 @@ export class Battle {
   spawn(type, where = null) {
     const d = ENEMY[type];
     const scale = this.road ? this.roadStrength() : this.endless ? { hp: 1 + this.wave * 0.18 + this.wave ** 2 * 0.012, atk: 1 + this.wave * 0.09 + this.wave ** 2 * 0.006 } : stageScale(this.chapter, this.stage);
-    const biome = this.endless ? this.app.world.index : this.chapter;
+    const biome = lookOf(this.endless ? this.app.world.index : this.chapter);
     const c = new Creature(this.scene, this.vfx, type, biome);
     if (this.titan && d.boss) { c.baseScale *= 1.22; c.radius *= 1.18; c.top *= 1.2; }
-    const [x, z] = where || (d.boss ? [0, -3.2] : this.freeSpot(c.radius));
+    const [x, z] = where || (d.boss ? [0, 2.9 - BOUNDS.z] : this.freeSpot(c.radius));
     c.pos.set(x, 0, z);
     // Boulders make shots harder to line up, so their levels get slightly softer creatures.
     const rocky = this.props.items.some((p) => p.heavy) ? 0.9 : 1;
     // Boss health grows gently: their stats already rise from island to island.
-    const hpScale = rocky * (d.boss && this.road ? scale.hp * 0.72 : d.boss && !this.endless ? 1.3 + this.chapter * 0.42 : scale.hp);
+    const hpScale = rocky * (d.boss && this.road ? scale.hp * 0.72 : d.boss && !this.endless ? (isCrowd(this.chapter) ? 2.6 + (this.chapter - 5) * 0.4 : 1.3 + this.chapter * 0.42) : scale.hp);
     const atkScale = d.boss && this.road ? scale.atk * 0.8 : d.boss && !this.endless ? 1 + this.chapter * 0.22 : scale.atk;
     Object.assign(c, { def: d, maxHp: Math.round(d.hp * hpScale), atk: Math.round(d.atk * atkScale), cd: d.cd + (Math.random() < 0.4 ? 1 : 0), burn: 0, hitCd: 0, bossTurns: 0 });
     // One creature of the elite's kind grows big, bright and tough.
@@ -552,7 +557,7 @@ export class Battle {
   }
 
   preview(dx, dz, power) {
-    const speed = MAX_SPEED * lerp(0.35, 1, power);
+    const speed = MAX_SPEED * this.reach * lerp(0.35, 1, power);
     let x = this.hero.position.x, z = this.hero.position.z, vx = dx * speed, vz = dz * speed;
     const r = this.radius, path = [];
     let bounces = 0, travelled = 0, target = null;
@@ -630,7 +635,7 @@ export class Battle {
     if (power < 0.12) { this.cancelAim(); if (power < 0.04) this.hero.pet(); return; }
     analytics.step('shot');
     const len = Math.hypot(dx, dz) || 1;
-    const speed = MAX_SPEED * lerp(0.35, 1, power);
+    const speed = MAX_SPEED * this.reach * lerp(0.35, 1, power);
     this.hero.vel.set((dx / len) * speed, 0, (dz / len) * speed);
     this.setState('fly');
     this.turns++;
@@ -882,7 +887,7 @@ export class Battle {
     } else if (e.hidden && !e.dead) {
       // The closed shell is a springboard.
       const v = this.hero.vel, speed = Math.hypot(v.x, v.z);
-      if (speed > 0.5) v.multiplyScalar(Math.min(MAX_SPEED, speed * 1.45) / speed);
+      if (speed > 0.5) v.multiplyScalar(Math.min(MAX_SPEED * this.reach, speed * 1.45) / speed);
       sfx.boing();
     }
     if (!e.dead && Math.random() < 0.2) this.chatter(e, 'say_ouch');
@@ -1348,7 +1353,7 @@ export class Battle {
       if (e.cd > 0) { this.after(delay, () => !e.dead && this.advance(e)); continue; }
       e.cd = e.def.cd;
       this.after(delay, () => !e.dead && this.enemyAttack(e));
-      delay += e.def.boss ? 1.1 : 0.45;
+      delay += e.def.boss ? 1.1 : isCrowd(this.chapter) ? 0.22 : 0.45;
     }
     this.after(delay + 0.8, () => {
       if (this.state !== 'enemy') return;

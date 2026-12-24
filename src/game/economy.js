@@ -34,7 +34,7 @@ export function spend(place) {
 export function backfill() {
   let n = 0;
   if (save.unlocked > 0) n += grantOnce('intro', 2);
-  for (let c = 0; c < 5; c++) if (save.stars[c * 5 + 4]) n += grantOnce(`boss${c}`, 1);
+  for (let c = 0; c < 7; c++) if (save.stars[c * 5 + 4]) n += grantOnce(`boss${c}`, 1);
   if (save.seen.react) n += grantOnce('learn_react', 1);
   if (save.seen.dash) n += grantOnce('learn_dash', 1);
   if (save.endingSeen) n += grantOnce('ending', 3);
