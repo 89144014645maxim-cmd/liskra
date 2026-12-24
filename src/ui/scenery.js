@@ -41,6 +41,9 @@ const tuft = (x, y, color) => `<path d="M${x} ${y} l3-9 l3 7 l3-12 l3 12 l3-7 l3
 
 const lolly = (x, y, s, color) => at(x, y, s, `${shadow(0, 1, 14)}<rect x="-2.5" y="-34" width="5" height="35" rx="2" fill="#fff4e8"/><circle cy="-44" r="17" fill="#fff6ea"/><path d="M0-44 a4 4 0 0 1 8 0 a8 8 0 0 1-16 0 a12 12 0 0 1 24 0 a16 16 0 0 1-32 0" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`);
 
+const toyBlock = (x, y, s, color) => at(x, y, s, `${shadow(0, 1, 16)}<rect x="-14" y="-27" width="28" height="28" rx="4" fill="${color}" stroke="#fff4dc" stroke-width="3"/><path d="M0-21 l3 6 7 1 -5 5 1 7 -6-3 -6 3 1-7 -5-5 7-1z" fill="#fff4dc"/>`);
+const cogwheel = (x, y, s) => at(x, y, s, `<g fill="none" stroke="#ffc83a"><circle cy="-18" r="15" stroke-width="8" stroke-dasharray="6 5.78"/><circle cy="-18" r="10" stroke-width="6"/></g>`);
+
 const LANDS = [
   // Emerald grove
   () => `<path d="M0 116 Q60 78 130 104 T260 84 T360 96 V312 H0Z" fill="#2f9b62" opacity=".55"/>
@@ -95,10 +98,16 @@ const LANDS = [
     <path d="M0 230 Q80 196 190 236 T360 214 V312 H0Z" fill="#6a8ae8" opacity=".4"/>
     <path d="M0 290 Q120 262 230 290 T360 272 V312 H0Z" fill="#cfe0ff" opacity=".55"/>
     ${pine(330, 108, 0.85)}${pine(30, 206, 1)}${pine(322, 290, 1.05)}${crystal(262, 296, 1.3, '#9affe0', '#2ac89a')}${crystal(24, 140, 0.9, '#e4c8ff', '#9a7ae8')}${crystal(318, 190, 1.1)}${crystal(150, 304, 0.8, '#ffc0e8', '#ff6ac0')}`,
+  // Clockwork workshop
+  () => `<circle cx="296" cy="52" r="30" fill="#fff6e0"/><path d="M296 52 V32 M296 52 L292 28" stroke="#3a2440" stroke-width="4" stroke-linecap="round"/><circle cx="296" cy="52" r="30" fill="none" stroke="#ffc83a" stroke-width="5"/>
+    <path d="M0 226 Q90 196 180 228 T360 214 V312 H0Z" fill="#8a3a5a" opacity=".65"/>
+    <path d="M0 292 Q110 270 220 294 T360 280 V312 H0Z" fill="#f0d0a0" opacity=".8"/>
+    ${toyBlock(322, 96, 1, '#e8485a')}${toyBlock(322, 72, 0.75, '#3a9ae8')}${toyBlock(28, 186, 1.1, '#50b860')}${toyBlock(12, 144, 0.7, '#f0a830')}${toyBlock(324, 288, 1.2, '#9a68d8')}
+    ${cogwheel(262, 120, 0.8)}${cogwheel(46, 120, 0.6)}${cogwheel(276, 292, 1)}${cogwheel(150, 306, 0.6)}`,
 ];
 
 // Leaves, snow, sparks, wisps and bubbles.
-const DRIFT = ['leaf', 'snow', 'ember', 'wisp', 'bubble', 'leaf', 'snow'];
+const DRIFT = ['leaf', 'snow', 'ember', 'wisp', 'bubble', 'leaf', 'snow', 'ember'];
 
 export function scenery(chapter, alive) {
   const i = chapter % LANDS.length;

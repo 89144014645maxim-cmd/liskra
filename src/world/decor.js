@@ -75,6 +75,93 @@ export function candy({ add, group, std, r, spots, outside, sway }) {
   }
 }
 
+// A toy workshop on holiday eve: towers of blocks, presents, turning cogs, a train and the clock.
+export function toys({ add, group, std, r, spots, outside, sway, dz }) {
+  const paints = [0xe8485a, 0x3a9ae8, 0xf0a830, 0x50b860, 0x9a68d8];
+  const mats = paints.map((c) => std(c, { roughness: 0.4 }));
+  const cream = std(0xfff4dc, { roughness: 0.5 });
+  const gold = std(0xffc83a, { metalness: 0.85, roughness: 0.3, emissive: 0x3a2400 });
+  const cube = new THREE.BoxGeometry(1, 1, 1);
+  const cogShape = new THREE.Shape();
+  for (let i = 0; i <= 48; i++) {
+    const a = (i / 48) * TAU, rad = i % 4 < 2 ? 1 : 0.78;
+    cogShape[i ? 'lineTo' : 'moveTo'](Math.cos(a) * rad, Math.sin(a) * rad);
+  }
+  cogShape.holes.push(new THREE.Path().absarc(0, 0, 0.3, 0, TAU, true));
+  const cog = new THREE.ExtrudeGeometry(cogShape, { depth: 0.22, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 });
+  spots.forEach(([x, z], i) => {
+    if (i % 3 === 0) {
+      let y = 0;
+      for (let k = 0; k < 2 + (i % 2); k++) {
+        const s = 1 - k * 0.2;
+        const m = add(cube, mats[(i + k) % 5], x, y + s / 2, z);
+        m.scale.setScalar(s); m.rotation.y = (r() - 0.5) * 0.7;
+        y += s;
+      }
+    } else if (i % 3 === 1) {
+      const s = 0.8 + r() * 0.6;
+      add(cube, mats[i % 5], x, s / 2, z).scale.setScalar(s);
+      add(cube, cream, x, s / 2, z).scale.set(s * 1.03, s * 1.03, s * 0.18);
+      add(cube, cream, x, s / 2, z).scale.set(s * 0.18, s * 1.04, s * 1.04);
+      for (const side of [-1, 1]) add(new THREE.TorusGeometry(s * 0.16, s * 0.06, 8, 16), cream, x + side * s * 0.14, s * 1.1, z).rotation.z = side * 0.7;
+    } else {
+      const size = 0.7 + r() * 0.6;
+      const m = add(cog, gold, x, size + 0.1, z);
+      m.scale.setScalar(size);
+      const dir = i % 2 ? 1 : -1;
+      sway((t) => { m.rotation.z = t * 0.5 * dir; });
+    }
+  });
+  const ball = new THREE.SphereGeometry(0.3, 20, 14);
+  for (let i = 0; i < 22; i++) {
+    const [x, z] = outside(0.7);
+    add(ball, mats[i % 5], x, 0.22, z).scale.setScalar(0.5 + r() * 0.7);
+  }
+  // The clock tower, one minute short of midnight.
+  const at = -12.5 - dz;
+  add(cube, std(0x8a3a4a, { roughness: 0.7 }), 0, 2.4, at).scale.set(3, 4.8, 1.6);
+  add(new THREE.ConeGeometry(2.5, 2, 4), std(0x2a6a7a, { roughness: 0.5 }), 0, 5.8, at).rotation.y = Math.PI / 4;
+  const dial = painted(256, 256, (g) => {
+    g.fillStyle = '#fff6e0'; g.beginPath(); g.arc(128, 128, 124, 0, TAU); g.fill();
+    g.strokeStyle = '#c8902a'; g.lineWidth = 12; g.stroke();
+    g.fillStyle = '#3a2440';
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; g.beginPath(); g.arc(128 + Math.cos(a) * 98, 128 + Math.sin(a) * 98, i % 3 ? 6 : 11, 0, TAU); g.fill(); }
+    g.strokeStyle = '#3a2440'; g.lineCap = 'round';
+    g.lineWidth = 13; g.beginPath(); g.moveTo(128, 128); g.lineTo(128, 62); g.stroke();
+    g.lineWidth = 8; g.beginPath(); g.moveTo(128, 128); g.lineTo(119, 42); g.stroke();
+  });
+  add(new THREE.CircleGeometry(1.25, 48), new THREE.MeshBasicMaterial({ map: dial, transparent: true }), 0, 3.4, at + 0.82, false);
+  const pendulum = new THREE.Group();
+  pendulum.position.set(0, 1.9, at + 0.9);
+  const rod = add(new THREE.CylinderGeometry(0.05, 0.05, 1.2, 8), gold, 0, -0.6, 0);
+  const bob = add(new THREE.SphereGeometry(0.28, 20, 14), gold, 0, -1.25, 0);
+  pendulum.add(rod, bob);
+  group.add(pendulum);
+  sway((t) => { pendulum.rotation.z = Math.sin(t * 2.2) * 0.45; });
+  // A toy train on its way round behind the far wall.
+  const track = -9.3 - dz;
+  for (const s of [-0.22, 0.22]) add(cube, gold, 0, 0.06, track + s).scale.set(20, 0.06, 0.06);
+  const cars = [0, 1, 2, 3].map((i) => {
+    const car = new THREE.Group();
+    car.add(add(cube, mats[i], 0, 0.55, 0));
+    car.children[0].scale.set(1.05, i ? 0.55 : 0.8, 0.7);
+    if (!i) car.add(add(new THREE.CylinderGeometry(0.14, 0.18, 0.5, 14), gold, 0.3, 1.15, 0));
+    else { const load = add(cube, mats[(i + 2) % 5], 0, 1, 0); load.scale.setScalar(0.38); load.rotation.y = i; car.add(load); }
+    for (const [wx, wz] of [[-0.35, 0.3], [0.35, 0.3], [-0.35, -0.3], [0.35, -0.3]]) car.add(add(new THREE.CylinderGeometry(0.17, 0.17, 0.1, 16).rotateX(Math.PI / 2), cream, wx, 0.2, wz));
+    car.position.z = track;
+    group.add(car);
+    return car;
+  });
+  sway((t) => cars.forEach((car, i) => { car.position.x = ((t * 1.6 - i * 1.25 + 40) % 20) - 10; }));
+  // Strings of party lights sagging between the posts.
+  const bulb = new THREE.SphereGeometry(0.09, 10, 8);
+  const glows = paints.map((c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(1.9) }));
+  for (let i = 0; i < 60; i++) {
+    const u = (i % 20) / 19, z = -7.5 - dz - Math.floor(i / 20) * 1.6, x = -8 + u * 16;
+    add(bulb, glows[i % 5], x, 3.1 - Math.sin(u * Math.PI * 4) ** 2 * 0.5 + Math.floor(i / 20) * 0.5, z, false);
+  }
+}
+
 // Giant singing crystals, garlanded pines, sky lanterns and the northern lights.
 export function aurora({ add, std, r, spots, outside, sway, dz }) {
   const glows = [0x46ffc8, 0x5ab4ff, 0xc97aff, 0xff7ad0];

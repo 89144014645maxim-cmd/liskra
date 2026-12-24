@@ -321,6 +321,72 @@ const BUILD = {
     e.radius = 1.5; e.top = 3.3;
   },
 
+  // The workshop's nutcracker, wound too tight: he chews instead of counting the hours.
+  nutcracker(e) {
+    const red = 0xd8283a, wood = 0xf0b888;
+    const gold = std(0xffc83a, { metalness: 0.85, roughness: 0.25, emissive: 0x533000 });
+    const black = std(0x1c1626, { roughness: 0.35 });
+    for (const s of [-1, 1]) {
+      const boot = mesh(new THREE.SphereGeometry(0.2, 24, 16), black, s * 0.22, 0.13, 0.08);
+      boot.scale.set(1, 0.75, 1.3);
+      const leg = mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.26, 14), std(0x2a3a8a), s * 0.22, 0.32, 0);
+      e.body.add(boot, leg);
+    }
+    const coat = plush(new THREE.SphereGeometry(0.4, 32, 24), red, { length: 0.02, density: 60, rim: 0xff8a7a });
+    coat.position.y = 0.72; coat.scale.set(1.05, 1.1, 0.85);
+    e.body.add(coat, mesh(new THREE.TorusGeometry(0.36, 0.05, 8, 32).rotateX(Math.PI / 2), black, 0, 0.52, 0));
+    for (let i = 0; i < 3; i++) e.body.add(mesh(new THREE.SphereGeometry(0.045, 10, 8), gold, 0, 0.62 + i * 0.13, 0.36));
+    const arms = [-1, 1].map((s) => {
+      const arm = new THREE.Group();
+      arm.position.set(s * 0.46, 0.95, 0);
+      const sleeve = mesh(new THREE.CapsuleGeometry(0.11, 0.3, 6, 12), std(red), s * 0.04, -0.22, 0);
+      arm.add(sleeve, mesh(new THREE.SphereGeometry(0.11, 16, 12), std(wood), s * 0.05, -0.47, 0.02), mesh(new THREE.SphereGeometry(0.15, 20, 12, 0, TAU, 0, Math.PI / 2), gold));
+      e.body.add(arm);
+      return arm;
+    });
+    const head = new THREE.Group();
+    head.position.y = 1.42;
+    head.add(mesh(new THREE.SphereGeometry(0.4, 40, 30), std(wood, { roughness: 0.55, emissive: 0x2a1406 })));
+    e.face = enemyFace({ size: 512, irisA: '#0a1430', irisB: '#2a6ad8', lid: '#f0b888', brow: '#f4f4ff', cheek: '#ff6a6a', eyeY: 180, eyeDx: 112, eyeRx: 56, eyeRy: 62, mouthY: 372, teeth: true });
+    head.add(facePatch(e.face, 0.408, null, 2, 1.7));
+    const nose = mesh(new THREE.SphereGeometry(0.085, 16, 12), std(0xe86a5a, { roughness: 0.4 }), 0, -0.04, 0.41);
+    head.add(nose);
+    for (const s of [-1, 1]) {
+      const half = plush(new THREE.SphereGeometry(0.13, 20, 14), 0xf4f4ff, { length: 0.05, density: 46, rim: 0xffffff });
+      half.position.set(s * 0.17, -0.13, 0.37);
+      half.scale.set(1.35, 0.55, 0.6);
+      half.rotation.z = s * -0.35;
+      head.add(half);
+    }
+    const jaw = new THREE.Group();
+    jaw.add(mesh(new THREE.BoxGeometry(0.34, 0.14, 0.2), std(wood, { roughness: 0.55 }), 0, -0.33, 0.29));
+    for (let i = -2; i <= 2; i++) jaw.add(mesh(new THREE.BoxGeometry(0.055, 0.07, 0.04), std(0xffffff, { emissive: 0x303030 }), i * 0.064, -0.245, 0.385));
+    head.add(jaw);
+    const hat = new THREE.Group();
+    hat.position.y = 0.3;
+    hat.add(mesh(new THREE.CylinderGeometry(0.34, 0.3, 0.5, 28), black, 0, 0.25, 0),
+      mesh(new THREE.TorusGeometry(0.315, 0.035, 8, 32).rotateX(Math.PI / 2), gold, 0, 0.08, 0),
+      mesh(new THREE.OctahedronGeometry(0.09), std(0x3ad8ff, { emissive: 0x1a90c0, emissiveIntensity: 1.6 }), 0, 0.28, 0.32));
+    const plume = plush(new THREE.SphereGeometry(0.11, 20, 14), 0xff5a6a, { length: 0.09, density: 30, rim: 0xffc0c8 });
+    plume.position.y = 0.62; plume.scale.set(1, 1.7, 1);
+    hat.add(plume);
+    head.add(hat);
+    e.body.add(head);
+    const key = new THREE.Group();
+    key.position.set(0, 0.8, -0.46);
+    for (const s of [-1, 1]) key.add(mesh(new THREE.TorusGeometry(0.13, 0.04, 10, 24), gold, s * 0.14, 0, 0));
+    e.body.add(key);
+    e.body.scale.setScalar(2.15);
+    e.anim.push((t) => {
+      // Chomping in bursts, arms marching, the key winding him up.
+      jaw.position.y = -Math.max(0, Math.sin(t * 9)) * 0.1 * (Math.sin(t * 1.3) > 0 ? 1 : 0);
+      arms.forEach((a, i) => { a.rotation.x = Math.sin(t * 3 + i * Math.PI) * 0.45; });
+      key.rotation.z = t * 2.2;
+      head.rotation.z = Math.sin(t * 1.7) * 0.07;
+    });
+    e.radius = 1.45; e.top = 4.9;
+  },
+
   // A snowman who refuses to stay broken: its head hops off and tries to rebuild.
   snowman(e) {
     const snow = (r) => plush(new THREE.SphereGeometry(r, 32, 24), 0xdcecff, { length: 0.04, density: 44, rim: 0x9ac8ff, rimPower: 0.6 });
@@ -1563,7 +1629,7 @@ export class Creature {
     this.squashNode = base;
     BUILD[type](this, biome, scene, vfx);
     // Small creatures are enlarged so their faces read on a phone screen.
-    const BOSS = ['cap', 'yeti', 'drake', 'gloom', 'nib', 'frogking', 'dreamer'].includes(type);
+    const BOSS = ['cap', 'yeti', 'drake', 'gloom', 'nib', 'frogking', 'dreamer', 'nutcracker'].includes(type);
     this.baseScale = BOSS || type === 'owl' ? 1 : 1.3;
     this.radius *= this.baseScale;
     this.top *= this.baseScale;

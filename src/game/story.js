@@ -119,6 +119,20 @@ export const STORY = {
     ['fox', 'happy', 'С праздником, соня!', 'Happy holidays, sleepyhead!'],
     ['zarya', 'happy', 'Смотри, какое небо. Это всё ты.', 'Look at that sky. That was all you.'],
   ],
+  s35: [
+    ['owl', 'surprised', 'Часы на башне встали без одной минуты двенадцать!', 'The tower clock stopped one minute short of midnight!'],
+    ['fox', 'surprised', 'Значит, праздник не наступит?', 'So the holiday will never come?'],
+    ['zarya', 'happy', 'Искорка моя, загляни в мастерскую. Там что-то слишком громко щёлкает.', 'My little spark, look in the workshop. Something in there is clicking far too loudly.'],
+  ],
+  nutcracker_in: [
+    ['fox', 'determined', 'Отдавай стрелки! Все ждут полночь!', 'Give back the clock hands! Everyone is waiting for midnight!'],
+    ['owl', 'surprised', 'Осторожно, он щёлкает всё подряд. Даже мои очки.', 'Careful, he cracks everything he sees. Even my glasses.'],
+  ],
+  nutcracker_out: [
+    ['nib', 'happy', 'Смотрите, стрелки пошли!', 'Look, the hands are moving!'],
+    ['fox', 'happy', 'Двенадцать! С Новым годом, все!', 'Twelve! Happy New Year, everyone!'],
+    ['zarya', 'happy', 'С Новым годом, моя искорка.', 'Happy New Year, my little spark.'],
+  ],
   nib_in: [
     ['nib', 'surprised', 'Гости?.. Нет-нет. Гости уходят. А банки остаются.', 'Guests?.. No, no. Guests leave. Jars stay.'],
     ['fox', 'angry', 'Ты украл мамин голос!', 'You stole my Mama’s voice!'],

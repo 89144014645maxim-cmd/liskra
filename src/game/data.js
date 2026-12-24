@@ -47,6 +47,7 @@ export const ENEMY = {
   // The giants of the big islands.
   frogking: { hp: 620, atk: 13, cd: 2, move: 0.3, coins: 250, boss: true, ranged: 'wind', minion: 'slime' },
   dreamer: { hp: 700, atk: 13, cd: 2, move: 0.3, coins: 300, boss: true, ranged: 'bolt', minion: 'wisp' },
+  nutcracker: { hp: 400, atk: 12, cd: 2, move: 0.3, coins: 400, boss: true, ranged: 'fire', minion: 'bomb' },
 };
 
 const w = 'wisp', b = 'bat', s = 'shroom', g = 'golem', m = 'slime', h = 'ghost', p = 'puff', u = 'guard', o = 'moth', x = 'bomb', i = 'snowman', k = 'jelly', n = 'gift';
@@ -75,14 +76,22 @@ export const LEVELS = [
     [[w, h, i, k, o, k, i, h, w], [g, w, p, d, w, d, p, w, g], [u, h, o, x, w, n, x, h, u, w], [i, k, g, h, p, o, p, h, k, i]],
     [[h, w, k, w, i, w, k, w, h], [g, p, o, u, d, z, w, p, w, k], ['dreamer', h, w, w, h]],
   ],
+  // The Clockwork Workshop: fewer creatures, one idea per level.
+  [
+    [[w, w, b, w, w], [b, m, x, m, b], [w, s, o, s, w, x]],
+    [[m, w, w, s, s], [h, o, h, w, w, b], [u, m, o, m, x]],
+    [[s, w, s, w], [b, w, m, w, b], [s, w, p, w, s]],
+    [[w, m, s, w, m, s], [g, b, p, o, p, b, g], [u, g, h, x, h, g, u]],
+    [[w, x, o, x, w], [u, p, z, p, u], ['nutcracker', w, w]],
+  ],
 ];
 
-export const BOSS_OF = ['cap', 'yeti', 'drake', 'gloom', 'nib', 'frogking', 'dreamer'];
+export const BOSS_OF = ['cap', 'yeti', 'drake', 'gloom', 'nib', 'frogking', 'dreamer', 'nutcracker'];
 // The first five islands tell the original story; endless modes keep to them.
 export const STORY_ISLANDS = 5;
 export const FINALE = STORY_ISLANDS * 5 - 1;
 // The island whose palette the creatures and props of a later one share.
-export const lookOf = (chapter) => [0, 1, 2, 3, 4, 0, 1][chapter] ?? 0;
+export const lookOf = (chapter) => [0, 1, 2, 3, 4, 0, 1, 2][chapter] ?? 0;
 export const isCrowd = (chapter) => chapter >= STORY_ISLANDS;
 export const ISLANDS = LEVELS.length;
 export const LAST_LEVEL = ISLANDS * 5 - 1;
@@ -90,8 +99,8 @@ export const LAST_LEVEL = ISLANDS * 5 - 1;
 // The last island meets a fully grown fox, so it takes an extra step up.
 // Where creatures come in crowds, each one is frailer and hits more softly.
 export const stageScale = (chapter, stage) => ({
-  hp: (1.1 + chapter * 0.72 + stage * 0.13 + (chapter >= 4 ? 0.9 : 0)) * (isCrowd(chapter) ? 0.8 - stage * 0.02 : 1),
-  atk: (1.1 + chapter * 0.42 + stage * 0.07) * (isCrowd(chapter) ? 0.47 : 1),
+  hp: (1.1 + chapter * 0.72 + stage * 0.13 + (chapter >= 4 ? 0.9 : 0)) * (chapter === 7 ? 0.5 : isCrowd(chapter) ? 0.8 - stage * 0.02 : 1),
+  atk: (1.1 + chapter * 0.42 + stage * 0.07) * (chapter === 7 ? 0.3 : isCrowd(chapter) ? 0.47 : 1),
 });
 
 export function endlessWave(n) {

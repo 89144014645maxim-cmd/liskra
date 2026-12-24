@@ -77,6 +77,16 @@ export const PAGES = [
     'The lullaby', 'Her mother once sang the very lullaby the whole north is sleeping to now.'],
   ['Праздничная ночь', 'Сияние вернулось, и никто не остался без подарка. Даже тот, кто съел почти всё.',
     'Holiday night', 'The lights are back and nobody is left without a present. Not even the one who ate nearly everything.'],
+  ['Бегущие ленты', 'Подарки едут по кругу и никуда не приезжают. Тишка катается вместе с ними и визжит от счастья.',
+    'Running belts', 'The presents go round and round and arrive nowhere. Hush rides with them, squealing with joy.'],
+  ['Карусель', 'Кубики кружат и охраняют тех, кто внутри. Внутри, кажется, давно всех укачало.',
+    'The carousel', 'The blocks circle to guard whoever is inside. Whoever is inside has clearly felt sick for some time.'],
+  ['Три фонаря', 'Мастер оставил записку: «Один огонь гаснет, три огня берегут». Почерк мамин.',
+    'Three lamps', 'The toymaker left a note: “One light goes out, three lights keep watch.” It is in Mama’s handwriting.'],
+  ['Праздничный фитиль', 'Салют готовили к полуночи. Придётся репетировать прямо сейчас.',
+    'The holiday fuse', 'The fireworks were meant for midnight. They will have to be rehearsed right now.'],
+  ['Двенадцать ударов', 'Часы пробили двенадцать. Щелкун извинился и расколол всем по ореху.',
+    'Twelve strikes', 'The clock struck twelve. The Cracker apologised and cracked a nut for everyone.'],
 ];
 
 // Short teasers on the map; a locked island keeps its secret.
@@ -88,4 +98,5 @@ export const TEASERS = [
   ['Кто зажёг второй огонь?', 'Who lit the second light?'],
   ['Кто унёс все сладости?', 'Who carried off all the sweets?'],
   ['Почему погасло небо?', 'Why did the sky go dark?'],
+  ['Кто остановил полночь?', 'Who stopped midnight?'],
 ];

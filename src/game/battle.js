@@ -20,6 +20,7 @@ import { SHAPE, starTexture } from '../gfx/textures.js';
 import { BOUNDS } from '../world/world.js';
 import { ENEMY, LEVELS, stageScale, endlessWave, rollPerks, lookOf, isCrowd } from './data.js';
 import { furQuality } from '../actors/fur.js';
+import { Gimmick, GIMMICKS, WARD } from './gimmicks.js';
 import { Props } from './props.js';
 import { ARENAS, goalOf, CAGE_SPOTS } from './arenas.js';
 import { Spirit } from '../actors/spirits.js';
@@ -98,7 +99,7 @@ export class Battle {
     hero.setState('idle');
     hero.root.scale.setScalar(hero.size);
     hero.setPosition(0, BOUNDS.z - 1.9);
-    hero.setElement(['fire', 'ice', 'fire', 'bolt', 'ice', 'fire', 'bolt'][chapter] || 'fire');
+    hero.setElement(['fire', 'ice', 'fire', 'bolt', 'ice', 'fire', 'bolt', 'fire'][chapter] || 'fire');
     // A crowd wears thinner fur, so that a phone keeps up.
     furQuality.creatures = isCrowd(chapter) ? 5 : 16;
     // The throw carries further on a longer field.
@@ -111,6 +112,7 @@ export class Battle {
       for (const [x, z, radius] of ARENAS[level]) this.props.create('rock', radius, [x, z]);
       this.goal = this.road ? null : goalOf(level);
       if (this.goal === 'rescue') CAGE_SPOTS.forEach((spot) => this.props.create('cage', undefined, spot));
+      if (GIMMICKS[level]) this.gimmick = new Gimmick(this, GIMMICKS[level]);
       if (level === 1 && !save.seen.rock) this.after(1.6, () => { save.seen.rock = 1; persist(); this.app.ui.toast(t('tutRock')); });
     }
     const id = save.spirit;
@@ -162,7 +164,8 @@ export class Battle {
     if (boss) { sfx.bossIntro(); speak('a_boss', { delay: 0.7 }); }
     // The level's task is announced when it first matters.
     const hunt = this.goal === 'chief' && this.wave === this.waves.length - 1;
-    if (this.goal === 'rescue' && !this.wave) { this.app.ui.waveBanner(t('goalRescue'), t('goalRescueSub')); speak('a_goalRescue', { delay: 0.3 }); }
+    if (this.gimmick && !this.wave) { const k = this.gimmick.kind; this.app.ui.waveBanner(t(`g_${k}`), t(`g_${k}Sub`)); speak(`a_g_${k}`, { delay: 0.3 }); }
+    else if (this.goal === 'rescue' && !this.wave) { this.app.ui.waveBanner(t('goalRescue'), t('goalRescueSub')); speak('a_goalRescue', { delay: 0.3 }); }
     else if (hunt) { this.app.ui.waveBanner(t('goalChief'), t('goalChiefSub')); speak('a_goalChief', { delay: 0.3 }); }
     else this.app.ui.waveBanner(boss ? t('boss') : `${t('wave')} ${this.wave + 1}${this.waves ? ` / ${this.waves.length}` : ''}`, boss ? t('n_' + types.find((k) => ENEMY[k].boss)) : '');
     this.shielded = this.has('shield');
@@ -302,7 +305,7 @@ export class Battle {
     const biome = lookOf(this.endless ? this.app.world.index : this.chapter);
     const c = new Creature(this.scene, this.vfx, type, biome);
     if (this.titan && d.boss) { c.baseScale *= 1.22; c.radius *= 1.18; c.top *= 1.2; }
-    const [x, z] = where || (d.boss ? [0, 2.9 - BOUNDS.z] : this.freeSpot(c.radius));
+    const [x, z] = where || (d.boss ? [0, 2.9 - BOUNDS.z] : this.gimmick?.spot() || this.freeSpot(c.radius));
     c.pos.set(x, 0, z);
     // Boulders make shots harder to line up, so their levels get slightly softer creatures.
     const rocky = this.props.items.some((p) => p.heavy) ? 0.9 : 1;
@@ -481,6 +484,7 @@ export class Battle {
     if (!this.alive().length) return this.waveCleared();
     if (this.titan && this.turns >= TITAN_TURNS) return this.titanEnd();
     this.setState('aim');
+    this.gimmick?.turn();
     this.spiritDone = false;
     this.combo = 0;
     this.app.ui.combo(0);
@@ -542,6 +546,7 @@ export class Battle {
     if (!combo) dmg *= 1 + this.wallCharge * 0.25;
     dmg *= 1 + Math.min(stones, 3) * 0.35;
     if (e.asleep && e.frozen <= 0) dmg *= 3;
+    if (e.warded) dmg *= WARD;
     if (e.phased) dmg *= 0.4;
     if (e.def.armor && e.frozen <= 0) dmg *= e.def.armor;
     if (e.hidden) dmg *= 0.15;
@@ -566,6 +571,8 @@ export class Battle {
     let combo = 0, stones = 0, touched = -1;
     for (let i = 0; i < 200 && bounces < 3 && travelled < 17; i++) {
       const h = 1 / 120;
+      const belt = this.gimmick?.push(x, z);
+      if (belt) { vx += belt[0] * h; vz += belt[1] * h; }
       x += vx * h; z += vz * h; travelled += Math.hypot(vx, vz) * h;
       if (Math.abs(x) > BOUNDS.x - r) { x = Math.sign(x) * (BOUNDS.x - r); vx *= -1; bounces++; }
       if (Math.abs(z) > BOUNDS.z - r) { z = Math.sign(z) * (BOUNDS.z - r); vz *= -1; bounces++; }
@@ -684,6 +691,8 @@ export class Battle {
     while (left > 0 && this.state === 'fly') {
       const s = Math.min(left, 1 / 240);
       left -= s;
+      const belt = this.gimmick?.push(p.x, p.z);
+      if (belt) { v.x += belt[0] * s; v.z += belt[1] * s; }
       p.x += v.x * s; p.z += v.z * s;
       let speed = Math.hypot(v.x, v.z);
       const grip = this.props.dragAt(p.x, p.z);
@@ -935,6 +944,11 @@ export class Battle {
       }
     }
     let dmg = amount;
+    // The golden ward lets only a trickle through until the lamps burn.
+    if (e.warded && amount < 9999) {
+      dmg *= WARD;
+      this.app.ui.floatText(v3(e.pos.x, e.top, e.pos.z), t('warded'), '#8af4ff', 0.9);
+    }
     if (e.phased && direct && !pending) {
       dmg *= 0.4;
       this.app.ui.floatText(v3(e.pos.x, e.top, e.pos.z), t(e.def.shut ? 'shut' : 'phased'), '#d8c8ff', 0.9);
@@ -1832,7 +1846,7 @@ export class Battle {
 
   // Creatures creep towards the hero between attacks.
   advance(e) {
-    if (e.def.boss) return;
+    if (e.def.boss || this.gimmick?.holds) return;
     const dx = this.hero.position.x - e.pos.x, dz = this.hero.position.z - e.pos.z, d = Math.hypot(dx, dz);
     if (d < 2) return;
     e.walk = v3((dx / d) * e.def.move + rand(-0.4, 0.4), 0, (dz / d) * e.def.move);
@@ -2203,6 +2217,7 @@ export class Battle {
       e.dispose();
     }
     this.props.update(dt);
+    this.gimmick?.update(dt);
     this.updateShots(dt);
     this.spirit?.update(dt, this.clock, hp, hp.x > 0 ? -1 : 1);
 
@@ -2223,6 +2238,7 @@ export class Battle {
     this.dash?.echo.dispose();
     this.dash = null;
     this.hero.scared = false;
+    this.gimmick?.dispose();
     this.props.dispose();
     [...(this.tongues || [])].forEach((tool) => this.dropTongue(tool));
     this.spirit?.dispose();

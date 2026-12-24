@@ -29,7 +29,7 @@ for (const r of ['steam', 'plasma', 'shatter', 'tornado', 'blizzard', 'storm']) 
 ['Вот это да!', 'Супер!', 'Огонь!', 'Невероятно!'].forEach((s, i) => call(`praise_${i}`, s));
 call('ult', 'Дух-лис!'); call('victory', 'Победа!'); call('boss', 'Внимание! Босс!'); call('strike', 'Страйк!'); call('chest', 'Сундук!');
 call('rankUp', 'Новый ранг!'); call('record', 'Новый рекорд!'); call('titanWin', 'Великан повержен!');
-for (const k of ['goalRescue', 'goalChief', 'reinforce', 'rage', 'bossDown']) call(k, t(k));
+for (const k of ['goalRescue', 'goalChief', 'reinforce', 'rage', 'bossDown', 'g_belts', 'g_carousel', 'g_lamps', 'g_fuse', 'g_clock']) call(k, t(k));
 for (const e of ['starfall', 'pinball', 'goldrush', 'giant']) call(`ev_${e}`, t(`ev_${e}`));
 add('a_defeat', 'narrator', 'calm', 'Искра угасает…');
 add('a_zarya', 'zarya', 'happy', 'Я рядом, искорка!');

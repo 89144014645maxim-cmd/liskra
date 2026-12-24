@@ -3,7 +3,8 @@
 // later ones ask for bank shots, lanes and gates.
 // Besides beating everyone, two levels of every island have a task of their own: break the
 // cages the fireflies are locked in, or catch the leader so the rest run off.
-export const goalOf = (level) => ({ 2: 'rescue', 3: 'chief' })[level % 5] || null;
+// The workshop levels have tasks of their own.
+export const goalOf = (level) => (level >= 35 ? null : ({ 2: 'rescue', 3: 'chief' })[level % 5] || null);
 export const CAGE_SPOTS = [[-2.7, -3.3], [0, -4.6], [2.7, -3.3]];
 
 export const ARENAS = [
@@ -49,4 +50,10 @@ export const ARENAS = [
   [[-4.1, -1, 0.5], [-1.4, -1, 0.5], [1.4, -1, 0.5], [4.1, -1, 0.5]],
   [[-2.4, 2.2, 0.5], [2.4, 2.2, 0.5], [-4, -2.6, 0.55], [4, -2.6, 0.55], [0, -0.6, 0.55]],
   [[-3.7, -0.8, 0.55], [3.7, -0.8, 0.55], [-3.7, 2.8, 0.5], [3.7, 2.8, 0.5]],
+  // Clockwork Workshop: the machines are the obstacles; a few blocks frame them.
+  [[-3.2, -6, 0.55], [3.2, -6, 0.55]],
+  [],
+  [[-2.2, -0.4, 0.55], [2.2, -0.4, 0.55], [-1.5, -5.4, 0.55], [1.5, -5.4, 0.55]],
+  [[2.6, -6, 0.6]],
+  [[-2.4, -1.4, 0.55], [2.4, -1.4, 0.55]],
 ];

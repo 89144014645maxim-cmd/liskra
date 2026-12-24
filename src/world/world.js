@@ -5,7 +5,7 @@ import { flames } from '../gfx/flame.js';
 import { TAU, clamp, lerp, seeded } from '../core/math.js';
 import { noiseData, runeTexture, glowTexture } from '../gfx/textures.js';
 import { model, modelSize, PAINT } from './models.js';
-import { candy, aurora } from './decor.js';
+import { candy, aurora, toys } from './decor.js';
 
 // More sun and less fill than the biome tables say: deeper shade, brighter highlights.
 const SUN = 1.48, FILL = 0.52;
@@ -23,6 +23,7 @@ export const BIOMES = [
   // `like` names the island whose creatures, props and scenery models a new one borrows.
   { name: 'candy', like: 0, big: true, decor: candy, sky: [0x7a4ab0, 0xffc8dc], fog: 0xe8a0c0, sun: [0xfff0d8, 2.2], hemi: [0xffe0f0, 0x8a4a6a, 0.85], stone: [224, 176, 168], mortar: [255, 240, 224], outer: [120, 196, 168], outer2: [172, 222, 190], cliff: 0x9a5a48, abyss: [0xc86aa0, 0xfff0f6], lava: 0, amb: 'pollen', curb: 0xff7ac0 },
   { name: 'aurora', like: 1, big: true, decor: aurora, sky: [0x02041a, 0x2a4a9a], fog: 0x1c2a5e, sun: [0xc8e0ff, 1.8], hemi: [0x9ab8ff, 0x2a1c5a, 1.15], stone: [112, 132, 190], mortar: [190, 214, 255], outer: [120, 146, 200], outer2: [176, 200, 240], cliff: 0x3a3a78, abyss: [0x0a0830, 0x5a3aa8], lava: 0, amb: 'snow', curb: 0x66ffd0 },
+  { name: 'toys', like: 3, big: true, decor: toys, sky: [0x140a3a, 0xff9a6a], fog: 0x5a3a6a, sun: [0xffe0b0, 2.0], hemi: [0xffd8b0, 0x3a2050, 1.0], stone: [196, 150, 110], mortar: [240, 214, 170], outer: [140, 66, 86], outer2: [176, 94, 104], cliff: 0x6a3a2a, abyss: [0x140830, 0x8a3a6a], lava: 0, amb: 'snow', curb: 0xffd45a },
 ];
 
 // Evening and night versions of a biome: same island, different light.

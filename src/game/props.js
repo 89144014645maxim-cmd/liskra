@@ -52,8 +52,56 @@ const MAKE = {
     halo.position.y = 0.55; halo.scale.setScalar(1.5); g.add(halo);
     return { radius: 0.52, solid: true, heavy: true, life: 3, struck: -1, flies };
   },
-  // Part of the level itself: a boulder, or a broken column among the ruins.
+  // A lamp of the workshop: cold until the fox brushes it.
+  lamp(g) {
+    const brass = std(0xc8a050, { metalness: 0.8, roughness: 0.3 });
+    add(g, new THREE.CylinderGeometry(0.3, 0.36, 0.16, 20), brass, 0, 0.08, 0);
+    add(g, new THREE.CylinderGeometry(0.07, 0.09, 0.8, 10), brass, 0, 0.55, 0);
+    const glass = std(0x6a6a90, { roughness: 0.15, emissive: 0x101030 });
+    add(g, new THREE.SphereGeometry(0.34, 24, 18), glass, 0, 1.2, 0);
+    add(g, new THREE.ConeGeometry(0.3, 0.26, 20), brass, 0, 1.6, 0);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffd45a, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+    halo.position.y = 1.2; halo.scale.setScalar(2.2); halo.visible = false; g.add(halo);
+    // A beckoning ring on the floor marks a lamp that still waits.
+    const hint = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.76, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x6af0ff).multiplyScalar(1.8), transparent: true, opacity: 0.85, depthWrite: false }));
+    hint.position.y = 0.05; g.add(hint);
+    g.children.forEach((c) => { if (c !== hint) { c.position.multiplyScalar(1.3); c.scale.multiplyScalar(1.3); } });
+    const info = { radius: 0.66, solid: true, on: false };
+    info.lit = function (on) { this.on = on; halo.visible = on; hint.visible = !on; glass.color.set(on ? 0xfff2b0 : 0x6a6a90); glass.emissive.set(on ? 0xffa820 : 0x101030); glass.emissiveIntensity = on ? 1.8 : 1; };
+    return info;
+  },
+  // The brazier at the end of the cord.
+  fuse(g) {
+    const gold = std(0xffc24a, { metalness: 0.8, roughness: 0.3, emissive: 0x4a2a00 });
+    add(g, new THREE.CylinderGeometry(0.18, 0.3, 0.5, 16), gold, 0, 0.25, 0);
+    add(g, new THREE.CylinderGeometry(0.46, 0.24, 0.3, 20), gold, 0, 0.64, 0);
+    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xff8a20, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    flame.position.y = 1.05; flame.scale.setScalar(1.6); g.add(flame);
+    return { radius: 0.55, solid: true, lit: (on) => { flame.visible = on; } };
+  },
+  // A rocket in a striped tub, waiting for the cord to burn down to it.
+  firework(g) {
+    const color = pick([0xff4a6a, 0x4ac8ff, 0xffa030, 0xb070ff, 0x3ae0b0]);
+    add(g, new THREE.CylinderGeometry(0.28, 0.24, 0.34, 18), std(color, { roughness: 0.35 }), 0, 0.17, 0);
+    add(g, new THREE.TorusGeometry(0.27, 0.035, 8, 24).rotateX(Math.PI / 2), std(0xfff4e0), 0, 0.3, 0);
+    add(g, new THREE.CylinderGeometry(0.13, 0.13, 0.5, 14), std(0xfff4e0, { roughness: 0.4 }), 0, 0.55, 0);
+    add(g, new THREE.ConeGeometry(0.19, 0.32, 16), std(color, { roughness: 0.3, emissive: color, emissiveIntensity: 0.3 }), 0, 0.96, 0);
+    return { radius: 0.36 };
+  },
+  // Part of the level itself: a boulder, a toy block, or a broken column among the ruins.
   rock(g, biome, radius) {
+    if (biome === 'toy') {
+      const color = pick([0xe8485a, 0x3a9ae8, 0xf0a830, 0x50b860, 0x9a68d8]);
+      const side = radius * 1.55;
+      add(g, new THREE.BoxGeometry(side, side, side), std(color, { roughness: 0.4 }), 0, side / 2, 0);
+      const trim = std(0xfff4dc, { roughness: 0.5 });
+      for (const y of [0.06, side - 0.02]) for (const s of [-1, 1]) {
+        add(g, new THREE.BoxGeometry(side + 0.06, 0.09, 0.09), trim, 0, y, s * side / 2);
+        add(g, new THREE.BoxGeometry(0.09, 0.09, side + 0.06), trim, s * side / 2, y, 0);
+      }
+      add(g, new THREE.CylinderGeometry(radius * 0.4, radius * 0.4, 0.06, 5), trim, 0, side + 0.03, 0);
+      return { radius, solid: true, heavy: true };
+    }
     if (biome === 3) { // a broken marble column among the ruins
       const marble = std(0xcfc6ee, { roughness: 0.3, metalness: 0.15 });
       add(g, new THREE.CylinderGeometry(radius * 0.7, radius * 0.76, 1.05, 16), marble, 0, 0.62, 0).receiveShadow = true;
@@ -184,7 +232,7 @@ export class Props {
 
   create(type, color, spot) {
     const group = new THREE.Group();
-    const info = MAKE[type](group, this.biome, color);
+    const info = MAKE[type](group, type === 'rock' && this.b.chapter === 7 ? 'toy' : this.biome, color);
     const [x, z] = spot || this.freeSpot(info.radius);
     group.position.set(x, 0, z);
     if (!info.flat && type !== 'beetle') group.add(blobShadow(info.radius * 1.25));
@@ -197,7 +245,8 @@ export class Props {
 
   // Refill the field at the start of a wave.
   populate(boss) {
-    const want = boss ? ['bumper', 'crate'] : LAYOUT[this.biome];
+    // A workshop level is already furnished with its own idea.
+    const want = this.b.gimmick ? ['crate'] : boss ? ['bumper', 'crate'] : LAYOUT[this.biome];
     const have = {};
     for (const p of this.items) have[p.type] = (have[p.type] || 0) + 1;
     for (const type of want) {
@@ -240,6 +289,16 @@ export class Props {
     const at = v3(p.x, 0.6, p.z), V = this.vfx, app = this.b.app;
     p.cool = 0.25;
     if (p.type === 'cage') { p.cool = 0.06; this.strikeCage(p); return true; }
+    if (p.type === 'firework') return false;
+    if (p.type === 'lamp' || p.type === 'fuse') {
+      p.cool = 0.2;
+      p.sq.x = 0.7; p.sq.v = 3;
+      sfx.wall(Math.min(8, this.b.combo));
+      V.sparks(at, 0xffe27a, 10, 5);
+      if (p.type === 'lamp') this.b.gimmick?.lightLamp(p);
+      if (p.type === 'fuse') this.b.gimmick?.light();
+      return true;
+    }
     if (p.heavy) {
       p.cool = 0.06;
       p.sq.kick(-1.2);
