@@ -6,6 +6,8 @@ import { TAU, clamp, lerp, seeded } from '../core/math.js';
 import { noiseData, runeTexture, glowTexture } from '../gfx/textures.js';
 import { model, modelSize, PAINT } from './models.js';
 import { candy, aurora, toys, reef } from './decor.js';
+import { yardGround, dressYard, trail } from './yard.js';
+import { WIND, bake } from './craft.js';
 
 // More sun and less fill than the biome tables say: deeper shade, brighter highlights.
 const SUN = 1.48, FILL = 0.52;
@@ -51,7 +53,7 @@ const noiseAt = (u, v) => NOISE[((((v * 256) | 0) % 256 + 256) % 256) * 256 + ((
 // Island top extends well past the arena so portrait screens are fully dressed.
 const GW = 17, GD = 23, GZ = 0;   // width, depth, centre z
 
-function paintFloor(b, seed) {
+function paintFloor(b, seed, yard = false) {
   const W = 512, H = 752;
   const color = new Uint8Array(W * H * 4), normal = new Uint8Array(W * H * 4), height = new Float32Array(W * H);
   const r = seeded(seed);
@@ -95,6 +97,16 @@ function paintFloor(b, seed) {
       }
       color[k * 4 + 3] = 255;
       height[k] = lerp(tuft * 1.6 + n2, gap * (1.6 + bevel * 2 + n2 * 1.5 + id), paved);
+      // At home the paving gives way to a lawn with trodden paths.
+      if (yard && out < 1.12) {
+        const soil = yardGround(wx, wz, n1, n2, tuft);
+        const blend = clamp(0.5 - out * 0.45, 0, 1);
+        for (let c = 0; c < 3; c++) {
+          const outer = lerp(lerp(b.outer[c], b.outer2[c], mixOut), lum, far * 0.22) * (0.88 + tuft * 0.26) * (1 - far * 0.24);
+          color[k * 4 + c] = clamp(lerp(outer, soil.color[c], blend), 0, 255);
+        }
+        height[k] = soil.height;
+      }
     }
   }
   for (let y = 0; y < H; y++) {
@@ -281,6 +293,7 @@ export class World {
     this.scene.background = new THREE.Color(b.fog);
     this.scene.fog = new THREE.Fog(b.fog, 34 + dz * 7, 66 + dz * 7);
     this.sun.color.set(b.sun[0]); this.sun.intensity = b.sun[1] * SUN;
+    this.lift = !home ? 1 : night ? 1.85 : time === 'dusk' ? 1.3 : 1;
     this.hemi.color.set(b.hemi[0]); this.hemi.groundColor.set(b.hemi[1]); this.hemi.intensity = b.hemi[2] * FILL;
     this.rim.color.set(b.curb);
     // A strong back light keeps silhouettes readable after dark.
@@ -320,10 +333,10 @@ export class World {
     };
 
     // Island
-    const floor = paintFloor(b, 7 + index);
+    const floor = paintFloor(b, 7 + index, home);
     const { top, side } = islandGeometry();
     side.computeVertexNormals();
-    add(top, new THREE.MeshStandardMaterial({ map: floor.map, normalMap: floor.normalMap, normalScale: new THREE.Vector2(0.6, 0.6), roughness: like === 1 || like === 4 ? 0.5 : like === 3 ? 0.35 : 0.88, metalness: like === 3 ? 0.15 : 0 }), 0, 0, 0, false);
+    add(top, new THREE.MeshStandardMaterial({ map: floor.map, normalMap: floor.normalMap, normalScale: new THREE.Vector2(0.6, 0.6), roughness: home ? 0.92 : like === 1 || like === 4 ? 0.5 : like === 3 ? 0.35 : 0.88, metalness: like === 3 ? 0.15 : 0 }), 0, 0, 0, false);
     add(side, std(b.cliff, { flatShading: true, side: THREE.DoubleSide }), 0, 0, 0, false);
 
     // Scenery from the model packs, recoloured for the island.
@@ -332,7 +345,7 @@ export class World {
     const windy = swaying(std(0xffffff, { vertexColors: true, roughness: 0.82 }), this.uniforms, { strength: 0.022 });
     // list: [x, z, height, turn?, lift?]
     const scatter = (name, list, mat = solid, shadow = true) => {
-      if (!list.length) return;
+      if (!list.length || home) return;
       const tall = modelSize(name)[1];
       instanced(model(name, paint, like), mat, list.length, (o, i) => {
         const [x, z, h, turn = r() * TAU, lift = 0] = list[i];
@@ -354,7 +367,7 @@ export class World {
         lengthwise.push({ x: along ? at : fixed, z: along ? fixed : at, turn: along ? Math.PI / 2 : 0, stretch: span / count / long, h: along && fixed > 0 ? 0.46 : 0.66 });
       }
     }
-    instanced(model(wall, paint, like), solid, lengthwise.length, (o, i) => {
+    if (!home) instanced(model(wall, paint, like), solid, lengthwise.length, (o, i) => {
       const w = lengthwise[i];
       o.position.set(w.x, 0, w.z);
       o.rotation.y = w.turn;
@@ -363,7 +376,7 @@ export class World {
     const post = [];
     for (const x of [-bx - 0.12, bx + 0.12]) for (let i = 0; i <= 6; i++) post.push([x, -bz - 0.12 + (i / 6) * (bz * 2 + 0.24), i === 0 || i === 6]);
     for (const z of [-bz - 0.12, bz + 0.12]) for (let i = 1; i < 4; i++) post.push([-bx - 0.12 + (i / 4) * (bx * 2 + 0.24), z, false]);
-    instanced(new THREE.CylinderGeometry(0.11, 0.13, 1, 7).translate(0, 0.5, 0), std(like === 0 || like === 4 ? 0x8a5432 : like === 2 ? 0x7a5248 : like === 3 ? 0x7c74a8 : 0x8fa4c4, { flatShading: true }), post.length, (o, i) => {
+    if (!home) instanced(new THREE.CylinderGeometry(0.11, 0.13, 1, 7).translate(0, 0.5, 0), std(like === 0 || like === 4 ? 0x8a5432 : like === 2 ? 0x7a5248 : like === 3 ? 0x7c74a8 : 0x8fa4c4, { flatShading: true }), post.length, (o, i) => {
       const [x, z, corner] = post[i];
       o.position.set(x, 0, z);
       o.scale.set(corner ? 1.5 : 1, corner ? 0.95 : z > bz ? 0.52 : 0.74, corner ? 1.5 : 1);
@@ -383,9 +396,13 @@ export class World {
       const nn = blade.attributes.normal;
       for (let i = 0; i < nn.count; i++) nn.setXYZ(i, 0, 0.92, 0.39);
       const tones = [[0x2c5e32, 0x437a36, 0x5e9040], [0x9ab4da, 0xc4d8f4, 0x809ccc], [0x96542a, 0x743a1e, 0xb0723a], null, [0x8ab0c8, 0xaed2e4, 0x668ea8]][like];
-      instanced(blade, swaying(std(0xffffff, { side: THREE.DoubleSide, roughness: 0.7, emissive: 0x111408 }), this.uniforms, { strength: 0.22, push: true }), like === 0 ? 1900 : 800, (o, i) => {
+      instanced(blade, swaying(std(0xffffff, { side: THREE.DoubleSide, roughness: 0.7, emissive: 0x111408 }), this.uniforms, { strength: 0.22, push: true }), home ? 5200 : like === 0 ? 1900 : 800, (o, i) => {
         let x, z;
-        if (i % 9 === 0) { x = (r() - 0.5) * BOUNDS.x * 2; z = (r() - 0.5) * BOUNDS.z * 2; o.scale.setScalar(0.45 + r() * 0.3); }
+        if (home && i % 3) {
+          // Short tufts all over the lawn, never on the paths.
+          do { x = (r() - 0.5) * BOUNDS.x * 2; z = (r() - 0.5) * BOUNDS.z * 2; } while (trail(x, z) < 0.08);
+          o.scale.set(0.8, 0.4 + r() * 0.45, 0.8);
+        } else if (i % 9 === 0 && !home) { x = (r() - 0.5) * BOUNDS.x * 2; z = (r() - 0.5) * BOUNDS.z * 2; o.scale.setScalar(0.45 + r() * 0.3); }
         else { [x, z] = outside(0.15); o.scale.set(1, 0.7 + r() * 0.9, 1); }
         o.position.set(x, 0, z);
         o.rotation.y = (r() - 0.5) * 2.4;
@@ -442,7 +459,12 @@ export class World {
       this.animators.push((t) => { c.position.x = x + Math.sin(t * 0.07 + i * 2.1) * 1.6; });
     }
 
-    if (b.decor) {
+    if (home) {
+      const yard = new THREE.Group();
+      g.add(yard);
+      dressYard({ group: yard, spots, outside, bounds: BOUNDS });
+      bake(yard);
+    } else if (b.decor) {
       const moved = spots.map(([x, z]) => [x + Math.sign(x) * dx, z + Math.sign(z) * dz]);
       b.decor({ add, group: g, std, r, spots: moved, outside, dz, sway: (fn) => this.animators.push(fn) });
     } else if (like === 0) {
@@ -574,14 +596,15 @@ export class World {
 
     // Rune circle painted on the arena.
     this.rune = new THREE.MeshBasicMaterial({ map: runeTexture(), color: b.curb, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false });
+    this.rune.visible = !home;
     add(new THREE.PlaneGeometry(6.4 + dx * 2, 6.4 + dx * 2).rotateX(-Math.PI / 2), this.rune, 0, 0.02, 0.4, false).receiveShadow = false;
 
     // Lanterns along the arena, lit towards evening.
     const posts = [];
-    for (const z of [-4.6, -1.5, 1.6, 4.7]) for (const side of [-1, 1]) posts.push([side * (BOUNDS.x + 0.62), z]);
+    if (!home) for (const z of [-4.6, -1.5, 1.6, 4.7]) for (const side of [-1, 1]) posts.push([side * (BOUNDS.x + 0.62), z]);
     instanced(new THREE.CylinderGeometry(0.05, 0.09, 0.72, 8).translate(0, 0.36, 0), std(0x3a2c34), posts.length, (o, i) => { o.position.set(posts[i][0], 0, posts[i][1]); }, true);
     instanced(new THREE.ConeGeometry(0.2, 0.14, 8), std(0x2c2230, { flatShading: true }), posts.length, (o, i) => { o.position.set(posts[i][0], 0.99, posts[i][1]); });
-    this.group.add(flames(posts.map(([x, z]) => ({ x, y: 0.72, z, w: 0.34, h: 0.62 })), { gain: time === 'day' ? 1.05 : 1.6 }));
+    if (posts.length) this.group.add(flames(posts.map(([x, z]) => ({ x, y: 0.72, z, w: 0.34, h: 0.62 })), { gain: time === 'day' ? 1.05 : 1.6 }));
     if (time !== 'day') {
       const pool = new THREE.MeshBasicMaterial({ map: glowTexture(), color: 0xff9a40, transparent: true, opacity: night ? 0.75 : 0.34, blending: THREE.AdditiveBlending, depthWrite: false });
       instanced(new THREE.PlaneGeometry(3.4, 3.4).rotateX(-Math.PI / 2), pool, posts.length, (o, i) => { o.position.set(posts[i][0], 0.06, posts[i][1]); }).receiveShadow = false;
@@ -645,6 +668,7 @@ export class World {
   update(dt, time, heroPos) {
     if (!this.group) return;
     this.uniforms.uTime.value = time;
+    WIND.value = time;
     if (heroPos) this.uniforms.uHero.value.copy(heroPos);
     this.animators.forEach((fn) => fn(time));
     const b = this.biome;
@@ -673,18 +697,18 @@ export class World {
     this.curDim = this.curDim ?? 0;
     this.curDim += (this.dim - this.curDim) * Math.min(1, dt * 5);
     const d = 1 - Math.max(this.curDim, this.pulse) * 0.72;
-    this.sun.intensity = b.sun[1] * SUN * d + flash * 2;
-    this.hemi.intensity = b.hemi[2] * FILL * d + flash;
+    this.sun.intensity = b.sun[1] * SUN * d * this.lift + flash * 2;
+    this.hemi.intensity = b.hemi[2] * FILL * d * this.lift + flash;
   }
 
   unload() {
     if (!this.group) return;
     this.scene.remove(this.group);
     this.group.traverse((m) => {
-      m.geometry?.dispose();
+      if (!m.geometry?.userData.shared) m.geometry?.dispose();
       if (m.material) {
         if (!m.material.map?.userData.shared) m.material.map?.dispose();
-        m.material.normalMap?.dispose();
+        if (!m.material.normalMap?.userData.shared) m.material.normalMap?.dispose();
         m.material.dispose();
       }
       m.dispose?.();
